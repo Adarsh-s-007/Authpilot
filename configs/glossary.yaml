@@ -1,0 +1,98 @@
+# Words that staff use, and the words that policies use for the same thing.
+#
+# Search adds the policy wording to the query. It never replaces what the person typed.
+# `authpilot eval` measures the effect, so check it after adding entries.
+
+# Matched as whole words. Most of these are defined in the policies themselves.
+abbreviations:
+  ACDF: anterior cervical discectomy and fusion
+  ACL: anterior cruciate ligament
+  AHI: apnea hypopnea index
+  APAP: autotitrating positive airway pressure
+  BiPAP: bilevel positive airway pressure
+  BMI: body mass index
+  BPAP: bilevel positive airway pressure
+  CABG: coronary artery bypass graft
+  CGM: continuous glucose monitor
+  CPAP: continuous positive airway pressure
+  CT: computed tomography
+  DME: durable medical equipment
+  EMG: electromyography
+  ENT: ear, nose and throat
+  ESI: epidural steroid injection
+  ESRD: end-stage renal disease
+  FESS: functional endoscopic sinus surgery
+  HSAT: home sleep apnea test
+  HST: home sleep test
+  ICD: implantable cardioverter defibrillator
+  IMRT: intensity-modulated radiation therapy
+  IVF: in vitro fertilization, infertility treatment
+  IVIG: intravenous immune globulin
+  LADR: lumbar artificial disc replacement
+  LAGB: laparoscopic adjustable gastric banding
+  LVAD: left ventricular assist device
+  MRA: magnetic resonance angiography
+  MRI: magnetic resonance imaging
+  MSLT: multiple sleep latency test
+  OSA: obstructive sleep apnea
+  PAP: positive airway pressure
+  PET: positron emission tomography
+  PLMD: periodic limb movement disorder
+  PSG: polysomnography
+  PT: physical therapy
+  RFA: radiofrequency ablation
+  SBRT: stereotactic body radiation therapy
+  SCS: spinal cord stimulator
+  SI: sacroiliac
+  SRS: stereotactic radiosurgery
+  TAVR: transcatheter aortic valve replacement
+  TFESI: transforaminal epidural steroid injection
+  THA: total hip arthroplasty
+  TKA: total knee arthroplasty
+  TMS: transcranial magnetic stimulation
+  UPPP: uvulopalatopharyngoplasty
+  VAD: ventricular assist device
+  VNS: vagus nerve stimulation
+  VSG: vertical sleeve gastrectomy
+
+# Everyday names for anatomy and procedures.
+synonyms:
+  bladder stimulator: sacral nerve stimulation
+  gastric bypass: bariatric surgery
+  gastric sleeve: sleeve gastrectomy, bariatric surgery
+  hip replacement: hip arthroplasty
+  knee replacement: knee arthroplasty
+  low back: lumbar spine
+  lower back: lumbar spine
+  mid back: thoracic spine
+  neck: cervical spine
+  nerve block: injection
+  sleep study: polysomnography
+  sleeve gastrectomy: bariatric surgery
+  tailbone: coccyx, coccydynia, sacrum
+  upper back: thoracic spine
+  weight loss surgery: bariatric surgery
+
+# Codes for a request that names a procedure without one. Only an exact name counts, because a wrong
+# code gives a wrong answer. These are everyday names, not the AMA's descriptions.
+procedures:
+  "22857": [lumbar disc replacement, artificial disc replacement]
+  "27130": [total hip replacement, hip replacement]
+  "27447": [total knee replacement, knee replacement]
+  "43644": [gastric bypass, laparoscopic gastric bypass]
+  "43775": [sleeve gastrectomy, gastric sleeve, laparoscopic sleeve gastrectomy]
+  "62323": [lumbar interlaminar epidural steroid injection]
+  "63685": [permanent spinal cord stimulator, spinal cord stimulator implant]
+  "64483": [lumbar transforaminal epidural steroid injection]
+  "64568": [vagus nerve stimulator, vagus nerve stimulator implant, VNS implant]
+  "64590": [sacral nerve stimulator, bladder stimulator]
+  "69930": [cochlear implant, cochlear implant surgery]
+  "72141": [cervical MRI, cervical spine MRI, neck MRI]
+  "72146": [thoracic MRI, thoracic spine MRI]
+  "72148": [lumbar MRI, lumbar spine MRI, low back MRI]
+  "72195": [pelvis MRI, pelvic MRI]
+  "95810": [sleep study in a lab, in-lab sleep study, polysomnography]
+  "95811": [PAP titration study, CPAP titration]
+  "97810": [acupuncture]
+  E0601: [CPAP machine, CPAP]
+  E1390: [home oxygen, oxygen concentrator, home oxygen concentrator]

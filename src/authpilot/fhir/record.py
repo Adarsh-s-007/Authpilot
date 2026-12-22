@@ -10,6 +10,7 @@ from typing import Protocol
 import httpx
 
 CLINICAL_TYPES = ("Condition", "Procedure", "MedicationRequest", "Observation")
+INACTIVE = ("inactive", "remission", "resolved")
 
 
 class PatientNotFoundError(LookupError):
@@ -24,6 +25,20 @@ class PatientRecord:
     @property
     def references(self) -> set[str]:
         return {_reference(r) for r in [self.patient, *self.resources]}
+
+    @property
+    def diagnoses(self) -> list[tuple[str, str]]:
+        """Name and ICD-10 code of each active condition, newest first."""
+        found = []
+        for resource in sorted(self.resources, key=lambda r: _when(r) or "", reverse=True):
+            if resource["resourceType"] != "Condition" or _status(resource) in INACTIVE:
+                continue
+            code = resource.get("code", {})
+            for coding in code.get("coding", []):
+                if "icd-10" in coding.get("system", ""):
+                    name = code.get("text") or coding.get("display") or coding["code"]
+                    found.append((name, coding["code"]))
+        return found
 
     def as_of(self, day: date) -> "PatientRecord":
         """Leave out entries dated after the date of service, which could not support it."""
@@ -169,6 +184,10 @@ def _describe_patient(patient: dict, on: date) -> str:
     return f"age {age}, {patient.get('gender', 'unknown')}, state {state}"
 
 
+def _status(condition: dict) -> str | None:
+    return condition.get("clinicalStatus", {}).get("coding", [{}])[0].get("code")
+
+
 def _describe(resource: dict) -> str:
     kind = resource["resourceType"]
     if kind == "MedicationRequest":
@@ -188,8 +207,7 @@ def _describe(resource: dict) -> str:
     elif when := _when(resource):
         parts.append(when[:10])
     if kind == "Condition":
-        status = resource.get("clinicalStatus", {}).get("coding", [{}])[0].get("code")
-        parts.append(status or "status unknown")
+        parts.append(_status(resource) or "status unknown")
     elif status := resource.get("status"):
         parts.append(status)
     parts += [note["text"] for note in resource.get("note", [])]

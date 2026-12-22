@@ -10,7 +10,7 @@ from authpilot.config import Settings
 from authpilot.ingest.chunk import chunk_pages
 from authpilot.ingest.fetch import fetch_corpus, read_lock
 from authpilot.ingest.manifest import Manifest, SourceDocument, _check_versions, load_manifest
-from authpilot.ingest.parse import UnexpectedContentError, parse_document
+from authpilot.ingest.parse import UnexpectedContentError, load_sections, parse_pages
 from authpilot.schemas import DocKind, Page
 
 
@@ -49,7 +49,7 @@ def test_overlapping_versions_are_rejected(old_end):
 def test_parse_removes_double_escaped_html(tmp_path):
     path = tmp_path / "ncd.json"
     path.write_bytes(ncd_body("&lt;p&gt;AHI &amp;ge; 15&lt;&sol;p&gt;&lt;p&gt;Next&lt;&sol;p&gt;"))
-    [page] = parse_document(ncd_document(expect=("AHI ≥ 15",)), path)
+    [page] = parse_pages(ncd_document(expect=("AHI ≥ 15",)), path)
     assert page.text.endswith("AHI ≥ 15\nNext")
     assert page.locator == "Indications and Limitations of Coverage"
 
@@ -58,7 +58,7 @@ def test_parse_rejects_a_file_that_is_not_the_expected_version(tmp_path):
     path = tmp_path / "ncd.json"
     path.write_bytes(ncd_body("Effective January 1, 2027"))
     with pytest.raises(UnexpectedContentError, match="Effective December 1, 2026"):
-        parse_document(ncd_document(expect=("Effective December 1, 2026",)), path)
+        load_sections(ncd_document(expect=("Effective December 1, 2026",)), path, tmp_path)
 
 
 def test_fetch_locks_content_and_reports_revisions(tmp_path):
@@ -145,7 +145,7 @@ def test_chunks_cover_the_text_and_keep_codes_whole():
 
     assert {code for chunk in chunks for code in chunk.codes} == {*codes, "99999"}
     assert all(len(chunk.text) <= 200 for chunk in chunks)
-    assert [chunk.text for chunk in chunks if chunk.page == 2] == ["99999"]
+    assert [chunk.text for chunk in chunks if chunk.pages == [2]] == ["99999"]
     assert len({chunk.chunk_id for chunk in chunks}) == len(chunks)
 
 

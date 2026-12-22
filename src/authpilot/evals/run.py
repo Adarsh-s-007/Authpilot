@@ -11,8 +11,8 @@ from pathlib import Path
 
 from authpilot.evals import metrics
 from authpilot.evals.dataset import GoldenCase
-from authpilot.rag.baseline import BaselineRAG
 from authpilot.rag.llm import LLMOutputError
+from authpilot.rag.pipeline import RAGPipeline
 from authpilot.retrieval.embed import Embedder
 from authpilot.schemas import RequirementStatus
 
@@ -25,9 +25,9 @@ RETRIEVAL_DEPTH = 10
 CRITERION_THRESHOLD = 0.75
 
 
-def run_retrieval(cases: list[GoldenCase], rag: BaselineRAG) -> dict:
+def run_retrieval(cases: list[GoldenCase], rag: RAGPipeline) -> dict:
     """Score retrieval alone. Needs no model."""
-    deep = replace(rag, top_k=RETRIEVAL_DEPTH)
+    deep = replace(rag, retriever=replace(rag.retriever, top_k=RETRIEVAL_DEPTH))
     rows = []
     # The first query also loads the model, so keep it out of the latency figures.
     deep.retrieve(cases[0].request)
@@ -36,7 +36,7 @@ def run_retrieval(cases: list[GoldenCase], rag: BaselineRAG) -> dict:
         if not sources:
             continue
         started = time.perf_counter()
-        ranked = [item.chunk for item in deep.retrieve(case.request)]
+        ranked = [item.chunk for item in deep.retrieve(case.request).results]
         elapsed_ms = (time.perf_counter() - started) * 1000
         on = case.request.date_of_service
         rows.append(
@@ -65,7 +65,7 @@ def run_retrieval(cases: list[GoldenCase], rag: BaselineRAG) -> dict:
 
 def run_answers(
     cases: list[GoldenCase],
-    rag: BaselineRAG,
+    rag: RAGPipeline,
     embedder: Embedder,
     log: Callable[[str], None] = print,
 ) -> dict:
@@ -136,13 +136,13 @@ def run_answers(
 
 
 def write_report(
-    path: Path, sections: dict, *, config: dict, cases_path: Path, lock_path: Path
+    path: Path, sections: dict, *, config: dict, case_files: list[Path], lock_path: Path
 ) -> None:
     """Record what was measured along with everything needed to reproduce it."""
     report = {
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "config": config,
-        "golden_set_sha256": _sha256_text(cases_path),
+        "golden_set_sha256": {file.name: _sha256_text(file) for file in case_files},
         "corpus_lock_sha256": _sha256_text(lock_path),
         **sections,
     }

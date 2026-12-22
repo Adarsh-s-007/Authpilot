@@ -1,9 +1,9 @@
-"""Prompt and output schema for the baseline single-call check."""
+"""Prompt and output schema for the single-call check."""
 
 from pydantic import BaseModel, ConfigDict
 
 from authpilot.fhir.record import PatientRecord
-from authpilot.schemas import PARequest, RequirementStatus, RetrievedChunk, Verdict
+from authpilot.schemas import PARequest, RequirementStatus, Retrieval, Verdict
 
 SYSTEM_PROMPT = """\
 You help clinic staff prepare prior authorization requests. You report what the payer's policy \
@@ -18,6 +18,8 @@ Requirement: does the payer require prior authorization for this code on the dat
 absent from the excerpts is not_found, because the excerpts are only part of the policy.
 - conditional: an excerpt makes it depend on a fact the request does not give. Name that fact.
 - not_found: the excerpts do not settle it.
+The list lookup, when there is one, is an exact search of the payer's complete list. Trust it on \
+which codes the list names. It does not say what the row means: read the row.
 
 Criteria: list each clinical criterion the excerpts set for this procedure, one entry each. When \
 the policy offers alternatives joined by "or", report the group as one criterion.
@@ -56,12 +58,8 @@ class DraftCheck(_Strict):
     criteria: list[DraftCriterion]
 
 
-def build_query(request: PARequest) -> str:
-    return f"{request.procedure} (CPT {request.code}) prior authorization and coverage criteria"
-
-
 def build_user_prompt(
-    request: PARequest, retrieved: list[RetrievedChunk], record: PatientRecord | None
+    request: PARequest, retrieval: Retrieval, record: PatientRecord | None
 ) -> str:
     facts = [
         f"Payer: {request.payer} ({request.lob.value})",
@@ -76,13 +74,15 @@ def build_user_prompt(
         f'version="{item.chunk.policy.version}" '
         f'effective="{item.chunk.policy.effective_date}" location="{item.chunk.locator}">\n'
         f"{item.chunk.text}\n</excerpt>"
-        for number, item in enumerate(retrieved, start=1)
+        for number, item in enumerate(retrieval.results, start=1)
     ]
     chart = record.to_prompt(request.date_of_service) if record else "No patient was given."
-    return "\n\n".join(
-        [
-            "<request>\n" + "\n".join(facts) + "\n</request>",
-            "<policy_excerpts>\n" + "\n".join(excerpts) + "\n</policy_excerpts>",
-            f"<chart>\n{chart}\n</chart>",
-        ]
-    )
+    parts = [
+        "<request>\n" + "\n".join(facts) + "\n</request>",
+        "<policy_excerpts>\n" + "\n".join(excerpts) + "\n</policy_excerpts>",
+        "<list_lookup>\n" + "\n".join(retrieval.facts) + "\n</list_lookup>",
+        f"<chart>\n{chart}\n</chart>",
+    ]
+    if not retrieval.facts:
+        del parts[2]
+    return "\n\n".join(parts)

@@ -1,4 +1,4 @@
-# Full stack: API, vector store and FHIR server. See "Run with Docker" in the README.
+# Full stack: API, vector store and FHIR server.
 services:
   api:
     build: .
@@ -13,7 +13,10 @@ services:
       # Inside a container 127.0.0.1 is the container itself, so a model server running on this
       # computer needs its own address here: http://host.docker.internal:<port>/v1
       AUTHPILOT_LLM_BASE_URL: ${AUTHPILOT_DOCKER_LLM_BASE_URL:-${AUTHPILOT_LLM_BASE_URL:-}}
-    volumes: ["app_data:/app/data"]
+    volumes:
+      - app_data:/app/data
+      # The image has no PDF layout model. `authpilot parse` on the host writes these files.
+      - ./data/parsed:/app/data/parsed:ro
     depends_on: [qdrant, fhir]
     # The API starts before Qdrant accepts connections, so let it retry.
     restart: on-failure

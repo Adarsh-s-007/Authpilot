@@ -31,7 +31,7 @@ class Source(_Label):
         return (
             chunk.policy.doc_id == self.doc
             and chunk.policy.version == self.version
-            and (self.page is None or chunk.page == self.page)
+            and (self.page is None or self.page in chunk.pages)
             and _normalize(self.anchor) in _normalize(chunk.text)
         )
 
@@ -99,4 +99,5 @@ def find_label_errors(
 
 
 def _normalize(text: str) -> str:
-    return " ".join(text.lower().split())
+    # PDF parsers disagree about spaces, and this must not depend on the parser.
+    return "".join(text.lower().split())

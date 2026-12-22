@@ -1,19 +1,21 @@
-"""Baseline RAG: one dense search, one model call, then checks on every citation."""
+"""Answer one request: retrieve, call the model once, then check every citation."""
 
 import re
 from dataclasses import dataclass
 
 from authpilot.fhir.record import PatientRecord, RecordSource
 from authpilot.rag.llm import ChatModel
-from authpilot.rag.prompt import SYSTEM_PROMPT, DraftCheck, build_query, build_user_prompt
-from authpilot.retrieval.store import PolicyIndex
+from authpilot.rag.prompt import SYSTEM_PROMPT, DraftCheck, build_user_prompt
+from authpilot.retrieval.retriever import Retriever
 from authpilot.schemas import (
     CheckResult,
     CriterionResult,
+    DocKind,
     PARequest,
     PolicyCitation,
     RequirementAnswer,
     RequirementStatus,
+    Retrieval,
     RetrievedChunk,
     Verdict,
 )
@@ -21,53 +23,65 @@ from authpilot.schemas import (
 NOT_FOUND_MESSAGE = "No in-force policy text settles this. Check with the payer."
 
 
+class UnknownProcedureError(ValueError):
+    pass
+
+
 @dataclass
-class BaselineRAG:
-    index: PolicyIndex
+class RAGPipeline:
+    retriever: Retriever
     model: ChatModel
     records: RecordSource
-    top_k: int = 5
-    # Off only when measuring what the payer and date filter is worth.
-    filter_in_force: bool = True
 
-    def retrieve(self, request: PARequest) -> list[RetrievedChunk]:
-        if not self.filter_in_force:
-            return self.index.search(build_query(request), limit=self.top_k)
-        return self.index.search(
-            build_query(request),
-            limit=self.top_k,
-            payer=request.payer,
-            lob=request.lob,
-            in_force_on=request.date_of_service,
-        )
+    def retrieve(self, request: PARequest) -> Retrieval:
+        return self.retriever.retrieve(self._with_code(request), self._record(request))
 
     def check(self, request: PARequest) -> CheckResult:
-        record = None
-        if request.patient_id:
-            record = self.records.get(request.patient_id).as_of(request.date_of_service)
-        retrieved = self.retrieve(request)
+        record = self._record(request)
+        coded = self._with_code(request)
+        retrieval = self.retriever.retrieve(coded, record)
+        retrieved = retrieval.results
         if not retrieved:
             return CheckResult(
-                request=request,
+                request=coded,
                 requirement=_not_found(),
                 criteria=[],
                 retrieved=[],
                 model="none",
             )
         result = self.model.generate(
-            SYSTEM_PROMPT, build_user_prompt(request, retrieved, record), DraftCheck
+            SYSTEM_PROMPT, build_user_prompt(coded, retrieval, record), DraftCheck
         )
         requirement, criteria, warnings = verify(result.output, retrieved, record)
+        if request.code is None:
+            warnings.append(f"Code {coded.code} was taken from the procedure name. Confirm it.")
         return CheckResult(
-            request=request,
+            request=coded,
             requirement=requirement,
             criteria=criteria,
             retrieved=[item.chunk.chunk_id for item in retrieved],
+            facts=retrieval.facts,
             warnings=warnings,
             model=result.model,
             input_tokens=result.input_tokens,
             output_tokens=result.output_tokens,
         )
+
+    def _record(self, request: PARequest) -> PatientRecord | None:
+        if not request.patient_id:
+            return None
+        return self.records.get(request.patient_id).as_of(request.date_of_service)
+
+    def _with_code(self, request: PARequest) -> PARequest:
+        if request.code:
+            return request
+        glossary = self.retriever.glossary
+        code = glossary.code_for(request.procedure) if glossary else None
+        if not code:
+            raise UnknownProcedureError(
+                f"No code is known for {request.procedure!r}. Give the CPT or HCPCS code."
+            )
+        return request.model_copy(update={"code": code})
 
 
 def verify(
@@ -76,13 +90,15 @@ def verify(
     """Keep only claims whose citations exist. This runs in code, not in the prompt."""
     warnings: list[str] = []
 
-    citations = _resolve(draft.requirement.excerpts, retrieved)
+    # Only the payer's list says whether authorization is required. A coverage policy says when the
+    # service is covered, and models like to read "not covered" as "not required".
+    citations = _resolve(draft.requirement.excerpts, retrieved, only=DocKind.PA_LIST)
     if draft.requirement.status is RequirementStatus.NOT_FOUND:
         requirement = _not_found(draft.requirement.rationale)
     elif not citations:
         warnings.append(
-            f"Requirement answer '{draft.requirement.status}' had no valid citation and was "
-            "changed to 'not_found'."
+            f"Requirement answer '{draft.requirement.status}' did not cite the payer's prior "
+            "authorization list and was changed to 'not_found'."
         )
         requirement = _not_found()
     else:
@@ -119,11 +135,15 @@ def verify(
     return requirement, criteria, warnings
 
 
-def _resolve(numbers: list[int], retrieved: list[RetrievedChunk]) -> list[PolicyCitation]:
+def _resolve(
+    numbers: list[int], retrieved: list[RetrievedChunk], only: DocKind | None = None
+) -> list[PolicyCitation]:
     citations = []
     for number in dict.fromkeys(numbers):
         if 1 <= number <= len(retrieved):
             chunk = retrieved[number - 1].chunk
+            if only and chunk.policy.kind is not only:
+                continue
             citations.append(
                 PolicyCitation(
                     chunk_id=chunk.chunk_id,

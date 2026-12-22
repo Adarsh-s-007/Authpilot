@@ -16,6 +16,7 @@ dependencies = [
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
     "pypdf>=5",
+    "pypdfium2>=4.30",
     "pyyaml>=6",
     "qdrant-client>=1.12",
     "typer>=0.15",
@@ -24,6 +25,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8"]
+# Parses new policy PDFs. It brings PyTorch, so serving and re-indexing do without it.
+ingest = ["docling>=2.60"]
 
 [project.scripts]
 authpilot = "authpilot.cli:app"

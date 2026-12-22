@@ -1,9 +1,15 @@
 """Runtime settings, read from AUTHPILOT_* environment variables or .env."""
 
+from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Chunking(StrEnum):
+    SECTIONS = "sections"
+    WINDOWS = "windows"  # the Phase 1 baseline
 
 
 class Settings(BaseSettings):
@@ -14,11 +20,13 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     manifest_path: Path = Path("configs/corpus.yaml")
     lock_path: Path = Path("configs/corpus.lock.json")
+    glossary_path: Path = Path("configs/glossary.yaml")
 
     qdrant_url: str | None = None
     collection: str = "policy_chunks"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
-    top_k: int = 5
+    reranker_model: str = "jinaai/jina-reranker-v1-turbo-en"
+    top_k: int = 6
 
     fhir_base_url: str | None = None
 
@@ -32,6 +40,10 @@ class Settings(BaseSettings):
     @property
     def raw_dir(self) -> Path:
         return self.data_dir / "raw"
+
+    @property
+    def parsed_dir(self) -> Path:
+        return self.data_dir / "parsed"
 
     @property
     def qdrant_path(self) -> Path:

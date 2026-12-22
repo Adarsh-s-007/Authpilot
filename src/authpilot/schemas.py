@@ -50,16 +50,35 @@ class Page(BaseModel):
 class Chunk(BaseModel):
     chunk_id: str
     policy: PolicyVersion
+    section: str = Field(default="", description="Heading trail inside the policy")
     locator: str
-    page: int | None = None
+    # Every page the text comes from. A rule and its codes can be printed on different pages.
+    pages: list[int] = Field(default_factory=list)
     text: str
-    codes: list[str] = Field(default_factory=list)
+    codes: list[str] = Field(default_factory=list, description="CPT and HCPCS codes")
+    diagnoses: list[str] = Field(default_factory=list, description="ICD-10 codes in a list rule")
+    # A policy's table of covered codes, used to pick the policy and never shown as an excerpt.
+    code_table: bool = False
+    # Chunks cut from one row of the prior-auth list share this.
+    group: str | None = None
     content_hash: str
+
+    @property
+    def search_text(self) -> str:
+        """What the search indexes see. The title says what a section's text is about."""
+        return f"{self.policy.title}\n{self.text}" if self.section else self.text
 
 
 class RetrievedChunk(BaseModel):
     chunk: Chunk
     score: float
+
+
+class Retrieval(BaseModel):
+    results: list[RetrievedChunk] = Field(default_factory=list)
+    facts: list[str] = Field(
+        default_factory=list, description="What an exact search of the prior-auth list established"
+    )
 
 
 class RequirementStatus(StrEnum):
@@ -82,7 +101,9 @@ class PARequest(BaseModel):
 
     payer: str
     lob: LineOfBusiness
-    code: str = Field(description="CPT or HCPCS code")
+    code: str | None = Field(
+        default=None, description="CPT or HCPCS code. Without it, `procedure` must be a known name."
+    )
     procedure: str = Field(description="Plain-language procedure name")
     date_of_service: date
     patient_id: str | None = None
@@ -120,6 +141,9 @@ class CheckResult(BaseModel):
     requirement: RequirementAnswer
     criteria: list[CriterionResult]
     retrieved: list[str] = Field(description="Chunk IDs shown to the model")
+    facts: list[str] = Field(
+        default_factory=list, description="What an exact search of the prior-auth list established"
+    )
     warnings: list[str] = Field(default_factory=list)
     model: str
     input_tokens: int = 0

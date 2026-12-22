@@ -2,9 +2,9 @@
 
 from authpilot.config import Settings
 from authpilot.fhir.record import BundleRecordSource, HapiRecordSource, RecordSource
-from authpilot.rag.baseline import BaselineRAG
 from authpilot.rag.llm import ChatModel, LLMNotConfiguredError, OpenAICompatibleModel
-from authpilot.retrieval.factory import open_index
+from authpilot.rag.pipeline import RAGPipeline
+from authpilot.retrieval.factory import build_retriever
 
 
 class _UnconfiguredModel:
@@ -30,10 +30,5 @@ def build_records(settings: Settings) -> RecordSource:
     return BundleRecordSource(settings.patients_dir)
 
 
-def build_rag(settings: Settings) -> BaselineRAG:
-    return BaselineRAG(
-        index=open_index(settings),
-        model=build_model(settings),
-        records=build_records(settings),
-        top_k=settings.top_k,
-    )
+def build_rag(settings: Settings) -> RAGPipeline:
+    return RAGPipeline(build_retriever(settings), build_model(settings), build_records(settings))

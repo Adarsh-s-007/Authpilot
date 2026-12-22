@@ -1,5 +1,6 @@
-"""Text embedding behind a small interface, so tests need no model download."""
+"""Text embedding and reranking behind small interfaces, so tests need no model download."""
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
@@ -11,6 +12,24 @@ class Embedder(Protocol):
     def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
 
     def embed_query(self, text: str) -> list[float]: ...
+
+
+@dataclass(frozen=True)
+class SparseVector:
+    indices: list[int]
+    values: list[float]
+
+
+class SparseEncoder(Protocol):
+    def encode_documents(self, texts: list[str]) -> list[SparseVector]: ...
+
+    def encode_query(self, text: str) -> SparseVector: ...
+
+
+class Reranker(Protocol):
+    name: str
+
+    def score(self, query: str, texts: list[str]) -> list[float]: ...
 
 
 class FastEmbedEmbedder:
@@ -29,3 +48,37 @@ class FastEmbedEmbedder:
 
     def embed_query(self, text: str) -> list[float]:
         return next(iter(self._model.query_embed(text))).tolist()
+
+
+class BM25Encoder:
+    """BM25 term weights. Qdrant adds the inverse document frequency when it searches."""
+
+    def __init__(self, cache_dir: Path):
+        from fastembed import SparseTextEmbedding
+
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        self._model = SparseTextEmbedding("Qdrant/bm25", cache_dir=str(cache_dir))
+
+    def encode_documents(self, texts: list[str]) -> list[SparseVector]:
+        return [_sparse(vector) for vector in self._model.passage_embed(texts)]
+
+    def encode_query(self, text: str) -> SparseVector:
+        return _sparse(next(iter(self._model.query_embed(text))))
+
+
+def _sparse(vector) -> SparseVector:
+    return SparseVector(vector.indices.tolist(), vector.values.tolist())
+
+
+class CrossEncoderReranker:
+    """Reads the query and a passage together, which is slower and more accurate than vectors."""
+
+    def __init__(self, model: str, cache_dir: Path):
+        from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        self.name = model
+        self._model = TextCrossEncoder(model, cache_dir=str(cache_dir))
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        return list(self._model.rerank(query, texts, batch_size=8))

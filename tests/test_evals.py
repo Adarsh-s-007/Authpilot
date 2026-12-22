@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from conftest import make_policy
 
-from authpilot.config import get_settings
+from authpilot.config import Chunking, get_settings
 from authpilot.evals import metrics
 from authpilot.evals.dataset import GoldCriterion, Source, find_label_errors, load_cases
 from authpilot.evals.run import without_generated_text
@@ -12,7 +12,8 @@ from authpilot.fhir.record import BundleRecordSource
 from authpilot.fhir.scenarios import write_patient_bundles
 from authpilot.ingest.chunk import chunk_pages
 from authpilot.ingest.manifest import load_manifest
-from authpilot.ingest.parse import parse_document
+from authpilot.ingest.parse import read_saved
+from authpilot.ingest.pipeline import build_chunks
 from authpilot.schemas import CriterionResult, Page, RequirementStatus
 
 GOLDEN = Path(__file__).parent.parent / "evals" / "golden"
@@ -102,12 +103,12 @@ def test_bootstrap_interval_is_repeatable_and_contains_the_mean():
     assert metrics.bootstrap_interval(values) == (low, high)
 
 
-@pytest.fixture(scope="module")
-def golden(tmp_path_factory):
+@pytest.fixture(scope="module", params=["cases.yaml", "cases-heldout.yaml"])
+def golden(request, tmp_path_factory):
     folder = tmp_path_factory.mktemp("patients")
     write_patient_bundles(GOLDEN / "patients.yaml", folder)
     records = BundleRecordSource(folder)
-    cases = load_cases(GOLDEN / "cases.yaml")
+    cases = load_cases(GOLDEN / request.param)
     return cases, {
         number: records.get(number).as_of(case.request.date_of_service).references
         for case in cases
@@ -117,7 +118,6 @@ def golden(tmp_path_factory):
 
 def test_golden_labels_cite_real_chart_entries(golden):
     cases, references = golden
-    assert len(cases) == 50
     errors = find_label_errors(cases, [], references)
     assert [error for error in errors if "no chunk matches" not in error] == []
 
@@ -127,12 +127,23 @@ def test_golden_labels_cite_real_policy_text(golden):
     documents = load_manifest(settings.manifest_path).documents
     if not all(doc.raw_path(settings.raw_dir).exists() for doc in documents):
         pytest.skip("policies are not downloaded; run `authpilot fetch`")
+    pdfs = [doc for doc in documents if doc.is_pdf]
+    if any(
+        read_saved(doc, doc.raw_path(settings.raw_dir), settings.parsed_dir) is None for doc in pdfs
+    ):
+        pytest.skip("policies are not parsed; run `authpilot parse`")
     chunks = [
-        chunk
-        for doc in documents
-        for chunk in chunk_pages(doc.policy, parse_document(doc, doc.raw_path(settings.raw_dir)))
+        chunk for doc in documents for chunk in build_chunks(doc, settings, Chunking.SECTIONS)
     ]
     assert find_label_errors(golden[0], chunks, golden[1]) == []
+
+
+def test_the_two_splits_share_no_case():
+    dev, heldout = (load_cases(GOLDEN / name) for name in ("cases.yaml", "cases-heldout.yaml"))
+    assert not {case.id for case in dev} & {case.id for case in heldout}
+    assert not {case.request.patient_id for case in dev if case.expected.criteria} & {
+        case.request.patient_id for case in heldout if case.expected.criteria
+    }
 
 
 def test_wilson_interval_does_not_claim_certainty_from_zero_errors():

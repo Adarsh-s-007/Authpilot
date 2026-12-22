@@ -8,14 +8,17 @@ from typing import Annotated
 
 import typer
 
-from authpilot.config import get_settings
+from authpilot.config import Chunking, Settings, get_settings
 from authpilot.schemas import LineOfBusiness, PARequest
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 patients_app = typer.Typer(no_args_is_help=True, help="Create and load synthetic patients.")
 app.add_typer(patients_app, name="patients")
 
-GOLDEN_CASES = Path("evals/golden/cases.yaml")
+GOLDEN_CASES = {
+    "dev": Path("evals/golden/cases.yaml"),
+    "heldout": Path("evals/golden/cases-heldout.yaml"),
+}
 GOLDEN_PATIENTS = Path("evals/golden/patients.yaml")
 BASELINES = Path("evals/baselines")
 
@@ -30,6 +33,21 @@ def use_utf8():
 class Layer(StrEnum):
     RETRIEVAL = "retrieval"
     ANSWER = "answer"
+
+
+class Split(StrEnum):
+    DEV = "dev"
+    HELDOUT = "heldout"
+    ALL = "all"
+
+    @property
+    def files(self) -> list[Path]:
+        return list(GOLDEN_CASES.values()) if self is Split.ALL else [GOLDEN_CASES[self.value]]
+
+
+SplitOption = Annotated[
+    Split, typer.Option(help="Tune on `dev`. Report on `heldout`, and never tune on it.")
+]
 
 
 @app.command()
@@ -50,15 +68,33 @@ def fetch(force: Annotated[bool, typer.Option(help="Download again to detect cha
 
 
 @app.command()
-def index():
-    """Parse, chunk, embed and store the policies."""
+def parse():
+    """Parse new or changed policies with Docling. Needs the `ingest` extra."""
+    from authpilot.ingest.manifest import load_manifest
+    from authpilot.ingest.pipeline import parse_corpus
+
+    settings = get_settings()
+    parse_corpus(load_manifest(settings.manifest_path), settings, typer.echo)
+
+
+@app.command()
+def index(
+    chunking: Annotated[
+        Chunking, typer.Option(help="`windows` is the Phase 1 baseline, for the ablation table.")
+    ] = Chunking.SECTIONS,
+):
+    """Chunk, embed and store the policies, parsing any that are new."""
     from authpilot.ingest.manifest import load_manifest
     from authpilot.ingest.pipeline import index_corpus
     from authpilot.retrieval.factory import open_index
 
     settings = get_settings()
     report = index_corpus(
-        load_manifest(settings.manifest_path), settings.raw_dir, open_index(settings), typer.echo
+        load_manifest(settings.manifest_path),
+        settings,
+        open_index(settings, chunking),
+        chunking,
+        typer.echo,
     )
     typer.echo(
         f"{report.documents} documents, {report.chunks} chunks: "
@@ -68,8 +104,10 @@ def index():
 
 @app.command()
 def check(
-    code: Annotated[str, typer.Argument(help="CPT or HCPCS code")],
     procedure: Annotated[str, typer.Argument(help="Plain-language procedure name")],
+    code: Annotated[
+        str | None, typer.Option(help="CPT or HCPCS code. Common procedures work without it.")
+    ] = None,
     patient: Annotated[str | None, typer.Option(help="Patient number, such as 1042")] = None,
     payer: str = "uhc",
     lob: LineOfBusiness = LineOfBusiness.COMMERCIAL,
@@ -81,6 +119,7 @@ def check(
     """Check one request."""
     from authpilot.fhir.record import PatientNotFoundError
     from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError
+    from authpilot.rag.pipeline import UnknownProcedureError
     from authpilot.services import build_rag
 
     request = PARequest(
@@ -94,22 +133,25 @@ def check(
         state=state,
     )
     rag = build_rag(get_settings())
-    if search_only:
-        for item in rag.retrieve(request):
-            chunk = item.chunk
-            typer.echo(
-                f"\n[{item.score:.3f}] {chunk.policy.title}, {chunk.policy.version}, "
-                f"{chunk.locator}\n{chunk.text[:400]}"
-            )
-        return
     try:
-        typer.echo(rag.check(request).model_dump_json(indent=2))
+        if not search_only:
+            typer.echo(rag.check(request).model_dump_json(indent=2))
+            return
+        found = rag.retrieve(request)
     except PatientNotFoundError as error:
         typer.echo(f"No patient {error}. Run `authpilot patients build` first.", err=True)
         raise typer.Exit(1) from error
-    except (LLMNotConfiguredError, LLMOutputError) as error:
+    except (LLMNotConfiguredError, LLMOutputError, UnknownProcedureError) as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from error
+    for fact in found.facts:
+        typer.echo(f"- {fact}")
+    for item in found.results:
+        chunk = item.chunk
+        typer.echo(
+            f"\n[{item.score:.3f}] {chunk.policy.title}, {chunk.policy.version}, "
+            f"{chunk.locator}\n{chunk.text[:400]}"
+        )
 
 
 @app.command("eval")
@@ -117,26 +159,16 @@ def evaluate(
     layer: Annotated[Layer, typer.Option(help="What to score. `answer` calls the model.")] = (
         Layer.RETRIEVAL
     ),
-    filter_in_force: Annotated[
-        bool, typer.Option("--filter/--no-filter", help="Filter by payer and date.")
-    ] = True,
+    split: SplitOption = Split.DEV,
     output: Annotated[Path | None, typer.Option(help="Report path")] = None,
 ):
-    """Score the golden set and write a JSON report."""
-    from dataclasses import replace
-
-    from authpilot.evals.dataset import load_cases
+    """Score golden cases and write a JSON report."""
     from authpilot.evals.run import run_answers, run_retrieval, write_report
     from authpilot.rag.llm import LLMNotConfiguredError
     from authpilot.retrieval.embed import FastEmbedEmbedder
-    from authpilot.services import build_rag
 
     settings = get_settings()
-    cases = load_cases(GOLDEN_CASES)
-    rag = replace(build_rag(settings), filter_in_force=filter_in_force)
-    if not rag.index.count():
-        typer.echo("The index is empty. Run `authpilot fetch` and `authpilot index`.", err=True)
-        raise typer.Exit(1)
+    cases, rag = _open_eval(split)
     if layer is Layer.ANSWER:
         embedder = FastEmbedEmbedder(settings.embedding_model, settings.model_cache_dir)
         try:
@@ -147,19 +179,14 @@ def evaluate(
     else:
         section = run_retrieval(cases, rag)
 
-    name = f"dense{'-filtered' if filter_in_force else ''}-{layer}"
+    name = f"{layer}-{split}"
     path = output or Path("evals/results") / f"{name}.json"
     write_report(
         path,
         {layer.value: section},
-        config={
-            "pipeline": "baseline",
-            "embedding_model": settings.embedding_model,
-            "filter_in_force": filter_in_force,
-            "top_k": settings.top_k,
-            "llm": settings.llm_model if layer is Layer.ANSWER else None,
-        },
-        cases_path=GOLDEN_CASES,
+        config=_eval_config(settings, split)
+        | {"llm": settings.llm_model if layer is Layer.ANSWER else None},
+        case_files=split.files,
         lock_path=settings.lock_path,
     )
     typer.echo(f"\n{name}")
@@ -168,6 +195,63 @@ def evaluate(
         suffix = f"  95% CI {interval[0]:.2f} to {interval[1]:.2f}" if interval else ""
         typer.echo(f"  {metric:<24}{result['value']!s:>8}{suffix}")
     typer.echo(f"\nReport: {path}")
+
+
+@app.command()
+def ablate(
+    split: SplitOption = Split.DEV,
+    output: Annotated[Path | None, typer.Option(help="Report path")] = None,
+):
+    """Measure retrieval with each stage added in turn, and with each one left out."""
+    from authpilot.evals.ablation import run_ablation, to_markdown
+    from authpilot.evals.run import write_report
+    from authpilot.ingest.manifest import load_manifest
+    from authpilot.ingest.pipeline import index_corpus
+    from authpilot.retrieval.factory import open_index
+
+    settings = get_settings()
+    cases, rag = _open_eval(split)
+    sections = rag.retriever.index
+    # The embedded Qdrant allows one client at a time, so both indexes share it.
+    windows = open_index(settings, Chunking.WINDOWS, sections.client)
+    if not windows.count():
+        typer.echo("Building the baseline index first.")
+        index_corpus(
+            load_manifest(settings.manifest_path), settings, windows, Chunking.WINDOWS, typer.echo
+        )
+    rows = run_ablation(
+        cases, rag, {Chunking.SECTIONS: sections, Chunking.WINDOWS: windows}, typer.echo
+    )
+    path = output or Path("evals/results") / f"ablation-{split}.json"
+    write_report(
+        path,
+        {"ablation": rows},
+        config=_eval_config(settings, split),
+        case_files=split.files,
+        lock_path=settings.lock_path,
+    )
+    typer.echo(f"\n{to_markdown(rows)}\n\nReport: {path}")
+
+
+def _open_eval(split: Split):
+    from authpilot.evals.dataset import load_cases
+    from authpilot.services import build_rag
+
+    cases = [case for file in split.files for case in load_cases(file)]
+    rag = build_rag(get_settings())
+    if not rag.retriever.index.count():
+        typer.echo("The index is empty. Run `authpilot fetch` and `authpilot index`.", err=True)
+        raise typer.Exit(1)
+    return cases, rag
+
+
+def _eval_config(settings: Settings, split: Split) -> dict:
+    return {
+        "split": split.value,
+        "embedding_model": settings.embedding_model,
+        "reranker_model": settings.reranker_model,
+        "top_k": settings.top_k,
+    }
 
 
 @app.command("accept")

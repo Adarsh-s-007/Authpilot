@@ -7,7 +7,7 @@ from test_fhir import SPEC
 
 from authpilot.fhir.record import BundleRecordSource
 from authpilot.fhir.scenarios import build_bundle
-from authpilot.rag.baseline import BaselineRAG
+from authpilot.rag.pipeline import UnknownProcedureError
 from authpilot.schemas import LineOfBusiness, PARequest, RequirementStatus, Verdict
 
 
@@ -28,7 +28,7 @@ def draft(status="required", excerpts=(1,), criteria=()):
 
 
 @pytest.fixture
-def check(index, tmp_path):
+def check(make_rag, tmp_path):
     (tmp_path / "patient.json").write_text(json.dumps(build_bundle("1042", SPEC)), "utf-8")
 
     def run(prepared, **changes):
@@ -44,7 +44,7 @@ def check(index, tmp_path):
                 **changes,
             }
         )
-        return BaselineRAG(index, model, BundleRecordSource(tmp_path)).check(request), model
+        return make_rag(model, BundleRecordSource(tmp_path)).check(request), model
 
     return run
 
@@ -67,6 +67,14 @@ def test_requirement_without_a_real_citation_becomes_not_found(check, status, ex
     assert len(result.warnings) == 1
 
 
+def test_a_coverage_policy_cannot_settle_the_requirement(check):
+    medicare = {"payer": "cms", "lob": LineOfBusiness.MEDICARE, "code": "E0601"}
+    result, _ = check(draft("not_required"), **medicare)
+    assert result.retrieved
+    assert result.requirement.status is RequirementStatus.NOT_FOUND
+    assert "did not cite the payer's prior authorization list" in result.warnings[0]
+
+
 def test_superseded_policy_never_reaches_the_model(check):
     _, model = check(draft())
     assert "15830" not in model.prompts[0]
@@ -79,6 +87,24 @@ def test_payer_outside_the_corpus_abstains_without_calling_the_model(check):
     result, model = check(draft(), payer="aetna")
     assert result.requirement.status is RequirementStatus.NOT_FOUND
     assert model.prompts == []
+
+
+def test_a_known_procedure_name_works_without_a_code(check):
+    result, model = check(draft(), code=None)
+    assert result.request.code == "72148"
+    assert "Code: 72148" in model.prompts[0]
+    assert result.warnings == ["Code 72148 was taken from the procedure name. Confirm it."]
+    with pytest.raises(UnknownProcedureError, match="Give the CPT or HCPCS code"):
+        check(draft(), code=None, procedure="Lumbar MRI with contrast")
+
+
+def test_the_model_is_told_what_the_list_lookup_found(check):
+    result, model = check(draft())
+    [fact] = result.facts
+    assert "names code 72148" in fact
+    assert fact in model.prompts[0]
+    _, model = check(draft("not_found"), code="99999")
+    assert "does not name code 99999" in model.prompts[0]
 
 
 def test_criteria_keep_only_real_citations(check):
