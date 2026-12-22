@@ -8,14 +8,14 @@ All patient data is synthetic.
 
 ## Status
 
-Phase 1 of 7 (foundations) is built. The answer baseline still needs a model endpoint.
+Phase 1 of 7 (foundations) is built, and both baselines are recorded.
 
 | Part | State |
 | --- | --- |
 | Corpus: 21 policy versions from UnitedHealthcare and CMS, pinned by hash | Done |
 | Baseline RAG: fixed-size chunks, dense search, one model call, citation checks | Done |
 | Retrieval baseline | Recorded, see below |
-| Answer baseline (accuracy, critical errors, criterion F1) | Harness ready, needs a model |
+| Answer baseline (accuracy, critical errors, criterion F1) | Recorded with a small local model, see below |
 | 50 golden cases | Drafted. **No person has reviewed the labels** |
 | FHIR: bundle files and any R4 server | Done. The 29 golden patients load into HAPI and read back identically |
 | Docker Compose stack: API, Qdrant, HAPI FHIR | Running. A full check works through all three |
@@ -30,7 +30,28 @@ Phase 1 of 7 (foundations) is built. The answer baseline still needs a model end
 | Dense, filtered by payer and date | 0.46 [0.33, 0.58] | 0.45 | 0.42 | 0% |
 | *MVP target* | *0.90* | | | |
 
-Full reports are in `evals/baselines/`.
+### Answer baseline
+
+Filtered dense search with Qwen3-4B (4-bit) on an RTX 3050 laptop GPU, all 50 cases. Two runs gave
+identical answers.
+
+| Metric | Baseline | MVP target |
+| --- | --- | --- |
+| Requirement accuracy | 0.58 [0.44, 0.71] | 0.95 |
+| Critical errors (said "not required" when it is, or may be) | 0 of 30, so up to 11% is possible | 1% |
+| Correctly said "not found" | 12 of 15 | |
+| Criterion F1 (approximate) | 0.23 | 0.85 |
+| Full check, 95th percentile | 16 s | 15 s |
+
+Read these with care:
+
+- Always answering "required" would score 0.56, so this baseline barely beats a constant answer.
+- In 2 of the 15 "not found" cases it said "not required" instead. The critical-error metric does
+  not count those.
+- The labels have not been reviewed by a person.
+
+[docs/decisions.md](docs/decisions.md) explains where the errors come from. Reports are in
+`evals/baselines/`.
 
 ## Set up
 
@@ -88,7 +109,9 @@ authpilot eval --no-filter        # without the payer and date filter
 authpilot eval --layer answer     # full answers, one model call per case
 ```
 
-Reports go to `evals/results/`. Copy one to `evals/baselines/` to accept it as a baseline.
+Reports go to `evals/results/`, which Git ignores because answers quote policy text. To keep one as a
+baseline, `authpilot accept evals/results/<name>.json` copies it to `evals/baselines/` without the
+quotes.
 
 ### Background patients
 

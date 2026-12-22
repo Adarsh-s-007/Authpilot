@@ -150,6 +150,26 @@ def write_report(
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
+def without_generated_text(report: dict) -> dict:
+    """Drop the model's wording from a report so that it can be committed.
+
+    Answers quote payer policies, which are copyrighted and contain AMA code descriptions.
+    """
+    if "answer" not in report:
+        return report
+    cases = []
+    for row in report["answer"]["cases"]:
+        kept = {k: v for k, v in row.items() if k not in ("result", "warnings", "error")}
+        if "error" in row:
+            kept["failed"] = True
+        else:
+            kept["warnings"] = len(row["warnings"])
+            kept["criteria_reported"] = len(row["result"]["criteria"])
+            kept["retrieved"] = row["result"]["retrieved"]
+        cases.append(kept)
+    return {**report, "answer": {**report["answer"], "cases": cases}}
+
+
 def _summarize(values: list[float]) -> dict:
     if not values:
         return {"value": None, "n": 0}

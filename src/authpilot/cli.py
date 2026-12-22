@@ -17,6 +17,7 @@ app.add_typer(patients_app, name="patients")
 
 GOLDEN_CASES = Path("evals/golden/cases.yaml")
 GOLDEN_PATIENTS = Path("evals/golden/patients.yaml")
+BASELINES = Path("evals/baselines")
 
 
 @app.callback(help=__doc__)
@@ -167,6 +168,23 @@ def evaluate(
         suffix = f"  95% CI {interval[0]:.2f} to {interval[1]:.2f}" if interval else ""
         typer.echo(f"  {metric:<24}{result['value']!s:>8}{suffix}")
     typer.echo(f"\nReport: {path}")
+
+
+@app.command("accept")
+def accept_baseline(
+    report: Path,
+    name: Annotated[str | None, typer.Option(help="File name without .json")] = None,
+):
+    """Save an eval report to evals/baselines, without the policy text that answers quote."""
+    import json
+
+    from authpilot.evals.run import without_generated_text
+
+    path = BASELINES / f"{name or report.stem}.json"
+    cleaned = without_generated_text(json.loads(report.read_text(encoding="utf-8")))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(cleaned, indent=2) + "\n", encoding="utf-8")
+    typer.echo(f"Baseline: {path}")
 
 
 @app.command()

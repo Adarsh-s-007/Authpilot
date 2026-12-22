@@ -59,7 +59,23 @@ With llama.cpp's prompt cache on, one prompt at temperature 0 gave different ans
 request before it, so results would have depended on case order. `--no-cache-prompt` fixes that. A
 hosted model may still vary between runs, so compare differences with the confidence intervals.
 
+## Where the baseline goes wrong
+
+- **Retrieval is the main limit.** When the right page of the prior-auth list reached the model, 16 of
+  22 requirement answers were correct. When it did not, 2 of 14 were. All seven December lumbar MRI
+  cases failed this way, because the criteria guideline filled all five results.
+- **The model misreads exceptions.** For vagus nerve stimulators the list requires authorization in all
+  states and names some states only for a separate site-of-service review. The model took that as an
+  exception to the requirement.
+- **Missing criteria are mostly a retrieval problem too.** 12 of the 24 cases that have criteria got
+  none back. In 10 of them the passage that states the criteria was not retrieved.
+- **It confuses "not covered" with "not required".** Both wrong "not required" answers are this.
+
 # Open points
+
+- **Decide whether "not required" for an unsettled case is a critical error.** Staff could skip a call
+  to the payer because of it, but the current metric counts only cases labeled `required` or
+  `conditional`.
 
 - **The labels need a human reviewer.** Start with `req-02`, `crit-05` and `crit-07`, which depend
   on interpretation. Record the reviewer in `reviewed_by`.

@@ -7,6 +7,7 @@ from conftest import make_policy
 from authpilot.config import get_settings
 from authpilot.evals import metrics
 from authpilot.evals.dataset import GoldCriterion, Source, find_label_errors, load_cases
+from authpilot.evals.run import without_generated_text
 from authpilot.fhir.record import BundleRecordSource
 from authpilot.fhir.scenarios import write_patient_bundles
 from authpilot.ingest.chunk import chunk_pages
@@ -139,3 +140,32 @@ def test_wilson_interval_does_not_claim_certainty_from_zero_errors():
     assert low == 0
     assert high == pytest.approx(0.1135, abs=1e-3)
     assert metrics.wilson_interval(29, 50) == pytest.approx((0.4423, 0.7062), abs=1e-3)
+
+
+def test_saved_baselines_contain_no_generated_text():
+    quote = "Text quoted from a payer policy"
+    answered = {
+        "id": "a",
+        "predicted": "required",
+        "warnings": [quote],
+        "result": {"criteria": [{"criterion": quote}], "retrieved": ["uhc/x@v1#1.0"]},
+    }
+    report = {
+        "answer": {
+            "summary": {"requirement_accuracy": {"value": 0.5}},
+            "cases": [answered, {"id": "b", "error": quote}],
+        }
+    }
+    saved = without_generated_text(report)
+    assert quote not in str(saved)
+    assert saved["answer"]["summary"] == report["answer"]["summary"]
+    assert saved["answer"]["cases"] == [
+        {
+            "id": "a",
+            "predicted": "required",
+            "warnings": 1,
+            "criteria_reported": 1,
+            "retrieved": ["uhc/x@v1#1.0"],
+        },
+        {"id": "b", "failed": True},
+    ]
