@@ -1,0 +1,128 @@
+{
+  "cms/ncd-100.1@5": {
+    "sha256": "55fe39b07007007e785b9e6458b6b4c2fbc7cfb3fb7edf8703f13a9c11668c12",
+    "bytes": 23765,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=57&ncdver=5"
+  },
+  "cms/ncd-150.10@2": {
+    "sha256": "a183c252d910e88464b039cd47ecad93ba0d1ecd87d432ab63e3f27fd89ea7f8",
+    "bytes": 6934,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=313&ncdver=2"
+  },
+  "cms/ncd-160.18@3": {
+    "sha256": "93c10345937d56f1b0bcabb1954af33e457c5533e1e90703e806a4ee7240437b",
+    "bytes": 37181,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=230&ncdver=3"
+  },
+  "cms/ncd-160.7@1": {
+    "sha256": "d5529da1682cf59a4dadede279cc1a52d22379be975bb7bd2f193f57f70589c0",
+    "bytes": 7026,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=240&ncdver=1"
+  },
+  "cms/ncd-220.2@6": {
+    "sha256": "a398030bd0520d0e3a62119ecb1f2bd74784cbec544d98513c14f3afa0d94793",
+    "bytes": 30194,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=177&ncdver=6"
+  },
+  "cms/ncd-230.18@1": {
+    "sha256": "593feca503026da9915d2d56246a13c9080eec1e9f96036cf65c8c1cac01ae24",
+    "bytes": 10425,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=249&ncdver=1"
+  },
+  "cms/ncd-240.2@2": {
+    "sha256": "71604ff118c382253b8028c6bfb823cbcbb0e88cf4820f2ad94432059d9b5b5c",
+    "bytes": 12343,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=169&ncdver=2"
+  },
+  "cms/ncd-240.4@3": {
+    "sha256": "9e60ec071314fff25767d303b6f4f4e07434f3f4ea2eea15e118a87cb2e7c354",
+    "bytes": 16954,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=226&ncdver=3"
+  },
+  "cms/ncd-30.3.3@1": {
+    "sha256": "2f0d10b30450eb64942b5a4b672d7d64907e96231fbe1f1ec290edbe9063a838",
+    "bytes": 10433,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=373&ncdver=1"
+  },
+  "cms/ncd-50.3@3": {
+    "sha256": "289d94d8ccfc7820150e50057a2c8d4912bd60745d5669c34cd89151f7c536b7",
+    "bytes": 13173,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=245&ncdver=3"
+  },
+  "uhc/bariatric-surgery@2026T0362SS": {
+    "sha256": "896f8a1c14bba1f06b37673aff90a595e8de45ae75f596992c2609e231c1816e",
+    "bytes": 1031252,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/bariatric-surgery.pdf"
+  },
+  "uhc/cochlear-implants@2026T0070II": {
+    "sha256": "8b8efe16c9c5913bc71f529fcaf443bf455ca0b3f48a37a9b0cac5dfac557ff2",
+    "bytes": 300543,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/cochlear-implants.pdf"
+  },
+  "uhc/epidural-steroid-injections@2026T0616O": {
+    "sha256": "641b7592e7f1b82614c94bd8cb426522c78d722f9c9538930a1ad1cf912a403f",
+    "bytes": 490449,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/epidural-steroid-injections-spinal-pain.pdf"
+  },
+  "uhc/pa-requirements@2026-11-01": {
+    "sha256": "5124758a86e7370faccb72024122dfc141ca65354d1f4fd1d9f53226973882f3",
+    "bytes": 669696,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/pa-requirements/commercial/UHC-Commercial-PA-Requirements-11-2026.pdf"
+  },
+  "uhc/pa-requirements@2026-12-01": {
+    "sha256": "5942947ef83e2cbcce2c5866e5e864676a1e760dde2c83fc0457d3a7ee0195ab",
+    "bytes": 733825,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/pa-requirements/commercial/UHC-Commercial-PA-Requirements-12-2026.pdf"
+  },
+  "uhc/sleep-studies@2026T0334SS": {
+    "sha256": "d50a2414f268e4b4080cf7c37374c84f0edcd2ee0a49d2f590565588402cac3c",
+    "bytes": 562064,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/sleep-studies.pdf"
+  },
+  "uhc/spinal-fusion-decompression@2026T0639J": {
+    "sha256": "a6d17a29d9fb2c6219ca23983e67c23d43aa59a3ee7947744d729ece872f8ade",
+    "bytes": 360920,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/index/commercial/spinal-fusion-decompression-09012026.pdf"
+  },
+  "uhc/spinal-fusion-decompression@2026T0639K": {
+    "sha256": "c3ee88af4d0f230f0879d7ffeeda0b15435ddbbd759fbb1e5da45eef85839d17",
+    "bytes": 517110,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/spinal-fusion-decompression.pdf"
+  },
+  "uhc/spine-imaging@V6.0.2026": {
+    "sha256": "37063046a49b0900bcd2eb0a8564ab9d31c2ddecf5c58fcf85cdf4185edbcfd3",
+    "bytes": 14037125,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/r-c/COMM-Exchange-Rad-Card-Guidelines-10-2026.pdf"
+  },
+  "uhc/spine-imaging@V7.0.2026": {
+    "sha256": "b7cb1f9f7ca3cc4060f68770ae732b4d4f9086dce6ca17042e7362a3d72dae18",
+    "bytes": 14439319,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/r-c/COMM-Exchange-Rad-Card-Guidelines-Dec-2026.pdf"
+  },
+  "uhc/vagus-nerve-stimulation@2026T0101NN": {
+    "sha256": "fac0822eb89a624257467b791d45a87393b4c20a15b3d305c9bbc4a58d7b32df",
+    "bytes": 495264,
+    "retrieved_at": "2026-12-22T05:00:22+00:00",
+    "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/vagus-nerve-stimulation.pdf"
+  }
+}

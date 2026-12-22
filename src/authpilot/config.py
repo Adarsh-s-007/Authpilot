@@ -1,0 +1,51 @@
+"""Runtime settings, read from AUTHPILOT_* environment variables or .env."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="AUTHPILOT_", env_file=".env", env_ignore_empty=True, extra="ignore"
+    )
+
+    data_dir: Path = Path("data")
+    manifest_path: Path = Path("configs/corpus.yaml")
+    lock_path: Path = Path("configs/corpus.lock.json")
+
+    qdrant_url: str | None = None
+    collection: str = "policy_chunks"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    top_k: int = 5
+
+    fhir_base_url: str | None = None
+
+    llm_base_url: str | None = None
+    llm_model: str | None = None
+    llm_api_key: str | None = None
+    llm_temperature: float | None = None
+    llm_max_tokens: int = 4096
+    llm_timeout_s: float = 120.0
+
+    @property
+    def raw_dir(self) -> Path:
+        return self.data_dir / "raw"
+
+    @property
+    def qdrant_path(self) -> Path:
+        return self.data_dir / "qdrant"
+
+    @property
+    def model_cache_dir(self) -> Path:
+        return self.data_dir / "models"
+
+    @property
+    def patients_dir(self) -> Path:
+        return self.data_dir / "patients"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

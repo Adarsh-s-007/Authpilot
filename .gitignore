@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Fetched policies, indexes, models and generated patients. Payer policies are
+# copyrighted and contain AMA CPT descriptions, so they must never be committed.
+/data/
+
+# Eval runs (accepted baselines are copied to evals/baselines/)
+/evals/results/

@@ -1,0 +1,36 @@
+# Full stack: API, vector store and FHIR server. See "Run with Docker" in the README.
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AUTHPILOT_QDRANT_URL: http://qdrant:6333
+      AUTHPILOT_FHIR_BASE_URL: http://fhir:8080/fhir
+      AUTHPILOT_DATA_DIR: /app/data
+      # Inside a container 127.0.0.1 is the container itself, so a model server running on this
+      # computer needs its own address here: http://host.docker.internal:<port>/v1
+      AUTHPILOT_LLM_BASE_URL: ${AUTHPILOT_DOCKER_LLM_BASE_URL:-${AUTHPILOT_LLM_BASE_URL:-}}
+    volumes: ["app_data:/app/data"]
+    depends_on: [qdrant, fhir]
+    # The API starts before Qdrant accepts connections, so let it retry.
+    restart: on-failure
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    ports: ["127.0.0.1:6333:6333"]
+    volumes: ["qdrant_data:/qdrant/storage"]
+
+  # Holds synthetic patients only, in memory. Load them again after a restart.
+  fhir:
+    image: hapiproject/hapi:v9.0.0-1
+    # Not 8080 on the host, because other Java tools often use it.
+    ports: ["127.0.0.1:${AUTHPILOT_FHIR_PORT:-8090}:8080"]
+    environment:
+      hapi.fhir.fhir_version: R4
+
+volumes:
+  app_data:
+  qdrant_data:

@@ -1,0 +1,193 @@
+"""Run the golden set and write a report."""
+
+import hashlib
+import json
+import math
+import time
+from collections.abc import Callable
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+
+from authpilot.evals import metrics
+from authpilot.evals.dataset import GoldenCase
+from authpilot.rag.baseline import BaselineRAG
+from authpilot.rag.llm import LLMOutputError
+from authpilot.retrieval.embed import Embedder
+from authpilot.schemas import RequirementStatus
+
+RETRIEVAL_DEPTH = 10
+
+# Two criteria count as the same one above this cosine similarity. No threshold separates them
+# cleanly with bge-small: rewordings of one criterion scored as low as 0.77, while different
+# criteria of one policy scored up to 0.85. Best-match-first pairing absorbs most of that, but
+# treat criterion F1 as approximate until a judge model or a person does the matching.
+CRITERION_THRESHOLD = 0.75
+
+
+def run_retrieval(cases: list[GoldenCase], rag: BaselineRAG) -> dict:
+    """Score retrieval alone. Needs no model."""
+    deep = replace(rag, top_k=RETRIEVAL_DEPTH)
+    rows = []
+    # The first query also loads the model, so keep it out of the latency figures.
+    deep.retrieve(cases[0].request)
+    for case in cases:
+        sources = case.expected.sources
+        if not sources:
+            continue
+        started = time.perf_counter()
+        ranked = [item.chunk for item in deep.retrieve(case.request)]
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        on = case.request.date_of_service
+        rows.append(
+            {
+                "id": case.id,
+                "recall_at_5": metrics.recall_at_k(sources, ranked, 5),
+                "mrr": metrics.reciprocal_rank(sources, ranked),
+                "ndcg_at_10": metrics.ndcg_at_k(sources, ranked, 10),
+                "out_of_force_in_top_5": sum(not c.policy.in_force(on) for c in ranked[:5]) / 5,
+                "latency_ms": round(elapsed_ms, 1),
+                "top_5": [chunk.chunk_id for chunk in ranked[:5]],
+            }
+        )
+    names = ("recall_at_5", "mrr", "ndcg_at_10", "out_of_force_in_top_5")
+    summary = {name: _summarize([row[name] for row in rows]) for name in names}
+    for group in ("req", "crit"):
+        values = [row["recall_at_5"] for row in rows if row["id"].startswith(group)]
+        if values:
+            summary[f"recall_at_5_{group}"] = _summarize(values)
+    summary["latency_p95_ms"] = {
+        "value": metrics.percentile([row["latency_ms"] for row in rows], 0.95),
+        "n": len(rows),
+    }
+    return {"summary": summary, "cases": rows}
+
+
+def run_answers(
+    cases: list[GoldenCase],
+    rag: BaselineRAG,
+    embedder: Embedder,
+    log: Callable[[str], None] = print,
+) -> dict:
+    """Score full answers. Calls the model once per case."""
+    similarity = _similarity(embedder)
+    rows = []
+    totals = metrics.CriterionCounts()
+    for case in cases:
+        gold = case.expected
+        started = time.perf_counter()
+        try:
+            result = rag.check(case.request)
+        except LLMOutputError as error:
+            # An unusable answer is a failed case, not a skipped one.
+            log(f"FAIL   {case.id}: {error}")
+            counts = metrics.CriterionCounts(
+                false_negative=sum(not c.optional for c in gold.criteria or [])
+            )
+            totals += counts
+            rows.append({"id": case.id, "error": str(error), "requirement_correct": 0.0})
+            continue
+        elapsed_s = time.perf_counter() - started
+        predicted = result.requirement.status
+        row = {
+            "id": case.id,
+            "expected": gold.requirement,
+            "predicted": predicted,
+            "requirement_correct": float(predicted is gold.requirement),
+            "critical_error": metrics.is_critical_error(gold.requirement, predicted),
+            "latency_s": round(elapsed_s, 2),
+            "input_tokens": result.input_tokens,
+            "output_tokens": result.output_tokens,
+            "warnings": result.warnings,
+            "result": result.model_dump(mode="json", exclude={"request"}),
+        }
+        if gold.criteria is not None:
+            counts = metrics.score_criteria(
+                gold.criteria, result.criteria, similarity, CRITERION_THRESHOLD
+            )
+            totals += counts
+            row["criteria_f1"] = counts.f1
+        rows.append(row)
+        log(f"{'ok' if row['requirement_correct'] else 'WRONG':<6} {case.id}: {predicted}")
+
+    answered = [row for row in rows if "error" not in row]
+    at_risk = [r for r in answered if r["expected"] in metrics.NEEDS_AUTHORIZATION]
+    abstain_ids = {c.id for c in cases if c.expected.requirement is RequirementStatus.NOT_FOUND}
+    summary = {
+        "requirement_accuracy": _proportion([r["requirement_correct"] for r in rows]),
+        "critical_error_rate": _proportion([float(r["critical_error"]) for r in at_risk]),
+        "abstention_recall": _proportion(
+            [r["requirement_correct"] for r in rows if r["id"] in abstain_ids]
+        ),
+        "criterion_f1": {"value": round(totals.f1, 4), **vars(totals)},
+        "failed_cases": {"value": len(rows) - len(answered), "n": len(rows)},
+    }
+    if answered:
+        summary["latency_p95_s"] = {
+            "value": metrics.percentile([r["latency_s"] for r in answered], 0.95),
+            "n": len(answered),
+        }
+        for name in ("input_tokens", "output_tokens"):
+            summary[f"mean_{name}"] = {
+                "value": round(metrics.mean([r[name] for r in answered])),
+                "n": len(answered),
+            }
+    return {"summary": summary, "cases": rows}
+
+
+def write_report(
+    path: Path, sections: dict, *, config: dict, cases_path: Path, lock_path: Path
+) -> None:
+    """Record what was measured along with everything needed to reproduce it."""
+    report = {
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "config": config,
+        "golden_set_sha256": _sha256_text(cases_path),
+        "corpus_lock_sha256": _sha256_text(lock_path),
+        **sections,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+def _summarize(values: list[float]) -> dict:
+    if not values:
+        return {"value": None, "n": 0}
+    low, high = metrics.bootstrap_interval(values)
+    return {
+        "value": round(metrics.mean(values), 4),
+        "ci95": [round(low, 4), round(high, 4)],
+        "n": len(values),
+    }
+
+
+def _proportion(values: list[float]) -> dict:
+    if not values:
+        return {"value": None, "n": 0}
+    low, high = metrics.wilson_interval(round(sum(values)), len(values))
+    return {
+        "value": round(metrics.mean(values), 4),
+        "ci95": [round(low, 4), round(high, 4)],
+        "n": len(values),
+    }
+
+
+def _sha256_text(path: Path) -> str:
+    # Read as text so that Windows and Linux line endings give the same hash.
+    return hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
+
+
+def _similarity(embedder: Embedder) -> Callable[[str, str], float]:
+    cache: dict[str, list[float]] = {}
+
+    def vector(text: str) -> list[float]:
+        if text not in cache:
+            cache[text] = embedder.embed_documents([text])[0]
+        return cache[text]
+
+    def cosine(a: str, b: str) -> float:
+        x, y = vector(a), vector(b)
+        dot = sum(i * j for i, j in zip(x, y, strict=True))
+        return dot / (math.hypot(*x) * math.hypot(*y))
+
+    return cosine

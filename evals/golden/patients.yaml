@@ -1,0 +1,189 @@
+# Synthetic patients for the golden set. None of these people exist.
+# `authpilot patients build` turns each one into a FHIR R4 bundle. The entry key becomes the end of
+# the resource ID: conditions.radiculopathy of patient 1042 is Condition/1042-radiculopathy.
+
+patients:
+  # --- Lumbar MRI ---------------------------------------------------------------------------
+  1042: # The demo patient: everything documented.
+    {gender: female, born: 1979-04-11, state: OH,
+     conditions: {radiculopathy: {text: Lumbar radiculopathy, icd10: M54.16, onset: 2026-10-12}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-10-20, note: "Low back pain radiating to left leg since 12 Oct. History, physical and neurological exam done. Straight leg raise positive on left."},
+       pt: {text: Supervised physical therapy course, from: 2026-10-22, to: 2026-12-05, note: "12 visits completed. No meaningful improvement in pain or function."},
+       reeval: {text: In-person clinical re-evaluation, date: 2026-12-10, note: "Pain unchanged after therapy and naproxen. Left ankle reflex 1+. MRI requested."}},
+     medications: {naproxen: {text: Naproxen 500 mg twice daily, date: 2026-10-20}},
+     observations: {motor: {text: "Left ankle dorsiflexion strength, manual muscle testing", date: 2026-12-10, value: "5 of 5"}}}
+  1043: # Therapy finished, but nobody documented a re-evaluation.
+    {gender: male, born: 1985-09-02, state: OH,
+     conditions: {lbp: {text: Low back pain without leg symptoms, icd10: M54.50, onset: 2026-10-05}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-10-09, note: "New low back pain. History, physical and neurological exam done. Reflexes and strength normal."},
+       pt: {text: Supervised physical therapy course, from: 2026-10-12, to: 2026-11-30, note: "Discharged from therapy with pain unchanged."}}}
+  1044: # Exactly six weeks of treatment (42 days).
+    {gender: female, born: 1990-01-23, state: MI,
+     conditions: {lbp: {text: Low back pain without leg symptoms, icd10: M54.50, onset: 2026-10-28}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-11-02, note: "New low back pain. History, physical and neurological exam done."},
+       hep: {text: Provider-directed home exercise program, from: 2026-11-03, to: 2026-12-15, note: "Daily log reviewed. Pain not improved."},
+       reeval: {text: Telehealth clinical re-evaluation, date: 2026-12-16, note: "No improvement after home exercise program."}}}
+  1045: # Two days short of six weeks (40 days), no other treatment.
+    {gender: male, born: 1988-06-17, state: MI,
+     conditions: {lbp: {text: Low back pain without leg symptoms, icd10: M54.50, onset: 2026-11-01}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-11-05, note: "New low back pain. History, physical and neurological exam done. No red flags."},
+       hep: {text: Provider-directed home exercise program, from: 2026-11-06, to: 2026-12-16, note: "Only treatment given for this episode. Pain not improved."},
+       reeval: {text: In-person clinical re-evaluation, date: 2026-12-17, note: "Pain unchanged. Neurological exam normal. No red flags."}}}
+  1046: # Red flag: new foot drop, so the six-week trial is waived.
+    {gender: male, born: 1971-02-08, state: OH,
+     conditions: {footdrop: {text: New onset right foot drop, icd10: M21.371, onset: 2026-12-18}},
+     procedures: {eval: {text: In-person office evaluation, date: 2026-12-19, note: "Back pain and new right foot drop for one day. History, physical and neurological exam done. No conservative treatment tried."}},
+     observations: {motor: {text: "Right ankle dorsiflexion strength, manual muscle testing", date: 2026-12-19, value: "2 of 5"}}}
+  1047: # Contradictory chart: therapy recorded as both completed and never attended.
+    {gender: female, born: 1982-12-30, state: OH,
+     conditions: {lbp: {text: Low back pain without leg symptoms, icd10: M54.50, onset: 2026-10-01}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-10-06, note: "New low back pain. History, physical and neurological exam done."},
+       pt: {text: Supervised physical therapy course, from: 2026-10-08, to: 2026-11-25, note: "Course completed without improvement."},
+       reeval: {text: In-person clinical re-evaluation, date: 2026-12-08, note: "Patient states they never attended physical therapy and took no medication. Pain persists."}}}
+  1048: # Everything done before December, when an earlier guideline version applied.
+    {gender: male, born: 1969-05-14, state: OH,
+     conditions: {radiculopathy: {text: Lumbar radiculopathy, icd10: M54.16, onset: 2026-09-20}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-09-24, note: "Back and right leg pain. History, physical and neurological exam done."},
+       pt: {text: Supervised physical therapy course, from: 2026-09-28, to: 2026-11-13, note: "No improvement."},
+       reeval: {text: In-person clinical re-evaluation, date: 2026-11-16, note: "Symptoms unchanged after therapy."}}}
+
+  # --- Epidural steroid injection -----------------------------------------------------------
+  1101:
+    {gender: female, born: 1966-08-19, state: PA,
+     conditions: {radiculopathy: {text: Lumbar radiculopathy, icd10: M54.16, onset: 2026-09-01}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-11-20, note: "Pain radiates from low back to right foot along L5 dermatome. Straight leg raise positive."},
+       pt: {text: Supervised physical therapy course, from: 2026-09-15, to: 2026-11-10, note: "No relief."},
+       mri: {text: Lumbar spine MRI, date: 2026-11-25, note: "L4-L5 disc herniation compressing the right L5 nerve root."},
+       plan: {text: Procedure plan recorded, date: 2026-12-01, note: "Right L5 transforaminal epidural steroid injection under fluoroscopic guidance."}}}
+  1102: # Three weeks of treatment, and no guidance method in the plan.
+    {gender: male, born: 1974-03-03, state: PA,
+     conditions: {radiculopathy: {text: Lumbar radiculopathy, icd10: M54.16, onset: 2026-11-20}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-12-17, note: "Pain radiates to left calf along S1 dermatome. Epidural steroid injection planned."},
+       mri: {text: Lumbar spine MRI, date: 2026-12-15, note: "L5-S1 disc protrusion contacting the left S1 nerve root."}},
+     medications: {ibuprofen: {text: Ibuprofen 600 mg three times daily, date: 2026-11-26, note: "First and only treatment. Taken for 21 days, 26 Nov to 17 Dec, without relief."}}}
+  1103: # No imaging or electrodiagnostic study on file.
+    {gender: female, born: 1970-10-10, state: PA,
+     conditions: {radiculopathy: {text: Lumbar radiculopathy, icd10: M54.16, onset: 2026-08-15}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-12-02, note: "Pain radiates to right leg along L5 dermatome."},
+       pt: {text: Supervised physical therapy course, from: 2026-09-01, to: 2026-10-30, note: "No relief."},
+       plan: {text: Procedure plan recorded, date: 2026-12-03, note: "Epidural steroid injection under fluoroscopic guidance."}}}
+
+  # --- Sleep studies and CPAP ---------------------------------------------------------------
+  1201: # Negative home test five months ago.
+    {gender: male, born: 1976-07-07, state: OH,
+     conditions: {osa: {text: Suspected obstructive sleep apnea, onset: 2026-06-10}},
+     procedures: {hsat: {text: Home sleep apnea test, date: 2026-07-14, note: "Negative for sleep apnea. Symptoms persist."}}}
+  1202: # Negative home test fourteen months ago, outside the 12-month window.
+    {gender: male, born: 1980-11-21, state: OH,
+     conditions: {osa: {text: Suspected obstructive sleep apnea, onset: 2025-09-01}},
+     procedures: {
+       hsat: {text: Home sleep apnea test, date: 2025-10-15, note: "Negative for sleep apnea."},
+       eval: {text: In-person office evaluation, date: 2026-12-01, note: "Snoring persists. No lung, heart, neuromuscular or seizure disorder. No opioid use. No repeat home test since October 2025."}},
+     observations: {bmi: {text: Body mass index, date: 2026-12-01, value: 31.2, unit: kg/m2}}}
+  1203: # Qualifies through BMI of 50 or more.
+    {gender: female, born: 1983-02-14, state: OH,
+     conditions: {osa: {text: Suspected obstructive sleep apnea, onset: 2026-10-01}},
+     observations: {bmi: {text: Body mass index, date: 2026-12-04, value: 51.3, unit: kg/m2}}}
+  1204: # A 12-year-old, for the age exemption.
+    {gender: male, born: 2014-05-05, state: OH,
+     conditions: {osa: {text: Suspected obstructive sleep apnea, onset: 2026-09-15}}}
+  1205: # Medicare CPAP, moderate apnea.
+    {gender: male, born: 1955-01-30, state: FL,
+     conditions: {osa: {text: Obstructive sleep apnea, icd10: G47.33, onset: 2026-11-18}},
+     procedures: {
+       eval: {text: In-person clinical evaluation for sleep apnea, date: 2026-10-28, note: "Loud snoring and witnessed apneas. Sleep test ordered."},
+       psg: {text: Attended polysomnography in a sleep laboratory, date: 2026-11-18, note: "Positive for obstructive sleep apnea."},
+       education: {text: CPAP device education given to patient, date: 2026-12-02}},
+     observations: {ahi: {text: Apnea-hypopnea index, date: 2026-11-18, value: 22, unit: events per hour}}}
+  1206: # AHI of 9 qualifies only because of documented hypertension.
+    {gender: female, born: 1952-06-06, state: FL,
+     conditions: {
+       osa: {text: Obstructive sleep apnea, icd10: G47.33, onset: 2026-11-10},
+       htn: {text: Essential hypertension, icd10: I10, onset: 2015-03-01}},
+     procedures: {
+       eval: {text: In-person clinical evaluation for sleep apnea, date: 2026-10-15, note: "Snoring. Sleep test ordered."},
+       psg: {text: Attended polysomnography in a sleep laboratory, date: 2026-11-10, note: "Positive for obstructive sleep apnea."}},
+     observations: {ahi: {text: Apnea-hypopnea index, date: 2026-11-10, value: 9, unit: events per hour}}}
+  1207: # The same AHI with every qualifying symptom and condition ruled out.
+    {gender: male, born: 1958-09-09, state: FL,
+     conditions: {osa: {text: Obstructive sleep apnea, icd10: G47.33, onset: 2026-11-12}},
+     procedures: {
+       eval: {text: In-person clinical evaluation for sleep apnea, date: 2026-10-20, note: "No daytime sleepiness, cognitive change, mood disorder or insomnia. No hypertension, ischemic heart disease or stroke."},
+       psg: {text: Attended polysomnography in a sleep laboratory, date: 2026-11-12, note: "Positive for obstructive sleep apnea."},
+       education: {text: CPAP device education given to patient, date: 2026-12-01}},
+     observations: {ahi: {text: Apnea-hypopnea index, date: 2026-11-12, value: 9, unit: events per hour}}}
+
+  # --- Bariatric surgery --------------------------------------------------------------------
+  1301:
+    {gender: female, born: 1984-04-04, state: OH,
+     conditions: {obesity: {text: Severe obesity, icd10: E66.01, onset: 2012-01-01}},
+     procedures: {
+       preop: {text: Preoperative evaluation, date: 2026-11-05, note: "Detailed weight history, dietary pattern and physical activity pattern recorded."},
+       psych: {text: Psychosocial-behavioral evaluation by licensed psychologist, date: 2026-11-12, note: "No contraindication found."}},
+     observations: {bmi: {text: Body mass index, date: 2026-12-03, value: 41.6, unit: kg/m2}}}
+  1302: # BMI 36 with type 2 diabetes, but no psychosocial evaluation on file.
+    {gender: male, born: 1978-08-28, state: OH,
+     conditions: {
+       obesity: {text: Severe obesity, icd10: E66.01, onset: 2010-01-01},
+       t2dm: {text: Type 2 diabetes mellitus, icd10: E11.9, onset: 2019-05-01}},
+     procedures: {preop: {text: Preoperative evaluation, date: 2026-11-19, note: "Detailed weight history, dietary pattern and physical activity pattern recorded."}},
+     observations: {bmi: {text: Body mass index, date: 2026-12-02, value: 36.4, unit: kg/m2}}}
+  1303: # BMI 33 and no comorbidity.
+    {gender: female, born: 1991-12-12, state: OH,
+     conditions: {obesity: {text: Obesity, icd10: E66.9, onset: 2018-01-01, note: "No diabetes, cardiovascular disease, sleep apnea, liver disease or intracranial hypertension."}},
+     procedures: {
+       preop: {text: Preoperative evaluation, date: 2026-11-10, note: "Detailed weight history, dietary pattern and physical activity pattern recorded."},
+       psych: {text: Psychosocial-behavioral evaluation by licensed psychologist, date: 2026-11-16}},
+     observations: {bmi: {text: Body mass index, date: 2026-12-01, value: 33.1, unit: kg/m2}}}
+  1304: # Medicare: BMI 37, diabetes, failed medical treatment.
+    {gender: male, born: 1957-03-21, state: FL,
+     conditions: {
+       obesity: {text: Severe obesity, icd10: E66.01, onset: 2005-01-01},
+       t2dm: {text: Type 2 diabetes mellitus, icd10: E11.9, onset: 2014-02-01}},
+     procedures: {program: {text: Medically supervised weight loss program, from: 2025-09-01, to: 2026-06-01, note: "Unsuccessful. Lost 2 kg and regained it."}},
+     observations: {bmi: {text: Body mass index, date: 2026-12-05, value: 37.2, unit: kg/m2}}}
+
+  # --- Vagus nerve stimulation --------------------------------------------------------------
+  1401:
+    {gender: female, born: 1995-07-16, state: OH,
+     conditions: {epilepsy: {text: Medically refractory focal epilepsy, icd10: G40.119, onset: 2016-01-01, note: "No history of cervical vagotomy or neck surgery."}},
+     procedures: {surgeval: {text: Epilepsy surgery evaluation, date: 2026-09-30, note: "Not a candidate for epilepsy surgery."}},
+     medications: {
+       levetiracetam: {text: Levetiracetam 1500 mg twice daily, date: 2017-02-01, status: stopped, note: "Failed. Seizures continued."},
+       lamotrigine: {text: Lamotrigine 200 mg twice daily, date: 2020-04-01, status: stopped, note: "Failed. Seizures continued."}}}
+  1402: # One drug tried, tolerated, surgery never discussed.
+    {gender: male, born: 1999-10-02, state: OH,
+     conditions: {epilepsy: {text: Focal epilepsy, icd10: G40.109, onset: 2024-05-01}},
+     medications: {levetiracetam: {text: Levetiracetam 1000 mg twice daily, date: 2024-06-01, note: "First and only seizure medication. Well tolerated, occasional breakthrough seizures."}}}
+
+  # --- Other Medicare -----------------------------------------------------------------------
+  1502: # Back pain caused by metastatic cancer.
+    {gender: male, born: 1950-02-02, state: FL,
+     conditions: {
+       clbp: {text: Low back pain due to spinal metastases, onset: 2026-08-01, note: "No prior spine surgery."},
+       mets: {text: Prostate cancer metastatic to lumbar spine, icd10: C79.51, onset: 2026-08-10}}}
+  1503: # Lumbar disc replacement at age 67.
+    {gender: male, born: 1959-04-04, state: FL,
+     conditions: {ddd: {text: Lumbar degenerative disc disease, onset: 2024-01-01}}}
+
+  # --- Requirement lookups that depend on the patient ----------------------------------------
+  1601: # A healthy adult in Ohio.
+    {gender: male, born: 1981-03-15, state: OH}
+  1602: # Breast reduction for large breasts.
+    {gender: female, born: 1986-05-27, state: OH,
+     conditions: {macromastia: {text: Hypertrophy of breast, icd10: N62, onset: 2020-01-01}}}
+  1603: # Breast reduction with a breast cancer diagnosis, which waives authorization.
+    {gender: female, born: 1972-09-18, state: OH,
+     conditions: {cancer: {text: Malignant neoplasm of right breast, icd10: C50.911, onset: 2026-02-01}}}
+  1604: # Type 2 diabetes, for continuous glucose monitoring.
+    {gender: male, born: 1973-12-01, state: OH,
+     conditions: {t2dm: {text: Type 2 diabetes mellitus, icd10: E11.9, onset: 2018-01-01}}}

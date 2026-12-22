@@ -1,0 +1,182 @@
+# The corpus: every policy version AuthPilot may cite.
+#
+# - `expect` strings must appear in the fetched text. UHC reuses undated URLs when a policy is
+#   revised, so without this check a new version could be indexed under an old version's dates.
+# - `effective_end` is the last day a version was in force. Leave it out for the current version.
+# - `pages` limits a large PDF to the pages that matter (1-based, inclusive).
+# - Payer policies are copyrighted. They are fetched to data/ and never committed.
+
+payers:
+  uhc:
+    name: UnitedHealthcare
+    lob: commercial
+    base_url: https://www.uhcprovider.com/content/dam/provider/docs/public
+  cms:
+    name: Medicare (CMS)
+    lob: medicare
+    base_url: https://api.coverage.cms.gov/v1/data
+
+documents:
+  # --- Which codes need prior authorization -------------------------------------------------
+  - doc_id: uhc/pa-requirements
+    payer: uhc
+    kind: pa_list
+    title: UHC Commercial Prior Authorization Requirements
+    versions:
+      - version: "2026-11-01"
+        effective_date: 2026-11-01
+        effective_end: 2026-11-30
+        path: /prior-auth/pa-requirements/commercial/UHC-Commercial-PA-Requirements-11-2026.pdf
+        expect: ["Effective November 1, 2026"]
+      - version: "2026-12-01"
+        effective_date: 2026-12-01
+        path: /prior-auth/pa-requirements/commercial/UHC-Commercial-PA-Requirements-12-2026.pdf
+        expect: ["Effective December 1, 2026", "72148"]
+
+  # --- Clinical criteria --------------------------------------------------------------------
+  - doc_id: uhc/spine-imaging
+    payer: uhc
+    kind: imaging_guideline
+    title: UHC Cardiology and Radiology Imaging Guidelines, Spine
+    versions:
+      - version: "V6.0.2026"
+        effective_date: 2026-10-01
+        effective_end: 2026-12-20
+        path: /prior-auth/r-c/COMM-Exchange-Rad-Card-Guidelines-10-2026.pdf
+        pages: [2322, 2435]
+        expect: ["V6.0.2026", "Red Flag Indications (SP-1.2)"]
+      - version: "V7.0.2026"
+        effective_date: 2026-12-21
+        path: /prior-auth/r-c/COMM-Exchange-Rad-Card-Guidelines-Dec-2026.pdf
+        pages: [2325, 2438]
+        expect: ["V7.0.2026", "Red Flag Indications (SP-1.2)"]
+
+  - doc_id: uhc/epidural-steroid-injections
+    payer: uhc
+    kind: medical_policy
+    title: UHC Epidural Steroid Injections for Spinal Pain
+    versions:
+      - version: 2026T0616O
+        effective_date: 2026-09-10
+        path: /policies/comm-medical-drug/epidural-steroid-injections-spinal-pain.pdf
+        expect: ["Effective Date: September 10, 2026", "2026T0616O"]
+
+  - doc_id: uhc/sleep-studies
+    payer: uhc
+    kind: medical_policy
+    title: UHC Sleep Studies
+    versions:
+      - version: 2026T0334SS
+        effective_date: 2026-07-01
+        path: /policies/comm-medical-drug/sleep-studies.pdf
+        expect: ["Effective Date: July 1, 2026", "2026T0334SS"]
+
+  - doc_id: uhc/bariatric-surgery
+    payer: uhc
+    kind: medical_policy
+    title: UHC Bariatric Surgery
+    versions:
+      - version: 2026T0362SS
+        effective_date: 2026-12-01
+        path: /policies/comm-medical-drug/bariatric-surgery.pdf
+        expect: ["Effective Date: December 1, 2026", "2026T0362SS"]
+
+  - doc_id: uhc/vagus-nerve-stimulation
+    payer: uhc
+    kind: medical_policy
+    title: UHC Vagus and External Trigeminal Nerve Stimulation
+    versions:
+      - version: 2026T0101NN
+        effective_date: 2026-01-01
+        path: /policies/comm-medical-drug/vagus-nerve-stimulation.pdf
+        expect: ["Effective Date: January 1, 2026", "2026T0101NN"]
+
+  # These two send the reader to InterQual, which is licensed and not in the corpus. They are
+  # here on purpose: AuthPilot must say the criteria are unavailable rather than invent them.
+  - doc_id: uhc/spinal-fusion-decompression
+    payer: uhc
+    kind: medical_policy
+    title: UHC Spinal Fusion and Decompression
+    versions:
+      - version: 2026T0639J
+        effective_date: 2026-09-01
+        effective_end: 2026-11-30
+        path: /policies/index/commercial/spinal-fusion-decompression-09012026.pdf
+        expect: ["Effective Date: September 1, 2026", "2026T0639J"]
+      - version: 2026T0639K
+        effective_date: 2026-12-01
+        path: /policies/comm-medical-drug/spinal-fusion-decompression.pdf
+        expect: ["Effective Date: December 1, 2026", "2026T0639K"]
+
+  - doc_id: uhc/cochlear-implants
+    payer: uhc
+    kind: medical_policy
+    title: UHC Cochlear Implants
+    versions:
+      - version: 2026T0070II
+        effective_date: 2026-06-01
+        path: /policies/comm-medical-drug/cochlear-implants.pdf
+        expect: ["Effective Date: June 1, 2026", "2026T0070II"]
+
+  # --- CMS National Coverage Determinations (public domain) ----------------------------------
+  # NCDs set coverage criteria. They do not say whether prior authorization is required.
+  - doc_id: cms/ncd-240.4
+    payer: cms
+    kind: ncd
+    title: NCD 240.4 CPAP Therapy for Obstructive Sleep Apnea
+    versions:
+      - {version: "3", effective_date: 2008-03-13, path: "/ncd?ncdid=226&ncdver=3", expect: ["240.4"]}
+  - doc_id: cms/ncd-100.1
+    payer: cms
+    kind: ncd
+    title: NCD 100.1 Bariatric Surgery for Co-Morbid Conditions Related to Morbid Obesity
+    versions:
+      - {version: "5", effective_date: 2013-09-24, path: "/ncd?ncdid=57&ncdver=5", expect: ["100.1"]}
+  - doc_id: cms/ncd-150.10
+    payer: cms
+    kind: ncd
+    title: NCD 150.10 Lumbar Artificial Disc Replacement
+    versions:
+      - {version: "2", effective_date: 2007-08-14, path: "/ncd?ncdid=313&ncdver=2", expect: ["150.10"]}
+  - doc_id: cms/ncd-30.3.3
+    payer: cms
+    kind: ncd
+    title: NCD 30.3.3 Acupuncture for Chronic Lower Back Pain
+    versions:
+      - {version: "1", effective_date: 2020-01-21, path: "/ncd?ncdid=373&ncdver=1", expect: ["30.3.3"]}
+  - doc_id: cms/ncd-50.3
+    payer: cms
+    kind: ncd
+    title: NCD 50.3 Cochlear Implantation
+    versions:
+      - {version: "3", effective_date: 2022-09-26, path: "/ncd?ncdid=245&ncdver=3", expect: ["50.3"]}
+  - doc_id: cms/ncd-160.18
+    payer: cms
+    kind: ncd
+    title: NCD 160.18 Vagus Nerve Stimulation
+    versions:
+      - {version: "3", effective_date: 2019-02-15, path: "/ncd?ncdid=230&ncdver=3", expect: ["160.18"]}
+  - doc_id: cms/ncd-220.2
+    payer: cms
+    kind: ncd
+    title: NCD 220.2 Magnetic Resonance Imaging
+    versions:
+      - {version: "6", effective_date: 2018-04-10, path: "/ncd?ncdid=177&ncdver=6", expect: ["220.2"]}
+  - doc_id: cms/ncd-160.7
+    payer: cms
+    kind: ncd
+    title: NCD 160.7 Electrical Nerve Stimulators
+    versions:
+      - {version: "1", effective_date: 1995-08-07, path: "/ncd?ncdid=240&ncdver=1", expect: ["160.7"]}
+  - doc_id: cms/ncd-240.2
+    payer: cms
+    kind: ncd
+    title: NCD 240.2 Home Use of Oxygen
+    versions:
+      - {version: "2", effective_date: 2021-09-27, path: "/ncd?ncdid=169&ncdver=2", expect: ["240.2"]}
+  - doc_id: cms/ncd-230.18
+    payer: cms
+    kind: ncd
+    title: NCD 230.18 Sacral Nerve Stimulation for Urinary Incontinence
+    versions:
+      - {version: "1", effective_date: 2002-01-01, path: "/ncd?ncdid=249&ncdver=1", expect: ["230.18"]}

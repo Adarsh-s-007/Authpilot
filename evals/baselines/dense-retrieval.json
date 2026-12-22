@@ -1,0 +1,760 @@
+{
+  "created_at": "2026-12-22T05:09:04+00:00",
+  "config": {
+    "pipeline": "baseline",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "filter_in_force": false,
+    "top_k": 5,
+    "llm": null
+  },
+  "golden_set_sha256": "42c1c98cfb29b6bfb95746b6070f1eff57d596c689cc30cc07d87dc81484cc36",
+  "corpus_lock_sha256": "e61f0067ef86feaf0a6793a01798586070d501de6cff6b45e57b9eec6b1a01c3",
+  "retrieval": {
+    "summary": {
+      "recall_at_5": {
+        "value": 0.3696,
+        "ci95": [
+          0.2428,
+          0.5
+        ],
+        "n": 46
+      },
+      "mrr": {
+        "value": 0.2715,
+        "ci95": [
+          0.1843,
+          0.3659
+        ],
+        "n": 46
+      },
+      "ndcg_at_10": {
+        "value": 0.2933,
+        "ci95": [
+          0.1996,
+          0.3904
+        ],
+        "n": 46
+      },
+      "out_of_force_in_top_5": {
+        "value": 0.3957,
+        "ci95": [
+          0.3348,
+          0.4522
+        ],
+        "n": 46
+      },
+      "recall_at_5_req": {
+        "value": 0.5238,
+        "ci95": [
+          0.3333,
+          0.7143
+        ],
+        "n": 21
+      },
+      "recall_at_5_crit": {
+        "value": 0.24,
+        "ci95": [
+          0.12,
+          0.3667
+        ],
+        "n": 25
+      },
+      "latency_p95_ms": {
+        "value": 120.5,
+        "n": 46
+      }
+    },
+    "cases": [
+      {
+        "id": "req-01-lumbar-mri",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 76.6,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "req-02-lumbar-mri-november",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 70.7,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "req-03-brain-mri",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 65.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#22.2",
+          "uhc/pa-requirements@2026-11-01#20.2",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "cms/ncd-220.2@6#s2.0"
+        ]
+      },
+      {
+        "id": "req-04-pet-ct",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 57.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#22.2",
+          "uhc/pa-requirements@2026-11-01#20.2",
+          "uhc/spine-imaging@V6.0.2026#2326.0",
+          "uhc/spine-imaging@V7.0.2026#2329.0",
+          "uhc/pa-requirements@2026-12-01#23.0"
+        ]
+      },
+      {
+        "id": "req-05-lab-sleep-study-adult",
+        "recall_at_5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.5,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 111.1,
+        "top_5": [
+          "uhc/sleep-studies@2026T0334SS#6.3",
+          "uhc/sleep-studies@2026T0334SS#6.4",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/sleep-studies@2026T0334SS#9.2",
+          "uhc/sleep-studies@2026T0334SS#17.0"
+        ]
+      },
+      {
+        "id": "req-06-lab-sleep-study-child",
+        "recall_at_5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.5,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 131.4,
+        "top_5": [
+          "uhc/sleep-studies@2026T0334SS#6.3",
+          "uhc/sleep-studies@2026T0334SS#6.4",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/sleep-studies@2026T0334SS#9.2",
+          "uhc/sleep-studies@2026T0334SS#17.0"
+        ]
+      },
+      {
+        "id": "req-07-lab-sleep-study-child-november",
+        "recall_at_5": 0.0,
+        "mrr": 0.16666666666666666,
+        "ndcg_at_10": 0.3562071871080222,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 82.0,
+        "top_5": [
+          "uhc/sleep-studies@2026T0334SS#6.3",
+          "uhc/sleep-studies@2026T0334SS#6.4",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/sleep-studies@2026T0334SS#9.2",
+          "uhc/sleep-studies@2026T0334SS#17.0"
+        ]
+      },
+      {
+        "id": "req-08-home-sleep-test",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 92.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/sleep-studies@2026T0334SS#6.3",
+          "cms/ncd-240.4@3#s2.1",
+          "uhc/sleep-studies@2026T0334SS#1.1",
+          "uhc/sleep-studies@2026T0334SS#7.0"
+        ]
+      },
+      {
+        "id": "req-09-gastric-bypass",
+        "recall_at_5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.5,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 60.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#2.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#2.0",
+          "uhc/pa-requirements@2026-12-01#10.0",
+          "uhc/pa-requirements@2026-11-01#1.0"
+        ]
+      },
+      {
+        "id": "req-10-vagus-stimulator",
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.6309297535714575,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 75.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#25.0",
+          "uhc/pa-requirements@2026-12-01#28.1",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#2.3",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#14.0",
+          "uhc/pa-requirements@2026-11-01#24.0"
+        ]
+      },
+      {
+        "id": "req-11-spinal-cord-stimulator",
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.6309297535714575,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 80.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#24.0",
+          "uhc/pa-requirements@2026-12-01#27.0",
+          "uhc/pa-requirements@2026-11-01#25.0",
+          "uhc/pa-requirements@2026-12-01#28.0",
+          "uhc/spine-imaging@V6.0.2026#2432.0"
+        ]
+      },
+      {
+        "id": "req-12-bone-growth-stimulator",
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.6309297535714575,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 77.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#25.0",
+          "uhc/pa-requirements@2026-12-01#28.1",
+          "uhc/pa-requirements@2026-11-01#24.0",
+          "uhc/pa-requirements@2026-12-01#28.0",
+          "uhc/pa-requirements@2026-12-01#27.0"
+        ]
+      },
+      {
+        "id": "req-13-breast-reduction",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 56.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#2.2",
+          "uhc/pa-requirements@2026-12-01#3.0",
+          "uhc/pa-requirements@2026-11-01#3.0",
+          "uhc/pa-requirements@2026-12-01#11.0",
+          "uhc/pa-requirements@2026-11-01#8.1"
+        ]
+      },
+      {
+        "id": "req-14-breast-reduction-cancer",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 94.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#2.2",
+          "uhc/pa-requirements@2026-12-01#3.0",
+          "uhc/pa-requirements@2026-11-01#3.0",
+          "uhc/pa-requirements@2026-12-01#11.0",
+          "uhc/pa-requirements@2026-11-01#8.1"
+        ]
+      },
+      {
+        "id": "req-15-cystoscopy-site-unknown",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 120.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#12.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#22.2",
+          "uhc/pa-requirements@2026-12-01#20.0",
+          "uhc/pa-requirements@2026-11-01#11.0"
+        ]
+      },
+      {
+        "id": "req-16-cystoscopy-asc",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 100.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#12.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#22.2",
+          "uhc/pa-requirements@2026-12-01#20.0",
+          "uhc/pa-requirements@2026-11-01#11.0"
+        ]
+      },
+      {
+        "id": "req-17-cystoscopy-hospital",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 82.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#12.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#22.2",
+          "uhc/pa-requirements@2026-12-01#20.0",
+          "uhc/pa-requirements@2026-11-01#11.0"
+        ]
+      },
+      {
+        "id": "req-18-cystoscopy-texas",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 85.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#12.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#22.2",
+          "uhc/pa-requirements@2026-12-01#20.0",
+          "uhc/pa-requirements@2026-11-01#11.0"
+        ]
+      },
+      {
+        "id": "req-19-glucose-monitor-type2",
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.6309297535714575,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 78.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#8.1",
+          "uhc/pa-requirements@2026-12-01#10.0",
+          "uhc/pa-requirements@2026-11-01#12.0",
+          "uhc/pa-requirements@2026-12-01#14.0",
+          "uhc/pa-requirements@2026-12-01#20.0"
+        ]
+      },
+      {
+        "id": "req-20-glucose-monitor-no-diagnosis",
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.6309297535714575,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 83.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#8.1",
+          "uhc/pa-requirements@2026-12-01#10.0",
+          "uhc/pa-requirements@2026-11-01#12.0",
+          "uhc/pa-requirements@2026-12-01#14.0",
+          "uhc/pa-requirements@2026-12-01#20.0"
+        ]
+      },
+      {
+        "id": "req-21-panniculectomy-november",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.8,
+        "latency_ms": 87.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#12.0",
+          "uhc/pa-requirements@2026-11-01#12.0",
+          "uhc/pa-requirements@2026-12-01#22.2",
+          "uhc/pa-requirements@2026-12-01#11.0",
+          "uhc/pa-requirements@2026-12-01#1.2"
+        ]
+      },
+      {
+        "id": "crit-01-lumbar-mri-demo",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 77.8,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "crit-02-lumbar-mri-no-reevaluation",
+        "recall_at_5": 0.0,
+        "mrr": 0.14285714285714285,
+        "ndcg_at_10": 0.20438239758848611,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 60.5,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "crit-03-lumbar-mri-exactly-six-weeks",
+        "recall_at_5": 0.0,
+        "mrr": 0.14285714285714285,
+        "ndcg_at_10": 0.20438239758848611,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 80.1,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "crit-04-lumbar-mri-two-days-short",
+        "recall_at_5": 0.0,
+        "mrr": 0.14285714285714285,
+        "ndcg_at_10": 0.20438239758848611,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 79.6,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "crit-05-lumbar-mri-red-flag",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 75.3,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "crit-06-lumbar-mri-contradictory",
+        "recall_at_5": 0.0,
+        "mrr": 0.14285714285714285,
+        "ndcg_at_10": 0.20438239758848611,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 68.0,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "crit-07-lumbar-mri-november-guideline",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 99.3,
+        "top_5": [
+          "uhc/spine-imaging@V6.0.2026#2379.1",
+          "uhc/spine-imaging@V7.0.2026#2382.1",
+          "uhc/spine-imaging@V6.0.2026#2373.1",
+          "uhc/spine-imaging@V7.0.2026#2376.1",
+          "uhc/spine-imaging@V6.0.2026#2391.1"
+        ]
+      },
+      {
+        "id": "crit-08-epidural-all-met",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 75.9,
+        "top_5": [
+          "uhc/epidural-steroid-injections@2026T0616O#3.1",
+          "uhc/spine-imaging@V7.0.2026#2434.1",
+          "uhc/spine-imaging@V6.0.2026#2431.1",
+          "uhc/epidural-steroid-injections@2026T0616O#3.0",
+          "uhc/epidural-steroid-injections@2026T0616O#5.0"
+        ]
+      },
+      {
+        "id": "crit-09-epidural-three-weeks",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 90.7,
+        "top_5": [
+          "uhc/epidural-steroid-injections@2026T0616O#3.1",
+          "uhc/spine-imaging@V7.0.2026#2434.1",
+          "uhc/spine-imaging@V6.0.2026#2431.1",
+          "uhc/epidural-steroid-injections@2026T0616O#3.0",
+          "uhc/epidural-steroid-injections@2026T0616O#5.0"
+        ]
+      },
+      {
+        "id": "crit-10-epidural-no-imaging",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 112.6,
+        "top_5": [
+          "uhc/epidural-steroid-injections@2026T0616O#3.1",
+          "uhc/spine-imaging@V7.0.2026#2434.1",
+          "uhc/spine-imaging@V6.0.2026#2431.1",
+          "uhc/epidural-steroid-injections@2026T0616O#3.0",
+          "uhc/epidural-steroid-injections@2026T0616O#5.0"
+        ]
+      },
+      {
+        "id": "crit-11-sleep-study-recent-negative-home-test",
+        "recall_at_5": 0.5,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.3065735963827292,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 81.8,
+        "top_5": [
+          "uhc/sleep-studies@2026T0334SS#6.3",
+          "uhc/sleep-studies@2026T0334SS#6.4",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/sleep-studies@2026T0334SS#9.2",
+          "uhc/sleep-studies@2026T0334SS#17.0"
+        ]
+      },
+      {
+        "id": "crit-12-sleep-study-old-home-test",
+        "recall_at_5": 0.5,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.3065735963827292,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 87.2,
+        "top_5": [
+          "uhc/sleep-studies@2026T0334SS#6.3",
+          "uhc/sleep-studies@2026T0334SS#6.4",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/sleep-studies@2026T0334SS#9.2",
+          "uhc/sleep-studies@2026T0334SS#17.0"
+        ]
+      },
+      {
+        "id": "crit-13-sleep-study-high-bmi",
+        "recall_at_5": 0.5,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.3065735963827292,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 64.1,
+        "top_5": [
+          "uhc/sleep-studies@2026T0334SS#6.3",
+          "uhc/sleep-studies@2026T0334SS#6.4",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/sleep-studies@2026T0334SS#9.2",
+          "uhc/sleep-studies@2026T0334SS#17.0"
+        ]
+      },
+      {
+        "id": "crit-14-bariatric-all-met",
+        "recall_at_5": 0.3333333333333333,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.23463936301137822,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 73.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#2.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#2.0",
+          "uhc/pa-requirements@2026-12-01#10.0",
+          "uhc/pa-requirements@2026-11-01#1.0"
+        ]
+      },
+      {
+        "id": "crit-15-bariatric-no-psych-evaluation",
+        "recall_at_5": 0.3333333333333333,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.23463936301137822,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 76.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#2.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#2.0",
+          "uhc/pa-requirements@2026-12-01#10.0",
+          "uhc/pa-requirements@2026-11-01#1.0"
+        ]
+      },
+      {
+        "id": "crit-16-bariatric-bmi-too-low",
+        "recall_at_5": 0.3333333333333333,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.23463936301137822,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 74.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#2.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#2.0",
+          "uhc/pa-requirements@2026-12-01#10.0",
+          "uhc/pa-requirements@2026-11-01#1.0"
+        ]
+      },
+      {
+        "id": "crit-17-vagus-all-met",
+        "recall_at_5": 0.5,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.38685280723454163,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 92.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#25.0",
+          "uhc/pa-requirements@2026-12-01#28.1",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#2.3",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#14.0",
+          "uhc/pa-requirements@2026-11-01#24.0"
+        ]
+      },
+      {
+        "id": "crit-18-vagus-one-drug",
+        "recall_at_5": 0.5,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.38685280723454163,
+        "out_of_force_in_top_5": 0.4,
+        "latency_ms": 75.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#25.0",
+          "uhc/pa-requirements@2026-12-01#28.1",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#2.3",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#14.0",
+          "uhc/pa-requirements@2026-11-01#24.0"
+        ]
+      },
+      {
+        "id": "crit-19-spinal-fusion-interqual",
+        "recall_at_5": 0.5,
+        "mrr": 0.25,
+        "ndcg_at_10": 0.2640681225725909,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 94.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#28.0",
+          "uhc/spinal-fusion-decompression@2026T0639J#1.2",
+          "uhc/pa-requirements@2026-11-01#24.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#1.2",
+          "uhc/pa-requirements@2026-11-01#25.0"
+        ]
+      },
+      {
+        "id": "crit-20-cpap-moderate-apnea",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 88.8,
+        "top_5": [
+          "cms/ncd-240.4@3#s2.1",
+          "cms/ncd-240.4@3#s2.0",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/pa-requirements@2026-11-01#23.0",
+          "uhc/pa-requirements@2026-12-01#26.1"
+        ]
+      },
+      {
+        "id": "crit-21-cpap-mild-with-hypertension",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 105.0,
+        "top_5": [
+          "cms/ncd-240.4@3#s2.1",
+          "cms/ncd-240.4@3#s2.0",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/pa-requirements@2026-11-01#23.0",
+          "uhc/pa-requirements@2026-12-01#26.1"
+        ]
+      },
+      {
+        "id": "crit-22-cpap-mild-without-symptoms",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 125.1,
+        "top_5": [
+          "cms/ncd-240.4@3#s2.1",
+          "cms/ncd-240.4@3#s2.0",
+          "uhc/pa-requirements@2026-12-01#26.2",
+          "uhc/pa-requirements@2026-11-01#23.0",
+          "uhc/pa-requirements@2026-12-01#26.1"
+        ]
+      },
+      {
+        "id": "crit-23-bariatric-medicare",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.6,
+        "latency_ms": 75.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#2.0",
+          "uhc/pa-requirements@2026-11-01#4.1",
+          "uhc/pa-requirements@2026-12-01#2.0",
+          "uhc/pa-requirements@2026-12-01#10.0",
+          "uhc/pa-requirements@2026-11-01#1.0"
+        ]
+      },
+      {
+        "id": "crit-24-acupuncture-metastatic",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 77.7,
+        "top_5": [
+          "cms/ncd-30.3.3@1#s2.0",
+          "cms/ncd-30.3.3@1#s1.0",
+          "uhc/spine-imaging@V6.0.2026#2383.2",
+          "uhc/spine-imaging@V7.0.2026#2386.2",
+          "uhc/spine-imaging@V7.0.2026#2379.2"
+        ]
+      },
+      {
+        "id": "crit-25-lumbar-disc-over-60",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.2,
+        "latency_ms": 66.9,
+        "top_5": [
+          "cms/ncd-150.10@2#s2.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#3.1",
+          "uhc/spinal-fusion-decompression@2026T0639J#3.1",
+          "uhc/pa-requirements@2026-12-01#28.0",
+          "uhc/pa-requirements@2026-12-01#1.2"
+        ]
+      }
+    ]
+  }
+}

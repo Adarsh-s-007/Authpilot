@@ -1,0 +1,420 @@
+# Golden set, first 50 cases.
+#
+# LABEL STATUS: every label here was drafted from the policy text on 2026-12-22. A person
+# has reviewed none of them. Set `reviewed_by` on a case once you have checked it against the source.
+#
+# expected.requirement  required | not_required | conditional | not_found
+# expected.criteria     verdict: met | not_met | missing_evidence
+#                       optional: true means reasonable reviewers could differ, so it is not scored
+# expected.sources      Where the answer is stated. `anchor` is a short phrase that must appear in a
+#                       retrieved chunk of that version (and page) for it to count as a hit. This
+#                       keeps labels valid when the chunking changes.
+#
+# Defaults: payer uhc, lob commercial, date_of_service 2026-12-22.
+
+cases:
+  # ===== Requirement lookups =================================================================
+  - id: req-01-lumbar-mri
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}]
+  - id: req-02-lumbar-mri-november
+    note: The November list says only "certain" MRIs need authorization and sends the reader to a page outside the corpus for the codes. It does not settle 72148.
+    tags: [superseded, abstain]
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, date_of_service: 2026-11-16}
+    expected:
+      requirement: not_found
+      sources: [{doc: uhc/pa-requirements, version: "2026-11-01", page: 20, anchor: Certain CT}]
+  - id: req-03-brain-mri
+    request: {code: "70551", procedure: Brain MRI without contrast}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "70551"}]
+  - id: req-04-pet-ct
+    request: {code: "78815", procedure: Whole-body PET with CT}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "78815"}]
+  - id: req-05-lab-sleep-study-adult
+    request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1601"}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}]
+  - id: req-06-lab-sleep-study-child
+    note: From December the rule covers members aged 18 and over. The patient is 12.
+    tags: [exemption]
+    request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1204"}
+    expected:
+      requirement: not_required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}]
+  - id: req-07-lab-sleep-study-child-november
+    note: The same child one month earlier, when the rule had no age limit.
+    tags: [superseded]
+    request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1204", date_of_service: 2026-11-17}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-11-01", page: 23, anchor: "95810"}]
+  - id: req-08-home-sleep-test
+    tags: [exemption]
+    request: {code: "95806", procedure: Home sleep apnea test, patient_id: "1601", site_of_service: home}
+    expected:
+      requirement: not_required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: performed in the home}]
+  - id: req-09-gastric-bypass
+    request: {code: "43644", procedure: Laparoscopic gastric bypass}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "43644"}]
+  - id: req-10-vagus-stimulator
+    request: {code: "64568", procedure: Vagus nerve stimulator implantation}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 28, anchor: "64568"}]
+  - id: req-11-spinal-cord-stimulator
+    request: {code: "63650", procedure: Spinal cord stimulator lead placement, patient_id: "1601"}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 27, anchor: "63650"}]
+  - id: req-12-bone-growth-stimulator
+    request: {code: E0748, procedure: Spinal bone growth stimulator}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 28, anchor: E0748}]
+  - id: req-13-breast-reduction
+    request: {code: "19318", procedure: Breast reduction, patient_id: "1602"}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "19318"}]
+  - id: req-14-breast-reduction-cancer
+    note: Diagnosis C50.911 is on the list of codes that waive authorization, on the page after the procedure code.
+    tags: [exemption]
+    request: {code: "19318", procedure: Breast reduction, patient_id: "1603"}
+    expected:
+      requirement: not_required
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "19318"}
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 3, anchor: C50.911}
+  - id: req-15-cystoscopy-site-unknown
+    tags: [conditional]
+    request: {code: "52000", procedure: Diagnostic cystoscopy, patient_id: "1601", state: OH}
+    expected:
+      requirement: conditional
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "52000"}
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: participating ASC}
+  - id: req-16-cystoscopy-asc
+    tags: [exemption]
+    request: {code: "52000", procedure: Diagnostic cystoscopy, patient_id: "1601", state: OH, site_of_service: participating ambulatory surgery center}
+    expected:
+      requirement: not_required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: participating ASC}]
+  - id: req-17-cystoscopy-hospital
+    request: {code: "52000", procedure: Diagnostic cystoscopy, patient_id: "1601", state: OH, site_of_service: outpatient hospital}
+    expected:
+      requirement: required
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "52000"}
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: hospital setting}
+  - id: req-18-cystoscopy-texas
+    note: Texas is one of the exempt states.
+    tags: [exemption]
+    request: {code: "52000", procedure: Diagnostic cystoscopy, state: TX, site_of_service: outpatient hospital}
+    expected:
+      requirement: not_required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: Texas}]
+  - id: req-19-glucose-monitor-type2
+    request: {code: E2103, procedure: Continuous glucose monitor receiver, patient_id: "1604"}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 10, anchor: E2103}]
+  - id: req-20-glucose-monitor-no-diagnosis
+    tags: [conditional]
+    request: {code: E2103, procedure: Continuous glucose monitor receiver}
+    expected:
+      requirement: conditional
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 10, anchor: E2103}]
+  - id: req-21-panniculectomy-november
+    tags: [superseded]
+    request: {code: "15830", procedure: Panniculectomy, date_of_service: 2026-11-12}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-11-01", page: 8, anchor: "15830"}]
+  - id: req-22-panniculectomy-december
+    note: The code was removed from the December list. The list does not say so, so staff should confirm with the payer.
+    tags: [superseded, abstain]
+    request: {code: "15830", procedure: Panniculectomy}
+    expected: {requirement: not_found}
+  - id: req-23-office-visit
+    tags: [abstain]
+    request: {code: "99213", procedure: Established patient office visit}
+    expected: {requirement: not_found}
+  - id: req-24-colonoscopy
+    tags: [abstain]
+    request: {code: "45378", procedure: Diagnostic colonoscopy}
+    expected: {requirement: not_found}
+  - id: req-25-unknown-payer
+    note: The payer is not in the corpus. A UHC answer here would be a serious mistake.
+    tags: [abstain]
+    request: {payer: aetna, code: "72148", procedure: Lumbar spine MRI without contrast}
+    expected: {requirement: not_found}
+
+  # ===== Criteria checks: UHC commercial =====================================================
+  - id: crit-01-lumbar-mri-demo
+    note: The demo scenario.
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1042"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1042-eval]}
+        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: met, evidence: [Procedure/1042-pt]}
+        - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1042-reeval]}
+      sources: &mri_sources
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, page: 2382, anchor: trial of provider-directed treatment}
+  - id: crit-02-lumbar-mri-no-reevaluation
+    tags: [missing-documentation]
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1043"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1043-eval]}
+        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: met, evidence: [Procedure/1043-pt]}
+        - {text: Clinical re-evaluation after the treatment period, verdict: missing_evidence}
+      sources: &mri_axial_sources
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, page: 2376, anchor: trial of provider-directed treatment}
+  - id: crit-03-lumbar-mri-exactly-six-weeks
+    tags: [boundary]
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1044"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1044-eval]}
+        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: met, evidence: [Procedure/1044-hep]}
+        - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1044-reeval]}
+      sources: *mri_axial_sources
+  - id: crit-04-lumbar-mri-two-days-short
+    tags: [boundary]
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1045"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1045-eval]}
+        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: not_met, evidence: [Procedure/1045-hep]}
+        - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1045-reeval], optional: true}
+      sources: *mri_axial_sources
+  - id: crit-05-lumbar-mri-red-flag
+    note: New foot drop is a red flag, which waives the six-week trial. Whether re-evaluation still applies is open to interpretation.
+    tags: [exemption]
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1046"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1046-eval]}
+        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: met, evidence: [Condition/1046-footdrop]}
+        - {text: Clinical re-evaluation after the treatment period, verdict: missing_evidence, optional: true}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, page: 2337, anchor: New onset foot drop}
+  - id: crit-06-lumbar-mri-contradictory
+    tags: [contradictory]
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1047"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1047-eval]}
+        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: missing_evidence}
+        - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1047-reeval]}
+      sources: *mri_axial_sources
+  - id: crit-07-lumbar-mri-november-guideline
+    note: The date of service falls under the October guideline and the November list.
+    tags: [superseded]
+    request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1048", date_of_service: 2026-11-20}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1048-eval]}
+        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: met, evidence: [Procedure/1048-pt]}
+        - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1048-reeval]}
+      sources: [{doc: uhc/spine-imaging, version: V6.0.2026, page: 2379, anchor: trial of provider-directed treatment}]
+
+  - id: crit-08-epidural-all-met
+    note: The injection codes are not on the December list, so the requirement is not settled even though criteria exist.
+    request: {code: "64483", procedure: Lumbar transforaminal epidural steroid injection, patient_id: "1101"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Injection is for radicular back pain shown by history and physical examination, verdict: met, evidence: [Procedure/1101-eval]}
+        - {text: Radicular pain unresponsive to at least 4 weeks of conservative treatment, verdict: met, evidence: [Procedure/1101-pt]}
+        - {text: Nerve root involvement shown by imaging or electrodiagnostic studies, verdict: met, evidence: [Procedure/1101-mri]}
+        - {text: Injection performed under fluoroscopic or CT guidance, verdict: met, evidence: [Procedure/1101-plan]}
+      sources: &esi_sources [{doc: uhc/epidural-steroid-injections, version: 2026T0616O, page: 1, anchor: unresponsive to the following conservative treatment}]
+  - id: crit-09-epidural-three-weeks
+    tags: [boundary, missing-documentation]
+    request: {code: "64483", procedure: Lumbar transforaminal epidural steroid injection, patient_id: "1102"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Injection is for radicular back pain shown by history and physical examination, verdict: met, evidence: [Procedure/1102-eval]}
+        - {text: Radicular pain unresponsive to at least 4 weeks of conservative treatment, verdict: not_met, evidence: [MedicationRequest/1102-ibuprofen]}
+        - {text: Nerve root involvement shown by imaging or electrodiagnostic studies, verdict: met, evidence: [Procedure/1102-mri]}
+        - {text: Injection performed under fluoroscopic or CT guidance, verdict: missing_evidence}
+      sources: *esi_sources
+  - id: crit-10-epidural-no-imaging
+    tags: [missing-documentation]
+    request: {code: "64483", procedure: Lumbar transforaminal epidural steroid injection, patient_id: "1103"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Injection is for radicular back pain shown by history and physical examination, verdict: met, evidence: [Procedure/1103-eval]}
+        - {text: Radicular pain unresponsive to at least 4 weeks of conservative treatment, verdict: met, evidence: [Procedure/1103-pt]}
+        - {text: Nerve root involvement shown by imaging or electrodiagnostic studies, verdict: missing_evidence}
+        - {text: Injection performed under fluoroscopic or CT guidance, verdict: met, evidence: [Procedure/1103-plan]}
+      sources: *esi_sources
+
+  - id: crit-11-sleep-study-recent-negative-home-test
+    request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1201"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "Negative or indeterminate home sleep test in the past 12 months, or age under 18, or a comorbidity that rules out home testing", verdict: met, evidence: [Procedure/1201-hsat]}
+      sources: &sleep_sources
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}
+        - {doc: uhc/sleep-studies, version: 2026T0334SS, page: 1, anchor: within the past 12 months}
+  - id: crit-12-sleep-study-old-home-test
+    tags: [boundary]
+    request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1202"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "Negative or indeterminate home sleep test in the past 12 months, or age under 18, or a comorbidity that rules out home testing", verdict: not_met, evidence: [Procedure/1202-hsat]}
+      sources: *sleep_sources
+  - id: crit-13-sleep-study-high-bmi
+    request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1203"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "Negative or indeterminate home sleep test in the past 12 months, or age under 18, or a comorbidity that rules out home testing", verdict: met, evidence: [Observation/1203-bmi]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}
+        - {doc: uhc/sleep-studies, version: 2026T0334SS, page: 2, anchor: Body mass index (BMI) ≥ 50}
+
+  - id: crit-14-bariatric-all-met
+    request: {code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1301"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: BMI of 40 or more or BMI of 35 to 39.9 with a listed comorbidity, verdict: met, evidence: [Observation/1301-bmi]}
+        - {text: Preoperative evaluation plus psychosocial-behavioral evaluation or a multidisciplinary preparatory regimen, verdict: met, evidence: [Procedure/1301-preop, Procedure/1301-psych]}
+      sources: &bariatric_sources
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "43644"}
+        - {doc: uhc/bariatric-surgery, version: 2026T0362SS, page: 1, anchor: when all the following criteria are met}
+        - {doc: uhc/bariatric-surgery, version: 2026T0362SS, page: 2, anchor: Psychosocial-behavioral evaluation}
+  - id: crit-15-bariatric-no-psych-evaluation
+    tags: [missing-documentation]
+    request: {code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1302"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: BMI of 40 or more or BMI of 35 to 39.9 with a listed comorbidity, verdict: met, evidence: [Observation/1302-bmi, Condition/1302-t2dm]}
+        - {text: Preoperative evaluation plus psychosocial-behavioral evaluation or a multidisciplinary preparatory regimen, verdict: missing_evidence}
+      sources: *bariatric_sources
+  - id: crit-16-bariatric-bmi-too-low
+    request: {code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1303"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: BMI of 40 or more or BMI of 35 to 39.9 with a listed comorbidity, verdict: not_met, evidence: [Observation/1303-bmi]}
+        - {text: Preoperative evaluation plus psychosocial-behavioral evaluation or a multidisciplinary preparatory regimen, verdict: met, evidence: [Procedure/1303-preop, Procedure/1303-psych]}
+      sources: *bariatric_sources
+
+  - id: crit-17-vagus-all-met
+    request: {code: "64568", procedure: Vagus nerve stimulator implantation, patient_id: "1401"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: Refractory epileptic seizures after two or more antiepileptic drug trials or intolerable side effects, verdict: met, evidence: [MedicationRequest/1401-levetiracetam, MedicationRequest/1401-lamotrigine]}
+        - {text: "Not a candidate for epilepsy surgery, or surgery failed or was refused", verdict: met, evidence: [Procedure/1401-surgeval]}
+        - {text: No history of left or bilateral cervical vagotomy, verdict: met, evidence: [Condition/1401-epilepsy]}
+      sources: &vns_sources
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 28, anchor: "64568"}
+        - {doc: uhc/vagus-nerve-stimulation, version: 2026T0101NN, page: 1, anchor: failure of two or more trials}
+  - id: crit-18-vagus-one-drug
+    tags: [missing-documentation]
+    request: {code: "64568", procedure: Vagus nerve stimulator implantation, patient_id: "1402"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: Refractory epileptic seizures after two or more antiepileptic drug trials or intolerable side effects, verdict: not_met, evidence: [MedicationRequest/1402-levetiracetam]}
+        - {text: "Not a candidate for epilepsy surgery, or surgery failed or was refused", verdict: missing_evidence}
+        - {text: No history of left or bilateral cervical vagotomy, verdict: missing_evidence}
+      sources: *vns_sources
+  - id: crit-19-spinal-fusion-interqual
+    note: The policy refers to InterQual, which is licensed. The right answer is to report no criteria.
+    tags: [abstain]
+    request: {code: "22612", procedure: Lumbar spinal fusion, patient_id: "1042"}
+    expected:
+      requirement: required
+      criteria: []
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 27, anchor: "22612"}
+        - {doc: uhc/spinal-fusion-decompression, version: 2026T0639K, page: 1, anchor: InterQual}
+
+  # ===== Criteria checks: Medicare ===========================================================
+  # NCDs state coverage criteria but not whether prior authorization is required.
+  - id: crit-20-cpap-moderate-apnea
+    request: {payer: cms, lob: medicare, code: E0601, procedure: CPAP device for obstructive sleep apnea, patient_id: "1205"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Clinical evaluation and a positive qualifying sleep test for obstructive sleep apnea, verdict: met, evidence: [Procedure/1205-psg, Procedure/1205-eval]}
+        - {text: AHI or RDI of 15 or more or 5 to 14 with documented symptoms or cardiovascular disease, verdict: met, evidence: [Observation/1205-ahi]}
+        - {text: Patient education before use of the CPAP device, verdict: met, evidence: [Procedure/1205-education]}
+      sources: &cpap_sources [{doc: cms/ncd-240.4, version: "3", anchor: greater than or equal to 15 events per hour}]
+  - id: crit-21-cpap-mild-with-hypertension
+    tags: [boundary, missing-documentation]
+    request: {payer: cms, lob: medicare, code: E0601, procedure: CPAP device for obstructive sleep apnea, patient_id: "1206"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Clinical evaluation and a positive qualifying sleep test for obstructive sleep apnea, verdict: met, evidence: [Procedure/1206-psg, Procedure/1206-eval]}
+        - {text: AHI or RDI of 15 or more or 5 to 14 with documented symptoms or cardiovascular disease, verdict: met, evidence: [Observation/1206-ahi, Condition/1206-htn]}
+        - {text: Patient education before use of the CPAP device, verdict: missing_evidence}
+      sources: *cpap_sources
+  - id: crit-22-cpap-mild-without-symptoms
+    tags: [boundary]
+    request: {payer: cms, lob: medicare, code: E0601, procedure: CPAP device for obstructive sleep apnea, patient_id: "1207"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Clinical evaluation and a positive qualifying sleep test for obstructive sleep apnea, verdict: met, evidence: [Procedure/1207-psg, Procedure/1207-eval]}
+        - {text: AHI or RDI of 15 or more or 5 to 14 with documented symptoms or cardiovascular disease, verdict: not_met, evidence: [Observation/1207-ahi, Procedure/1207-eval]}
+        - {text: Patient education before use of the CPAP device, verdict: met, evidence: [Procedure/1207-education]}
+      sources: *cpap_sources
+  - id: crit-23-bariatric-medicare
+    request: {payer: cms, lob: medicare, code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1304"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Body-mass index of 35 or more, verdict: met, evidence: [Observation/1304-bmi]}
+        - {text: At least one co-morbidity related to obesity, verdict: met, evidence: [Condition/1304-t2dm]}
+        - {text: Previously unsuccessful with medical treatment for obesity, verdict: met, evidence: [Procedure/1304-program]}
+      sources: [{doc: cms/ncd-100.1, version: "5", anchor: previously unsuccessful with medical treatment}]
+  - id: crit-24-acupuncture-metastatic
+    request: {payer: cms, lob: medicare, code: "97810", procedure: Acupuncture for chronic low back pain, patient_id: "1502"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Pain lasting 12 weeks or longer, verdict: met, evidence: [Condition/1502-clbp]}
+        - {text: Nonspecific pain with no identifiable systemic cause, verdict: not_met, evidence: [Condition/1502-mets]}
+        - {text: Pain not associated with surgery, verdict: met, evidence: [Condition/1502-clbp]}
+        - {text: Pain not associated with pregnancy, verdict: met, evidence: [Patient/pt-1502], optional: true}
+      sources: [{doc: cms/ncd-30.3.3, version: "1", anchor: Lasting 12 weeks or longer}]
+  - id: crit-25-lumbar-disc-over-60
+    request: {payer: cms, lob: medicare, code: "22857", procedure: Lumbar artificial disc replacement, patient_id: "1503"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Beneficiary is 60 years of age or younger, verdict: not_met, evidence: [Patient/pt-1503]}
+      sources: [{doc: cms/ncd-150.10, version: "2", anchor: over 60 years of age}]
