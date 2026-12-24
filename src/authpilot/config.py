@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     manifest_path: Path = Path("configs/corpus.yaml")
     lock_path: Path = Path("configs/corpus.lock.json")
     glossary_path: Path = Path("configs/glossary.yaml")
+    payers_path: Path = Path("configs/payers.yaml")
+    # Public domain names of HCPCS Level II codes. CMS publishes a new file every quarter.
+    hcpcs_url: str = "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
 
     qdrant_url: str | None = None
     collection: str = "policy_chunks"
@@ -52,6 +55,14 @@ class Settings(BaseSettings):
     @property
     def model_cache_dir(self) -> Path:
         return self.data_dir / "models"
+
+    @property
+    def hcpcs_path(self) -> Path:
+        return self.data_dir / "codes" / "hcpcs.json"
+
+    @property
+    def drafts_dir(self) -> Path:
+        return self.data_dir / "drafts"
 
     @property
     def patients_dir(self) -> Path:

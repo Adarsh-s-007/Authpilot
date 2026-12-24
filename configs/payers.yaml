@@ -1,0 +1,21 @@
+# How staff write each payer that has policies in the corpus.
+payers:
+  - payer: uhc
+    lob: commercial
+    name: UnitedHealthcare commercial
+    aliases: [UnitedHealthcare, United Healthcare, United Health Care, UHC]
+  - payer: cms
+    lob: medicare
+    name: Medicare
+    aliases: [Medicare, Original Medicare, Traditional Medicare, CMS]
+
+# Plans that contain a name from above but follow other policies. Guessing would give an answer from
+# the wrong policy, so AuthPilot says that it does not have them.
+not_covered:
+  - Medicare Advantage
+  - Medicare Supplement
+  - Medicaid
+  - UnitedHealthcare Community Plan
+  - UHC Community Plan
+  - UnitedHealthcare Dual Complete
+  - UHC Dual Complete

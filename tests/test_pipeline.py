@@ -2,12 +2,11 @@ import json
 from datetime import date
 
 import pytest
-from conftest import FakeModel
-from test_fhir import SPEC
+from conftest import CHART, FakeModel
 
+from authpilot.codes import UnknownProcedureError
 from authpilot.fhir.record import BundleRecordSource
 from authpilot.fhir.scenarios import build_bundle
-from authpilot.rag.pipeline import UnknownProcedureError
 from authpilot.schemas import LineOfBusiness, PARequest, RequirementStatus, Verdict
 
 
@@ -29,7 +28,7 @@ def draft(status="required", excerpts=(1,), criteria=()):
 
 @pytest.fixture
 def check(make_rag, tmp_path):
-    (tmp_path / "patient.json").write_text(json.dumps(build_bundle("1042", SPEC)), "utf-8")
+    (tmp_path / "patient.json").write_text(json.dumps(build_bundle("1042", CHART)), "utf-8")
 
     def run(prepared, **changes):
         model = FakeModel(prepared)

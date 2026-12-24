@@ -5,13 +5,20 @@ the payer's list, so that row is looked up by code. "Which criteria apply?" is a
 so the policies that cover the code are searched. Each stage can be switched off to measure it.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from authpilot.fhir.record import PatientRecord
 from authpilot.retrieval.embed import Reranker
 from authpilot.retrieval.rewrite import Glossary
 from authpilot.retrieval.store import PolicyIndex, Scope
-from authpilot.schemas import Chunk, DocKind, PARequest, Retrieval, RetrievedChunk
+from authpilot.schemas import (
+    Chunk,
+    Diagnosis,
+    DocKind,
+    PARequest,
+    Retrieval,
+    RetrievedChunk,
+)
 
 CRITERIA_KINDS = tuple(kind for kind in DocKind if kind is not DocKind.PA_LIST)
 # Reranking 50 candidates found nothing more on the development cases and took 2.5 times as long.
@@ -42,17 +49,20 @@ class Retriever:
     index: PolicyIndex
     reranker: Reranker | None = None
     glossary: Glossary | None = None
-    top_k: int = 6
+    top_k: int = 6  # policy excerpts, besides the rows of the prior-auth list
     stages: Stages = Stages()
 
-    def retrieve(self, request: PARequest, record: PatientRecord | None = None) -> Retrieval:
+    def retrieve(
+        self, request: PARequest, diagnoses: Sequence[Diagnosis] | None = None
+    ) -> Retrieval:
+        """`diagnoses` are the patient's active ones, newest first. None means they are unknown."""
         scope = Scope()
         if self.stages.filter_in_force:
             scope = Scope(request.payer, request.lob, request.date_of_service)
-        query = self._query(request, record)
+        query = self._query(request, diagnoses)
         if not self.stages.code_lookup:
             return Retrieval(results=self._search(query, scope, self.top_k))
-        found = self._look_up(request, record, query, scope)
+        found = self._look_up(request, diagnoses, query, scope)
         policies = replace(scope, kinds=CRITERIA_KINDS)
         # Payers print the codes a policy covers. If no policy prints this one, search them all.
         covering = self.index.find(replace(policies, code=request.code, code_table=True))
@@ -61,10 +71,10 @@ class Retriever:
             doc_ids=tuple(sorted({chunk.policy.doc_id for chunk in covering})),
             code_table=False,
         )
-        criteria = self._search(query, policies, self.top_k - len(found.results))
-        return Retrieval(results=found.results + criteria, facts=found.facts)
+        criteria = self._search(query, policies, self.top_k)
+        return found.model_copy(update={"results": found.results + criteria})
 
-    def _query(self, request: PARequest, record: PatientRecord | None) -> Query:
+    def _query(self, request: PARequest, diagnoses: Sequence[Diagnosis] | None) -> Query:
         if not (self.stages.rewrite and self.glossary):
             words = "prior authorization and coverage criteria"
             return Query(
@@ -72,7 +82,7 @@ class Retriever:
                 question=f"When is {request.procedure} medically necessary?",
             )
         # Guidelines are organized by condition, so the diagnosis helps to pick the right section.
-        reasons = [name for name, _ in record.diagnoses[:MAX_REASONS]] if record else []
+        reasons = [diagnosis.name for diagnosis in (diagnoses or [])[:MAX_REASONS]]
         terms = self.glossary.expand("; ".join([request.procedure, *reasons]))
         purpose = f" for {', '.join(reasons)}" if reasons else ""
         return Query(
@@ -97,7 +107,11 @@ class Retriever:
         return [RetrievedChunk(chunk=item.chunk, score=score) for score, item in ranked[:limit]]
 
     def _look_up(
-        self, request: PARequest, record: PatientRecord | None, query: Query, scope: Scope
+        self,
+        request: PARequest,
+        diagnoses: Sequence[Diagnosis] | None,
+        query: Query,
+        scope: Scope,
     ) -> Retrieval:
         """Rows of the prior-auth list that name the code, and the diagnosis lists they refer to."""
         in_list = replace(scope, kinds=(DocKind.PA_LIST,))
@@ -117,12 +131,16 @@ class Retriever:
             return Retrieval(results=results, facts=[fact])
 
         facts = [f"{_place(row)} names code {request.code}." for row in rows]
+        diagnosis_listed = {}
         for row in list({row.group: row for row in rows if row.group}.values()):
             same_row = self.index.find(replace(in_list, groups=(row.group,)))
             in_row = [chunk for chunk in same_row if chunk.diagnoses]
-            if not in_row or not record:
+            if not in_row or diagnoses is None:
                 continue
-            for name, code in record.diagnoses:
+            printed = {code for chunk in in_row for code in chunk.diagnoses}
+            diagnosis_listed[row.group] = any(d.code in printed for d in diagnoses)
+            for diagnosis in diagnoses:
+                code, name = diagnosis.code, diagnosis.name
                 listed_in = next((chunk for chunk in in_row if code in chunk.diagnoses), None)
                 verb = "is" if listed_in else "is not"
                 facts.append(
@@ -132,7 +150,9 @@ class Retriever:
                 if listed_in and listed_in not in rows:
                     rows.append(listed_in)
         return Retrieval(
-            results=[RetrievedChunk(chunk=row, score=1.0) for row in rows], facts=facts
+            results=[RetrievedChunk(chunk=row, score=1.0) for row in rows],
+            facts=facts,
+            diagnosis_listed=diagnosis_listed,
         )
 
 

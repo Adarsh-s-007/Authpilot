@@ -1,7 +1,8 @@
 # Decisions and findings
 
 Phase 1 (corpus, labels, baseline) comes first, then [Phase 2](#phase-2-retrieval-quality)
-(retrieval), then the [open points](#open-points).
+(retrieval), [Phase 3](#phase-3-agent-and-tools) (agent and tools), and the
+[open points](#open-points).
 
 # Phase 1: foundations
 
@@ -178,21 +179,211 @@ reciprocal rank fusion, so there is one service less to run.
 The model read "Medicare does not cover this" as "authorization is not required". The code now turns
 any requirement answer that does not cite the payer's list into `not_found`.
 
+# Phase 3: agent and tools
+
+## The plan is fixed, and the model answers small questions
+
+The agent always takes the same steps: read the request, read the chart, search the policies, decide
+whether authorization is required, find the criteria, check each one, draft the request. LangGraph
+runs them. The model never chooses a step or a tool, so every answer can be traced to its inputs.
+
+The chart is read before the search, because the diagnosis helps to find the right section.
+
+Each model call does one job with a small answer format. It points at things by number or label:
+policy statement 3, chart entry `procedure-2`. Code turns those into the policy's own words, a page
+citation and a FHIR reference, so none of them can be invented.
+
+## Code reads the payer's list, not the model
+
+The 4B model read list rules badly. It called Ohio exempt when it was not, and treated "all members"
+as a limit. The UHC list repeats a small set of phrasings, so `agent/rules.py` parses them: age, site
+of service, state, diagnosis, cost, and starred codes. A plain requirement lookup needs no model and
+works without one.
+
+- A fact that decides the answer but is not known gives `conditional`.
+- An exemption that cannot be confirmed is assumed not to apply, and the answer says so.
+- If the age is not known, the answer assumes an adult and says so.
+- If several rows name a code, the strictest one wins.
+- Wording that no pattern covers is shown to the reviewer. A test fails if a new monthly list has any.
+
+The model is asked only whether two phrases mean the same thing, for example whether "malignant
+neoplasm of breast" is "a cancer diagnosis". **Another payer's list needs its own patterns.**
+
+## The first version was fitted to its development cases
+
+The first complete agent scored a criterion F1 of 0.92 on the development cases and 0.59 on the
+held-out ones. The single call of Phase 2 with the same model scored 0.56. So most of the gain was
+not real.
+
+The reason was the development set. Of the 15 policies that publish criteria, six had no development
+case, and the spine imaging guideline had cases for only a few of its many sections. 21 cases were
+added, with labels taken from the policy text and UHC sections drawn at random. The same agent scored
+0.39 on them, so the problem could be worked on without looking at held-out cases one by one.
+
+What was wrong, and what changed:
+
+| Cause | Change |
+|---|---|
+| The model picked no section when the patient did not meet its criteria | It has to pick one |
+| It chose a section without seeing the chart | The chart comes with the request, after the policy text |
+| Search returned part of a long section | The agent loads the whole section it picked |
+| Exclusions printed in a section of their own were never read | Every such rule gets a verdict |
+| Rules for another condition were checked too | A second reading names the subject of each rule |
+| Prose was split into fragments such as "are covered" | Code splits only "have A, have B, and have C" |
+| "A and B, or C" was read as "A, B or C" | Code follows the connectors |
+| Red-flag tables mixed findings with the scans to order | The second column is left out |
+
+## Every policy statement gets a label
+
+Asked to list the criteria, the model left some out. Now it labels every numbered statement as a
+criterion, a rule for another case, a rule for later treatment, a provider rule or background. The
+policy's own structure decides what counts as one criterion: "all of the following" gives one per
+item, and "one of the following" stays together.
+
+Some lessons about a 4B model:
+
+- **Ask for a verdict on every item.** Asked for a list that may be empty, it gives an empty list.
+- **Put the request last.** With the request first, it goes by the topic of the policy alone.
+- **The order of the labels matters.** With `criterion` first, it chose that for definitions too.
+- **Two readings beat one.** Naming the subject of a rule before labelling it makes different
+  mistakes. Together they raised F1 on the right section from 0.90 to 0.94.
+
+Left out in code, because they say nothing about the patient: lists of procedure names, definitions,
+text for contractors or researchers, text for another period or age group, and criteria that a policy
+only refers to, such as InterQual. For those the draft tells staff to check them themselves.
+
+## Code has the last word on numbers
+
+The model says which chart entries matter. Code then compares lengths, dates, ages and measurements
+(`agent/compare.py`). A six-week trial that lasted 40 days is `not_met` whatever the model says. The
+check only ever lowers a verdict. It never turns one into `met`.
+
+Code also combines the parts of a criterion:
+
+- "A unless B" is judged as A first, and as B only if A is not met.
+- For "one of the following", an attempt that fell short gives `not_met`. If the chart mentions none
+  of the options, the verdict is `missing_evidence`.
+- A verdict that cites no chart entry becomes `missing_evidence`. So does a `not_met` whose
+  explanation says that the chart does not mention it.
+
+A rule that starts with a case, such as "Once a syrinx is identified", is shown only if the chart shows
+that case.
+
+Some charts contradict themselves: a course of therapy is recorded, and a later note says that the
+patient never went. One extra call per request looks for such notes. The model must quote the denial,
+and code checks the quote and finds the entry it denies.
+
+## The model is now Qwen3.5-4B
+
+It has the same size and speed as Qwen3-4B, and an Apache 2.0 license. On the 62 criteria of the
+first development cases, with the same selections and code, Qwen3-4B judged 55 correctly and
+Qwen3.5-4B 61. Rewording the prompt for the old model moved its score between 50 and 55 without a
+clear winner.
+
+If the model server does not answer in time, the API returns 503. An answer that
+does not fit the format gives 502. Neither is ever turned into a verdict.
+
+## Four MCP servers, and none can submit
+
+`fhir`, `policy-search`, `code-lookup` and `request-drafter` are MCP servers. The agent uses them
+inside its own process. `authpilot mcp <name>` runs one over stdio for another MCP client. A test
+lists every tool, so adding one that submits or changes anything would fail it.
+
+HCPCS code names come from the public CMS file. CPT codes get only our own everyday name or none,
+because the AMA owns the descriptions.
+
+## A draft is not a PAS request yet
+
+The FHIR bundle follows the shape of the Da Vinci PAS request (2.2.1), with two deliberate
+differences. The claim's status is `draft`, where PAS requires `active`. Values that AuthPilot does
+not know, such as the member ID and the provider's NPI, are left out and listed for staff. The bundle
+therefore does not claim to follow the PAS profile. Validating a completed one is a stretch goal.
+
+A request is drafted only when authorization is, or may be, required.
+
+## How criteria are scored now
+
+Criteria are now the policy's own words, so a label names a phrase of the policy
+(`evals/golden/anchors.yaml`) and a criterion that contains it is the right one. Similarity of
+embeddings is only the fallback, for the single call that words criteria itself. Phase 2's held-out
+F1 is 0.55 with either method.
+
+Four numbers explain F1: the share of expected criteria found, the share of those with the right
+verdict, the share wrongly called met, and the share that cite the right chart entry.
+
+## Results
+
+| | Held-out, first version | Held-out, final version | Development, final version |
+|---|---:|---:|---:|
+| Requirement accuracy | 0.96 (0.90–0.98) | 0.96 (0.90–0.98) | 1.00 (0.96–1.00) |
+| Critical errors | 0.00 (0.00–0.05) | 0.00 (0.00–0.05) | 0.00 (0.00–0.07) |
+| Says so when the policy does not settle it | 0.96 (0.81–0.99) | 0.96 (0.81–0.99) | 1.00 (0.88–1.00) |
+| **Criterion F1** | 0.59 | 0.71 | 0.93 |
+| Expected criteria found | 0.82 (0.74–0.88) | 0.89 (0.81–0.93) | 0.92 (0.85–0.96) |
+| Right verdict, of those found | 0.87 (0.79–0.92) | 0.93 (0.86–0.97) | 0.99 (0.94–1.00) |
+| Wrongly called met, of those found | 0.02 (0.01–0.08) | 0.01 (0.00–0.05) | 0.01 (0.00–0.06) |
+| Right chart entry cited | 0.99 (0.93–1.00) | 1.00 (0.96–1.00) | 1.00 (0.96–1.00) |
+| Failed cases | 0 | 0 | 0 |
+
+The held-out set has 114 cases, 43 of them with criteria (113 criteria in all). The development set
+has 89 cases now and had 68 for the first version.
+
+- **Criterion F1 misses its target of 0.85 on the held-out cases.** It rose from 0.59 to 0.71. The
+  single call scored 0.56 with the same model, before the last change to the search.
+- **The main problem is extra criteria.** The agent found 100 of the 113 expected criteria and gave 93
+  the right verdict, but it also listed 48 that the labels do not have. Staff have to skip those. One
+  criterion was wrongly called met.
+- **Requirement accuracy (target 0.95) and critical errors (target 1%) meet their targets**, but the
+  sample is small: with no critical error seen, the true rate could still be up to 5%.
+- **The gap to the development cases is still large** (0.93 against 0.71), so the agent is still
+  fitted to them to some degree.
+- **The second held-out score is slightly optimistic.** The first one, as a total, is what led to the
+  rework. While the final run was going, a progress check also showed the names and answers of five
+  wrong requirement cases. The agent was already frozen, and nothing was changed because of them.
+
+Retrieval did not change much: recall@5 is 0.95 on both sets (target 0.90).
+
+## Speed
+
+All times are from one laptop with an RTX 3050 (6 GB). Its firmware limits the GPU to between 25 and
+85 W, which matters more than anything in the code.
+
+| | Target, p95 | Measured |
+|---|---:|---|
+| Requirement lookup, no model call | 2 s | p95 1.8 s on the development cases. 5.1 s on the held-out cases, with memory nearly full |
+| Full check, GPU mostly at 80 W or more | 15 s | p95 28 s over 15 development cases |
+| Full check, GPU at 25 to 30 W | 15 s | median 54 s, p95 218 s on the held-out cases. The laptop slept during some |
+| Demo in Docker, GPU at 25 W | 15 s | 136 s |
+
+**The full check misses its target even at full power.**
+
+## The demo runs end to end
+
+"Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial" goes to
+`POST /v1/requests` on the Compose stack. The answer says that authorization is required, checks three
+criteria, cites the page of each policy and the FHIR resources, and has a draft for a person to
+review. For patient 1043, who never had the re-evaluation, that criterion is `missing_evidence` and
+the draft lists the document to get. An unknown patient gives a 404. So does a patient number that two
+patients share, because taking the first could be the wrong person.
+
 # Open points
 
 - **The labels need a human reviewer.** Start with `req-02`, `crit-05` and `crit-07`, which depend
-  on interpretation. Record the reviewer in `reviewed_by`.
+  on interpretation, and then the `pol-*` cases, which are the newest. Record the reviewer in
+  `reviewed_by`.
 - **Decide whether "not required" for an unsettled case is a critical error.** Staff could skip a call
   to the payer because of it, but the current metric counts only cases labeled `required` or
   `conditional`.
-- **Criterion verdicts are now the weakest part.** The right text usually arrives, and the 4B model
-  does not use it well. Phase 3 splits this into one step per criterion. Try a larger model too.
-- **The model fills in facts it was not given.** Asked about knee arthroscopy (29881) without a
-  patient, it answered "required" because "the patient is age 18 or older". The rule depends on age,
-  so the answer should be `conditional`. Code could check this, since the list row states the rule.
-- **Criterion F1 is approximate.** Matching the model's wording to the label by embedding similarity
-  is unreliable (see `src/authpilot/evals/run.py`). A judge model or a person should do it.
-- **Citation faithfulness is not measured yet.** Citations are checked to exist, not to support the
-  claim. That needs a judge model.
+- **A new held-out set is needed.** This one has now been scored twice, and it covers the same
+  policies as the development cases. Write the next one from policies that neither set uses.
+- **The full check is too slow on this laptop.** See the times above. A faster GPU or a hosted model
+  is the simplest fix, because the time is spent on several short model calls.
+- **Exclusions tied to a study are missed.** Medicare covers vagus nerve stimulation for depression
+  only within an approved trial, and the agent does not report that (`pol-09`).
+- **Citation faithfulness is only partly measured.** The quotes and references cannot be invented,
+  and the evals check that the right chart entry is cited. Whether each explanation follows from its
+  source needs a judge model or a person.
 - **The November list is incomplete.** It refers to a separate page for radiology codes,
   which is not in the corpus.
+- **No phase includes the staff screen.** The architecture shows a Streamlit page for reviewing
+  drafts, but the phase plan does not say when to build it.

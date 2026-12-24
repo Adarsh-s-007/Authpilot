@@ -1,6 +1,7 @@
 """Read a patient's chart from FHIR R4, either a HAPI server or bundle files on disk."""
 
 import json
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date
@@ -9,12 +10,53 @@ from typing import Protocol
 
 import httpx
 
+from authpilot.schemas import Diagnosis
+
 CLINICAL_TYPES = ("Condition", "Procedure", "MedicationRequest", "Observation")
+_KIND_NAMES = {
+    "Condition": "Condition",
+    "Procedure": "Procedure or visit",
+    "MedicationRequest": "Medication",
+    "Observation": "Observation",
+}
+# Words in the names of many entries, which do not tell one entry from another.
+_COMMON_WORDS = {"clinical", "completed", "course", "daily", "evaluation", "office", "person"}
 INACTIVE = ("inactive", "remission", "resolved")
 
 
 class PatientNotFoundError(LookupError):
     pass
+
+
+@dataclass(frozen=True)
+class ChartEntry:
+    reference: str
+    text: str
+    name: str = ""  # of the test, treatment or condition
+    days_ago: int | None = None  # from its first day to the date of service
+    days_long: int | None = None  # only for something that lasted, such as a course of therapy
+    is_course: bool = False  # a treatment with a first and a last day
+    value: float | None = None  # of a measurement
+    age: int | None = None  # of the patient
+
+    def is_named_in(self, words: str) -> bool:
+        """Whether a note such as "never went to physical therapy" is about this entry."""
+        kind = "medication medicine" if self.reference.startswith("MedicationRequest/") else ""
+        named = set(re.findall(r"[a-z]{4,}", f"{self.name} {kind}".lower())) - _COMMON_WORDS
+        return bool(named & set(re.findall(r"[a-z]{4,}", words.lower())))
+
+    @property
+    def is_condition(self) -> bool:
+        return self.reference.startswith("Condition/")
+
+    @property
+    def is_treatment(self) -> bool:
+        return self.is_course or self.reference.startswith("MedicationRequest/")
+
+    @property
+    def is_event(self) -> bool:
+        """A visit, test or treatment that took place."""
+        return self.reference.startswith(("Procedure/", "Observation/"))
 
 
 @dataclass
@@ -24,11 +66,25 @@ class PatientRecord:
 
     @property
     def references(self) -> set[str]:
-        return {_reference(r) for r in [self.patient, *self.resources]}
+        return {reference_of(r) for r in [self.patient, *self.resources]}
+
+    def age(self, on: date) -> int:
+        born = date.fromisoformat(self.patient["birthDate"])
+        return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
 
     @property
-    def diagnoses(self) -> list[tuple[str, str]]:
-        """Name and ICD-10 code of each active condition, newest first."""
+    def conditions(self) -> list[str]:
+        """Each active condition, newest first, whether or not it has a code."""
+        ordered = sorted(self.resources, key=lambda r: _when(r) or "", reverse=True)
+        return [
+            _concept(resource.get("code"))
+            for resource in ordered
+            if resource["resourceType"] == "Condition" and _status(resource) not in INACTIVE
+        ]
+
+    @property
+    def diagnoses(self) -> list[Diagnosis]:
+        """Each active condition that has an ICD-10 code, newest first."""
         found = []
         for resource in sorted(self.resources, key=lambda r: _when(r) or "", reverse=True):
             if resource["resourceType"] != "Condition" or _status(resource) in INACTIVE:
@@ -37,7 +93,7 @@ class PatientRecord:
             for coding in code.get("coding", []):
                 if "icd-10" in coding.get("system", ""):
                     name = code.get("text") or coding.get("display") or coding["code"]
-                    found.append((name, coding["code"]))
+                    found.append(Diagnosis(code=coding["code"], name=name))
         return found
 
     def as_of(self, day: date) -> "PatientRecord":
@@ -46,14 +102,51 @@ class PatientRecord:
         kept = [r for r in self.resources if (_when(r) or cutoff)[:10] <= cutoff]
         return PatientRecord(self.patient, kept)
 
+    def describe_patient(self, on: date) -> str:
+        addresses = self.patient.get("address", [])
+        state = next((a["state"] for a in addresses if "state" in a), "unknown")
+        return f"age {self.age(on)}, {self.patient.get('gender', 'unknown')}, state {state}"
+
     def to_prompt(self, on: date) -> str:
         """One line per resource, each starting with the reference the model must cite."""
-        lines = [f"[{_reference(self.patient)}] {_describe_patient(self.patient, on)}"]
-        ordered = sorted(
+        lines = [f"[{reference_of(self.patient)}] {self.describe_patient(on)}"]
+        lines += [f"[{reference_of(resource)}] {_describe(resource)}" for resource in self._ordered]
+        return "\n".join(lines)
+
+    def entries(self, on: date) -> list[ChartEntry]:
+        """The chart as a timeline with every length of time worked out.
+
+        Models are poor at date arithmetic and at seeing which of two entries came first.
+        """
+        patient = f"Patient: {self.describe_patient(on)}"
+        found = [ChartEntry(reference_of(self.patient), patient, age=self.age(on))]
+        for resource in sorted(self.resources, key=lambda r: _when(r) or ""):
+            started, ended = _span(resource)
+            taken_until = ended
+            if (
+                resource["resourceType"] == "MedicationRequest"
+                and resource.get("status") == "active"
+            ):
+                taken_until = on  # still being taken
+            kind = _KIND_NAMES[resource["resourceType"]]
+            found.append(
+                ChartEntry(
+                    reference=reference_of(resource),
+                    text=f"{_describe_span(resource, on)}. {kind}: {_describe(resource, False)}",
+                    name=resource.get("code", {}).get("text", ""),
+                    days_ago=(on - started).days if started else None,
+                    days_long=(taken_until - started).days if started and taken_until else None,
+                    is_course=resource["resourceType"] == "Procedure" and ended is not None,
+                    value=resource.get("valueQuantity", {}).get("value"),
+                )
+            )
+        return found
+
+    @property
+    def _ordered(self) -> list[dict]:
+        return sorted(
             self.resources, key=lambda r: (CLINICAL_TYPES.index(r["resourceType"]), _when(r) or "")
         )
-        lines += [f"[{_reference(resource)}] {_describe(resource)}" for resource in ordered]
-        return "\n".join(lines)
 
 
 class RecordSource(Protocol):
@@ -93,11 +186,13 @@ class HapiRecordSource:
 
     def get(self, patient_id: str) -> PatientRecord:
         key = patient_id.lstrip("#")
-        patient = next(self._search("Patient", {"identifier": key}), None) or next(
-            self._search("Patient", {"_id": key}), None
+        found = list(self._search("Patient", {"identifier": key})) or list(
+            self._search("Patient", {"_id": key})
         )
-        if patient is None:
+        # Two organizations can use the same number. Taking the first could be the wrong person.
+        if len(found) != 1:
             raise PatientNotFoundError(patient_id)
+        [patient] = found
         resources = [
             resource
             for resource_type in CLINICAL_TYPES
@@ -126,20 +221,25 @@ class HapiRecordSource:
 
 def load_bundles(folder: Path, base_url: str, client: httpx.Client | None = None) -> int:
     """Send every bundle in a folder to a FHIR server and return how many were loaded."""
-    client = client or httpx.Client(timeout=120)
+    client = client or httpx.Client(timeout=600)  # some histories are 9 MB
     # Synthea patients refer to hospitals and practitioners, so those bundles must go first.
     paths = sorted(
         folder.glob("**/*.json"),
         key=lambda p: (not p.name.startswith(("hospital", "practitioner")), str(p)),
     )
+    loaded = 0
     for path in paths:
+        content = path.read_bytes()
+        if json.loads(content).get("resourceType") != "Bundle":  # Synthea also writes run logs
+            continue
         response = client.post(
             base_url.rstrip("/"),
-            content=path.read_bytes(),
+            content=content,
             headers={"Content-Type": "application/fhir+json"},
         )
         response.raise_for_status()
-    return len(paths)
+        loaded += 1
+    return loaded
 
 
 def _bundle_resources(path: Path) -> list[dict]:
@@ -152,7 +252,7 @@ def _patient_keys(patient: dict) -> set[str]:
     return {patient["id"], *identifiers}
 
 
-def _reference(resource: dict) -> str:
+def reference_of(resource: dict) -> str:
     return f"{resource['resourceType']}/{resource['id']}"
 
 
@@ -177,18 +277,11 @@ def _concept(concept: dict | None) -> str:
     return f"{text} ({', '.join(codes)})" if codes else text
 
 
-def _describe_patient(patient: dict, on: date) -> str:
-    born = date.fromisoformat(patient["birthDate"])
-    age = on.year - born.year - ((on.month, on.day) < (born.month, born.day))
-    state = next((a["state"] for a in patient.get("address", []) if "state" in a), "unknown")
-    return f"age {age}, {patient.get('gender', 'unknown')}, state {state}"
-
-
 def _status(condition: dict) -> str | None:
     return condition.get("clinicalStatus", {}).get("coding", [{}])[0].get("code")
 
 
-def _describe(resource: dict) -> str:
+def _describe(resource: dict, dated: bool = True) -> str:
     kind = resource["resourceType"]
     if kind == "MedicationRequest":
         text = _concept(resource.get("medicationCodeableConcept"))
@@ -202,9 +295,9 @@ def _describe(resource: dict) -> str:
             for component in resource.get("component", [])
         ]
     period = resource.get("performedPeriod") or resource.get("effectivePeriod")
-    if period:
+    if dated and period:
         parts.append(f"{period['start'][:10]} to {period.get('end', 'ongoing')[:10]}")
-    elif when := _when(resource):
+    elif dated and (when := _when(resource)):
         parts.append(when[:10])
     if kind == "Condition":
         parts.append(_status(resource) or "status unknown")
@@ -212,6 +305,45 @@ def _describe(resource: dict) -> str:
         parts.append(status)
     parts += [note["text"] for note in resource.get("note", [])]
     return "; ".join(parts)
+
+
+def _span(resource: dict) -> tuple[date | None, date | None]:
+    """First and last day. A single event has no last day."""
+    period = resource.get("performedPeriod") or resource.get("effectivePeriod") or {}
+    when = _when(resource)
+    end = period.get("end")
+    return (
+        date.fromisoformat(when[:10]) if when else None,
+        date.fromisoformat(end[:10]) if end else None,
+    )
+
+
+def _describe_span(resource: dict, on: date) -> str:
+    started, ended = _span(resource)
+    if not started:
+        return "Undated"
+    if ended:
+        return (
+            f"{started} to {ended}, lasted {_length(started, ended)}, ended "
+            f"{_length(ended, on)} before the service date"
+        )
+    return f"{started}, {_length(started, on)} before the service date"
+
+
+def _length(start: date, end: date) -> str:
+    days = (end - start).days
+    if days < 14:
+        return f"{days} day{'' if days == 1 else 's'}"
+    if days < 120:
+        weeks, rest = divmod(days, 7)
+        extra = f" and {rest} day{'' if rest == 1 else 's'}" if rest else ""
+        return f"{days} days ({weeks} weeks{extra})"
+    months = (end.year - start.year) * 12 + end.month - start.month - (end.day < start.day)
+    years, rest = divmod(months, 12)
+    if not years:
+        return f"{months} months"
+    extra = f" and {rest} month{'' if rest == 1 else 's'}" if rest else ""
+    return f"{years} year{'' if years == 1 else 's'}{extra}"
 
 
 def _values(source: dict) -> list[str]:

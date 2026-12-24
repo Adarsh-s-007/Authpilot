@@ -6,8 +6,14 @@ from conftest import make_policy
 
 from authpilot.config import Chunking, get_settings
 from authpilot.evals import metrics
-from authpilot.evals.dataset import GoldCriterion, Source, find_label_errors, load_cases
-from authpilot.evals.run import without_generated_text
+from authpilot.evals.dataset import (
+    GoldCriterion,
+    Source,
+    find_label_errors,
+    load_anchors,
+    load_cases,
+)
+from authpilot.evals.run import criterion_similarity, without_generated_text
 from authpilot.fhir.record import BundleRecordSource
 from authpilot.fhir.scenarios import write_patient_bundles
 from authpilot.ingest.chunk import chunk_pages
@@ -90,6 +96,26 @@ def test_criteria_are_paired_once_and_need_the_same_verdict():
     # a is right, b has the wrong verdict, c is missing, d is optional, second a and z are extra.
     assert (counts.true_positive, counts.false_positive, counts.false_negative) == (1, 3, 2)
     assert counts.f1 == pytest.approx(2 / 7)
+    assert (counts.expected, counts.found, counts.wrongly_met) == (3, 2, 1)
+
+
+def test_a_right_verdict_still_needs_the_right_chart_entry():
+    def answer(*evidence):
+        return CriterionResult(
+            criterion="a", verdict="met", rationale="", citations=[], evidence=list(evidence)
+        )
+
+    gold = [GoldCriterion(text="a", verdict="met", evidence=["Procedure/1", "Procedure/2"])]
+    for given, right in ((answer("Procedure/2"), 1), (answer("Condition/1"), 0)):
+        counts = metrics.score_criteria(gold, [given], lambda x, y: float(x == y), threshold=0.5)
+        assert (counts.true_positive, counts.evidence_right) == (1, right)
+
+
+def test_a_quoted_criterion_is_matched_by_its_phrase_and_others_by_meaning(embedder):
+    compare = criterion_similarity(embedder, {"Pain for 12 weeks": ["Lasting 12 weeks"]})
+    assert compare("Pain for 12 weeks", "- lasting  12 weeks or longer;") == 1.0
+    assert compare("Pain for 12 weeks", "Pain for 12 weeks") == pytest.approx(1.0)
+    assert compare("Pain for 12 weeks", "Not after surgery") < 0.5
 
 
 def test_reporting_no_criteria_is_right_when_none_are_published():
@@ -118,8 +144,15 @@ def golden(request, tmp_path_factory):
 
 def test_golden_labels_cite_real_chart_entries(golden):
     cases, references = golden
-    errors = find_label_errors(cases, [], references)
-    assert [error for error in errors if "no chunk matches" not in error] == []
+    errors = find_label_errors(cases, [], references, {})
+    needs_policies = ("no chunk matches", "no anchor in")
+    assert [error for error in errors if not any(text in error for text in needs_policies)] == []
+
+
+def test_every_expected_criterion_has_an_anchor(golden):
+    anchors = load_anchors(GOLDEN / "anchors.yaml")
+    labels = {c.text for case in golden[0] for c in case.expected.criteria or []}
+    assert labels <= set(anchors)
 
 
 def test_golden_labels_cite_real_policy_text(golden):
@@ -135,7 +168,8 @@ def test_golden_labels_cite_real_policy_text(golden):
     chunks = [
         chunk for doc in documents for chunk in build_chunks(doc, settings, Chunking.SECTIONS)
     ]
-    assert find_label_errors(golden[0], chunks, golden[1]) == []
+    anchors = load_anchors(GOLDEN / "anchors.yaml")
+    assert find_label_errors(golden[0], chunks, golden[1], anchors) == []
 
 
 def test_the_two_splits_share_no_case():

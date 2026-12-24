@@ -8,7 +8,7 @@ from authpilot.ingest.chunk import chunk_sections
 from authpilot.ingest.sections import Block, Section
 from authpilot.retrieval.retriever import Retriever, Stages
 from authpilot.retrieval.rewrite import Glossary
-from authpilot.schemas import DocKind, LineOfBusiness, PARequest
+from authpilot.schemas import Diagnosis, DocKind, LineOfBusiness, PARequest
 
 GLOSSARY = Glossary(
     abbreviations={"ESI": "epidural steroid injection", "PT": "physical therapy"},
@@ -71,17 +71,24 @@ def request(code="19328", **changes):
 
 
 def test_the_row_that_lists_the_diagnosis_comes_with_the_row_that_lists_the_code(retriever):
-    found = retriever.retrieve(request(), patient(("Breast cancer", "C50.150")))
+    found = retriever.retrieve(request(), patient(("Breast cancer", "C50.150")).diagnoses)
     code_row, diagnosis_row = [item.chunk for item in found.results[:2]]
     assert code_row.codes == ["19328"]
     assert "C50.150" in diagnosis_row.diagnoses
     assert "C50.150 (Breast cancer) is among" in found.facts[1]
+    assert found.diagnosis_listed == {code_row.group: True}
 
 
 def test_a_diagnosis_that_is_not_in_the_row_is_reported(retriever):
-    found = retriever.retrieve(request(), patient(("Back pain", "M54.50")))
+    found = retriever.retrieve(request(), patient(("Back pain", "M54.50")).diagnoses)
     assert "M54.50 (Back pain) is not among" in found.facts[1]
+    assert list(found.diagnosis_listed.values()) == [False]
     assert [item.chunk.diagnoses for item in found.results if item.chunk.group] == [[]]
+
+
+def test_unknown_diagnoses_are_not_the_same_as_none(retriever):
+    assert retriever.retrieve(request()).diagnosis_listed == {}
+    assert list(retriever.retrieve(request(), []).diagnosis_listed.values()) == [False]
 
 
 def test_only_policies_that_print_the_code_are_searched_and_code_tables_are_hidden(retriever):
@@ -108,7 +115,8 @@ def test_the_reranker_gets_a_question_and_only_criteria(retriever):
             return super().score(query, texts)
 
     retriever.reranker = Spy()
-    retriever.retrieve(request("99999", procedure="Neck MRI"), patient(("Neck pain", "M54.2")))
+    neck_pain = Diagnosis(code="M54.2", name="Neck pain")
+    retriever.retrieve(request("99999", procedure="Neck MRI"), [neck_pain])
     [(question, texts)] = asked
     assert question == "When is Neck MRI, cervical spine medically necessary for Neck pain?"
     assert not any("Prior authorization required" in text for text in texts)
@@ -143,4 +151,4 @@ def test_a_code_comes_only_from_an_exact_name():
 def test_resolved_conditions_are_not_diagnoses():
     record = patient(("Old", "A00.0"), ("Current", "B00.0"))
     record.resources[0]["clinicalStatus"] = {"coding": [{"code": "resolved"}]}
-    assert record.diagnoses == [("Current", "B00.0")]
+    assert record.diagnoses == [Diagnosis(code="B00.0", name="Current")]

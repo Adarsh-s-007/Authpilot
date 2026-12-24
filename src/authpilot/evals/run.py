@@ -8,21 +8,26 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Protocol
 
 from authpilot.evals import metrics
-from authpilot.evals.dataset import GoldenCase
+from authpilot.evals.dataset import GoldenCase, states_criterion
 from authpilot.rag.llm import LLMOutputError
 from authpilot.rag.pipeline import RAGPipeline
 from authpilot.retrieval.embed import Embedder
-from authpilot.schemas import RequirementStatus
+from authpilot.schemas import CheckResult, PARequest, RequirementStatus
 
 RETRIEVAL_DEPTH = 10
 
-# Two criteria count as the same one above this cosine similarity. No threshold separates them
-# cleanly with bge-small: rewordings of one criterion scored as low as 0.77, while different
-# criteria of one policy scored up to 0.85. Best-match-first pairing absorbs most of that, but
-# treat criterion F1 as approximate until a judge model or a person does the matching.
+# A criterion that quotes the policy is matched by the phrase in evals/golden/anchors.yaml. One that
+# the model worded itself counts as the same criterion above this cosine similarity. No threshold
+# separates those cleanly with bge-small: rewordings of one criterion scored as low as 0.77, while
+# different criteria of one policy scored up to 0.85.
 CRITERION_THRESHOLD = 0.75
+
+
+class Checker(Protocol):
+    def check(self, request: PARequest) -> CheckResult: ...
 
 
 def run_retrieval(cases: list[GoldenCase], rag: RAGPipeline) -> dict:
@@ -65,19 +70,20 @@ def run_retrieval(cases: list[GoldenCase], rag: RAGPipeline) -> dict:
 
 def run_answers(
     cases: list[GoldenCase],
-    rag: RAGPipeline,
+    checker: Checker,
     embedder: Embedder,
+    anchors: dict[str, list[str]],
     log: Callable[[str], None] = print,
 ) -> dict:
-    """Score full answers. Calls the model once per case."""
-    similarity = _similarity(embedder)
+    """Score full answers."""
+    similarity = criterion_similarity(embedder, anchors)
     rows = []
     totals = metrics.CriterionCounts()
     for case in cases:
         gold = case.expected
         started = time.perf_counter()
         try:
-            result = rag.check(case.request)
+            result = checker.check(case.request)
         except LLMOutputError as error:
             # An unusable answer is a failed case, not a skipped one.
             log(f"FAIL   {case.id}: {error}")
@@ -120,6 +126,10 @@ def run_answers(
             [r["requirement_correct"] for r in rows if r["id"] in abstain_ids]
         ),
         "criterion_f1": {"value": round(totals.f1, 4), **vars(totals)},
+        "criteria_found": _share(totals.found, totals.expected),
+        "verdict_accuracy": _share(totals.true_positive, totals.found),
+        "wrongly_met_rate": _share(totals.wrongly_met, totals.found),
+        "evidence_accuracy": _share(totals.evidence_right, totals.evidence_expected),
         "failed_cases": {"value": len(rows) - len(answered), "n": len(rows)},
     }
     if answered:
@@ -182,13 +192,17 @@ def _summarize(values: list[float]) -> dict:
 
 
 def _proportion(values: list[float]) -> dict:
-    if not values:
+    return _share(round(sum(values)), len(values))
+
+
+def _share(count: int, total: int) -> dict:
+    if not total:
         return {"value": None, "n": 0}
-    low, high = metrics.wilson_interval(round(sum(values)), len(values))
+    low, high = metrics.wilson_interval(count, total)
     return {
-        "value": round(metrics.mean(values), 4),
+        "value": round(count / total, 4),
         "ci95": [round(low, 4), round(high, 4)],
-        "n": len(values),
+        "n": total,
     }
 
 
@@ -197,7 +211,10 @@ def _sha256_text(path: Path) -> str:
     return hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
 
 
-def _similarity(embedder: Embedder) -> Callable[[str, str], float]:
+def criterion_similarity(
+    embedder: Embedder, anchors: dict[str, list[str]]
+) -> Callable[[str, str], float]:
+    """How sure it is that a reported criterion is the one that a label describes."""
     cache: dict[str, list[float]] = {}
 
     def vector(text: str) -> list[float]:
@@ -205,9 +222,11 @@ def _similarity(embedder: Embedder) -> Callable[[str, str], float]:
             cache[text] = embedder.embed_documents([text])[0]
         return cache[text]
 
-    def cosine(a: str, b: str) -> float:
-        x, y = vector(a), vector(b)
+    def compare(label: str, reported: str) -> float:
+        if states_criterion(reported, anchors.get(label, [])):
+            return 1.0
+        x, y = vector(label), vector(reported)
         dot = sum(i * j for i, j in zip(x, y, strict=True))
         return dot / (math.hypot(*x) * math.hypot(*y))
 
-    return cosine
+    return compare

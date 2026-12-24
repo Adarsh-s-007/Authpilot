@@ -4,7 +4,7 @@
 # only, and use this file to report results. Looking at single failures here and then changing the
 # system turns this into a second development set, so write new held-out cases if that happens.
 #
-# LABEL STATUS: drafted from the policy text. A person has reviewed none of them.
+# LABEL STATUS: drafts, taken from the policy text. A person has reviewed none of them.
 #
 # The format and the defaults are described in cases.yaml.
 

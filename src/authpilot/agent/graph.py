@@ -1,0 +1,352 @@
+"""The agent: a fixed plan that reads, checks and drafts, and stops for a person.
+
+    read the request -> read the chart -> search the policies -> is authorization required?
+        -> find the criteria -> check each criterion -> draft the request
+
+The chart comes before the search because the diagnosis helps to find the right section. Data comes
+only through the MCP servers. There is no step or tool that submits anything.
+"""
+
+import asyncio
+import operator
+from dataclasses import dataclass
+from datetime import date
+from typing import Annotated, NamedTuple, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Send
+from pydantic import BaseModel, Field
+
+from authpilot.agent.criteria import CriteriaChecker
+from authpilot.agent.intake import read_request
+from authpilot.agent.requirement import Facts, RequirementChecker
+from authpilot.agent.rules import sites_in
+from authpilot.agent.statements import (
+    Statement,
+    only_excludes,
+    read_exclusions,
+    read_sections,
+    uses_licensed_criteria,
+)
+from authpilot.codes import UnknownProcedureError
+from authpilot.drafting import RequestDraft
+from authpilot.fhir.record import PatientNotFoundError, PatientRecord
+from authpilot.payers import PayerDirectory
+from authpilot.rag.llm import ChatModel, Usage
+from authpilot.schemas import (
+    CheckResult,
+    CriterionResult,
+    DocKind,
+    PARequest,
+    RequirementAnswer,
+    RequirementStatus,
+    Retrieval,
+    Verdict,
+)
+from authpilot.tools.client import Toolbox
+from authpilot.tools.servers import Chart, CodeAnswer, PolicyText
+
+NEEDS_REQUEST = (RequirementStatus.REQUIRED, RequirementStatus.CONDITIONAL)
+
+
+class AgentResult(BaseModel):
+    """Either a question for the person, or an answer with a draft if a request is needed."""
+
+    question: str | None = None
+    check: CheckResult | None = None
+    draft: RequestDraft | None = Field(
+        default=None, description="Only when authorization is, or may be, required"
+    )
+
+
+class Checked(NamedTuple):
+    position: int
+    result: CriterionResult
+    applies: bool
+
+
+class State(TypedDict, total=False):
+    text: str
+    question: str
+    request: PARequest
+    record: PatientRecord | None
+    retrieval: Retrieval
+    requirement: RequirementAnswer
+    criteria: list[Statement]
+    disputed: dict[str, str]
+    # Criteria are checked in parallel, so each result carries its position.
+    results: Annotated[list[Checked], operator.add]
+    draft: RequestDraft
+    warnings: Annotated[list[str], operator.add]
+    usage: Annotated[Usage, operator.add]
+
+
+class CriterionTask(TypedDict):
+    position: int
+    criterion: Statement
+    request: PARequest
+    record: PatientRecord
+    disputed: dict[str, str]
+
+
+@dataclass
+class PriorAuthAgent:
+    tools: Toolbox
+    model: ChatModel
+    payers: PayerDirectory
+    model_name: str = "unknown"
+
+    def __post_init__(self):
+        self._requirement = RequirementChecker(self.model)
+        self._criteria = CriteriaChecker(self.model)
+        self._graph = self._build()
+
+    def check(self, request: PARequest) -> CheckResult:
+        """Check a structured request."""
+        return asyncio.run(self.run(request)).check
+
+    async def run(self, request: PARequest | str) -> AgentResult:
+        """Check a structured request or a sentence, and draft the request if one is needed."""
+        start = {"text": request} if isinstance(request, str) else {"request": request}
+        state = await self._graph.ainvoke(start)
+        if question := state.get("question"):
+            return AgentResult(question=question)
+        return AgentResult(check=self._result(state), draft=state.get("draft"))
+
+    def _build(self):
+        graph = StateGraph(State)
+        for name, step in (
+            ("read_request", self._read_request),
+            ("resolve_code", self._resolve_code),
+            ("read_chart", self._read_chart),
+            ("search_policies", self._search_policies),
+            ("check_requirement", self._check_requirement),
+            ("find_criteria", self._find_criteria),
+            ("check_criterion", self._check_criterion),
+            ("draft_request", self._draft_request),
+        ):
+            graph.add_node(name, step)
+        graph.add_conditional_edges(
+            START,
+            lambda state: "read_request" if "text" in state else "resolve_code",
+            ["read_request", "resolve_code"],
+        )
+        graph.add_conditional_edges(
+            "read_request",
+            lambda state: END if state.get("question") else "resolve_code",
+            ["resolve_code", END],
+        )
+        graph.add_edge("resolve_code", "read_chart")
+        graph.add_edge("read_chart", "search_policies")
+        graph.add_edge("search_policies", "check_requirement")
+        graph.add_conditional_edges(
+            "check_requirement",
+            lambda state: "find_criteria" if _has_criteria_to_check(state) else END,
+            ["find_criteria", END],
+        )
+        graph.add_conditional_edges(
+            "find_criteria", _fan_out, ["check_criterion", "draft_request", END]
+        )
+        graph.add_conditional_edges("check_criterion", _after_criteria, ["draft_request", END])
+        graph.add_edge("draft_request", END)
+        return graph.compile()
+
+    async def _read_request(self, state: State) -> State:
+        intake = await asyncio.to_thread(
+            read_request, state["text"], self.payers, self.model, date.today()
+        )
+        if intake.question:
+            return {"question": intake.question, "usage": intake.usage}
+        return {"request": intake.request, "warnings": intake.warnings, "usage": intake.usage}
+
+    async def _resolve_code(self, state: State) -> State:
+        request = state["request"]
+        if request.code:
+            return {}
+        found = await self.tools.call(
+            "code-lookup", "find_code", CodeAnswer, procedure=request.procedure
+        )
+        if not found.info:
+            raise UnknownProcedureError(request.procedure)
+        return {
+            "request": request.model_copy(update={"code": found.info.code}),
+            "warnings": [f"Code {found.info.code} was taken from the procedure name. Confirm it."],
+        }
+
+    async def _read_chart(self, state: State) -> State:
+        request = state["request"]
+        if not request.patient_id:
+            return {"record": None}
+        chart = await self.tools.call(
+            "fhir",
+            "get_chart",
+            Chart,
+            patient_id=request.patient_id,
+            as_of=request.date_of_service,
+        )
+        if chart.patient is None:
+            raise PatientNotFoundError(request.patient_id)
+        return {"record": chart.to_record()}
+
+    async def _search_policies(self, state: State) -> State:
+        record = state["record"]
+        retrieval = await self.tools.call(
+            "policy-search",
+            "search_policy",
+            Retrieval,
+            request=state["request"],
+            diagnoses=record.diagnoses if record else None,
+        )
+        return {"retrieval": retrieval}
+
+    async def _check_requirement(self, state: State) -> State:
+        request, record = state["request"], state["record"]
+        facts = Facts(site=request.site_of_service, state=request.state)
+        if record:
+            facts.age = record.age(request.date_of_service)
+            facts.conditions = record.conditions
+        answer, notes, usage = await asyncio.to_thread(
+            self._requirement.check, request, facts, state["retrieval"]
+        )
+        return {"requirement": answer, "warnings": notes, "usage": usage}
+
+    async def _find_criteria(self, state: State) -> State:
+        request, record = state["request"], state["record"]
+        on = request.date_of_service
+        age, chart = record.age(on), record.entries(on)
+        excerpts = [
+            item.chunk
+            for item in state["retrieval"].results
+            if item.chunk.policy.kind is not DocKind.PA_LIST
+        ]
+        if not excerpts:
+            return {"criteria": []}
+        sections, licensed = read_sections(excerpts, on, age), uses_licensed_criteria(excerpts)
+        if licensed:  # what is left of such a policy often only says what it does not cover
+            sections = [section for section in sections if not only_excludes(section)]
+        picked, usage = await asyncio.to_thread(
+            self._criteria.pick_section, request, chart, sections
+        )
+        # Search returns parts of long sections. The rest of the policy may hold more criteria.
+        source = picked[0].chunk if picked else excerpts[0]
+        policy = await self.tools.call(
+            "policy-search", "get_policy", PolicyText, doc_id=source.policy.doc_id, on=on
+        )
+        criteria, notes = [], []
+        others = policy.chunks
+        if picked:
+            whole = [chunk for chunk in policy.chunks if chunk.section_id == source.section_id]
+            others = [chunk for chunk in policy.chunks if chunk.section_id != source.section_id]
+            [section] = read_sections(whole, on, age)
+            criteria, used = await asyncio.to_thread(
+                self._criteria.select,
+                request,
+                record.describe_patient(on),
+                record.conditions,
+                section,
+            )
+            usage += used
+        if not criteria:
+            notes = [
+                f"{title} refers to InterQual or MCG criteria. They are licensed, so AuthPilot "
+                "cannot check them. Check them yourself."
+                for title in licensed
+            ]
+        excluding, used = await asyncio.to_thread(
+            self._criteria.exclusions, request, chart, read_exclusions(others, on, age)
+        )
+        criteria, usage = criteria + excluding, usage + used
+        if not criteria:
+            return {"criteria": [], "warnings": notes, "usage": usage}
+        disputed, used = await asyncio.to_thread(self._criteria.disputed, chart)
+        return {
+            "criteria": criteria,
+            "disputed": disputed,
+            "warnings": [*notes, *disputed.values()],
+            "usage": usage + used,
+        }
+
+    async def _check_criterion(self, task: CriterionTask) -> State:
+        request, criterion = task["request"], task["criterion"]
+        on = request.date_of_service
+        definitions = []
+        for section in criterion.defined_in:
+            found = await self.tools.call(
+                "policy-search",
+                "get_section",
+                PolicyText,
+                doc_id=criterion.chunk.policy.doc_id,
+                on=on,
+                section=section,
+            )
+            definitions += [chunk.text for chunk in found.chunks]
+        result, applies, usage = await asyncio.to_thread(
+            self._criteria.judge,
+            request,
+            criterion,
+            task["record"].entries(on),
+            "\n\n".join(definitions),
+            task["disputed"],
+        )
+        if criterion.is_aside and result.verdict is not Verdict.NOT_MET:
+            return {"usage": usage}
+        return {"results": [Checked(task["position"], result, applies)], "usage": usage}
+
+    async def _draft_request(self, state: State) -> State:
+        request = state["request"]
+        code = await self.tools.call("code-lookup", "describe_code", CodeAnswer, code=request.code)
+        sites = sites_in(request.site_of_service or "")
+        draft = await self.tools.call(
+            "request-drafter",
+            "draft",
+            RequestDraft,
+            check=self._result(state),
+            chart=Chart.of(state["record"]),
+            code=code.info,
+            payer_name=self.payers.name_of(request),
+            site=next(iter(sites)) if len(sites) == 1 else None,
+        )
+        return {"draft": draft}
+
+    def _result(self, state: State) -> CheckResult:
+        in_order = sorted(state["results"], key=lambda checked: checked.position)
+        # A policy can cover several conditions. If none is this patient's, staff must see that.
+        relevant = [checked for checked in in_order if checked.applies] or in_order
+        return CheckResult(
+            request=state["request"],
+            requirement=state["requirement"],
+            criteria=[checked.result for checked in relevant],
+            retrieved=[item.chunk.chunk_id for item in state["retrieval"].results],
+            facts=state["retrieval"].facts,
+            warnings=state["warnings"],
+            model=self.model_name,
+            input_tokens=state["usage"].input_tokens,
+            output_tokens=state["usage"].output_tokens,
+        )
+
+
+def _has_criteria_to_check(state: State) -> bool:
+    is_settled = state["requirement"].status is RequirementStatus.NOT_REQUIRED
+    return bool(state["record"]) and not is_settled
+
+
+def _fan_out(state: State) -> list[Send] | str:
+    if not state["criteria"]:
+        return _after_criteria(state)
+    return [
+        Send(
+            "check_criterion",
+            CriterionTask(
+                position=position,
+                criterion=criterion,
+                request=state["request"],
+                record=state["record"],
+                disputed=state["disputed"],
+            ),
+        )
+        for position, criterion in enumerate(state["criteria"])
+    ]
+
+
+def _after_criteria(state: State) -> str:
+    return "draft_request" if state["requirement"].status in NEEDS_REQUEST else END

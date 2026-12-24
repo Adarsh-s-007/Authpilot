@@ -6,7 +6,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from authpilot.evals.dataset import GoldCriterion, Source
-from authpilot.schemas import Chunk, CriterionResult, RequirementStatus
+from authpilot.schemas import Chunk, CriterionResult, RequirementStatus, Verdict
 
 NEEDS_AUTHORIZATION = {RequirementStatus.REQUIRED, RequirementStatus.CONDITIONAL}
 
@@ -47,12 +47,16 @@ class CriterionCounts:
     true_positive: int = 0
     false_positive: int = 0
     false_negative: int = 0
+    # The same answers from other angles, because F1 mixes missed and misjudged criteria.
+    expected: int = 0
+    found: int = 0  # whatever the verdict
+    wrongly_met: int = 0  # reported as met when it is not: the error that misleads staff
+    evidence_expected: int = 0  # right verdicts whose label names the entries that show it
+    evidence_right: int = 0  # and that cite at least one of them
 
     def __add__(self, other: "CriterionCounts") -> "CriterionCounts":
         return CriterionCounts(
-            self.true_positive + other.true_positive,
-            self.false_positive + other.false_positive,
-            self.false_negative + other.false_negative,
+            **{name: count + getattr(other, name) for name, count in vars(self).items()}
         )
 
     @property
@@ -92,14 +96,22 @@ def score_criteria(
     for gi, criterion in enumerate(gold):
         if criterion.optional:
             continue
+        counts.expected += 1
         pi = matched_gold.get(gi)
         if pi is None:
             counts.false_negative += 1
-        elif predicted[pi].verdict is criterion.verdict:
+            continue
+        counts.found += 1
+        answer = predicted[pi]
+        if answer.verdict is criterion.verdict:
             counts.true_positive += 1
+            if criterion.evidence:
+                counts.evidence_expected += 1
+                counts.evidence_right += bool(set(criterion.evidence) & set(answer.evidence))
         else:
             counts.false_positive += 1
             counts.false_negative += 1
+            counts.wrongly_met += answer.verdict is Verdict.MET
     return counts
 
 

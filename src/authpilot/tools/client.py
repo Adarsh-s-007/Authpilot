@@ -1,0 +1,39 @@
+"""The agent's side of the MCP servers."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, TypeVar
+
+from mcp import Client
+from mcp.server.mcpserver import MCPServer
+from pydantic import BaseModel
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class ToolCallError(RuntimeError):
+    pass
+
+
+@dataclass
+class Toolbox:
+    """Servers by name. Each one is an object in this process, or the URL of a remote server."""
+
+    servers: Mapping[str, MCPServer | str]
+
+    async def call(self, server: str, tool: str, returns: type[T], **arguments: Any) -> T:
+        plain = {name: _to_json(value) for name, value in arguments.items()}
+        async with Client(self.servers[server]) as client:
+            result = await client.call_tool(tool, plain)
+        if result.is_error:
+            message = " ".join(getattr(part, "text", "") for part in result.content)
+            raise ToolCallError(f"{server}/{tool}: {message}")
+        return returns.model_validate(result.structured_content)
+
+
+def _to_json(value: Any) -> Any:
+    if isinstance(value, BaseModel):
+        return value.model_dump(mode="json")
+    if isinstance(value, list | tuple):
+        return [_to_json(item) for item in value]
+    return value.isoformat() if hasattr(value, "isoformat") else value

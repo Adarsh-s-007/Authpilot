@@ -70,8 +70,21 @@ def load_cases(path: Path) -> list[GoldenCase]:
     return cases
 
 
+def load_anchors(path: Path = Path("evals/golden/anchors.yaml")) -> dict[str, list[str]]:
+    """Policy phrases that identify each expected criterion, by the text of its label."""
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def states_criterion(text: str, anchors: list[str]) -> bool:
+    """Whether a reported criterion quotes the policy text that a label stands for."""
+    return any(_normalize(anchor) in _normalize(text) for anchor in anchors)
+
+
 def find_label_errors(
-    cases: list[GoldenCase], chunks: list[Chunk], references: dict[str, set[str]]
+    cases: list[GoldenCase],
+    chunks: list[Chunk],
+    references: dict[str, set[str]],
+    anchors: dict[str, list[str]],
 ) -> list[str]:
     """Labels that point at text or chart entries that do not exist.
 
@@ -89,7 +102,11 @@ def find_label_errors(
         if patient and patient not in references:
             errors.append(f"{case.id}: unknown patient {patient}")
             continue
+        cited = {(source.doc, source.version) for source in case.expected.sources}
+        policy = "\n".join(c.text for c in chunks if (c.policy.doc_id, c.policy.version) in cited)
         for criterion in case.expected.criteria or []:
+            if not states_criterion(policy, anchors.get(criterion.text, [])):
+                errors.append(f"{case.id}: no anchor in the cited policy for '{criterion.text}'")
             for reference in criterion.evidence:
                 if reference not in references.get(patient or "", set()):
                     errors.append(f"{case.id}: {reference} is not in the chart")

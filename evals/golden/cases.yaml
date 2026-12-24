@@ -1,7 +1,7 @@
-# Golden set, first 50 cases.
+# Golden set, development cases.
 #
-# LABEL STATUS: every label here was drafted from the policy text on 2026-12-22. A person
-# has reviewed none of them. Set `reviewed_by` on a case once you have checked it against the source.
+# LABEL STATUS: every label here is a draft, taken from the policy text. A person has reviewed none
+# of them. Set `reviewed_by` on a case once you have checked it against the source.
 #
 # expected.requirement  required | not_required | conditional | not_found
 # expected.criteria     verdict: met | not_met | missing_evidence
@@ -159,6 +159,109 @@ cases:
     request: {payer: aetna, code: "72148", procedure: Lumbar spine MRI without contrast}
     expected: {requirement: not_found}
 
+  # ===== More rule types, added in Phase 3 ====================================================
+  # Written while building the rule parser, so they are regression tests and not an unbiased score.
+  - id: req-r01-gastric-revision-starred-code
+    note: The code is printed with a star, and the starred note ties it to a list of diagnosis codes.
+    request: {code: "43860", procedure: Revision of gastric bypass connection}
+    expected:
+      requirement: conditional
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "43860"}]
+  - id: req-r02-gastric-bypass-long-limb
+    note: Same row as req-r01. This code has no star, so the diagnosis note does not cover it.
+    request: {code: "43645", procedure: Laparoscopic long-limb gastric bypass}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "43645"}]
+  - id: req-r03-private-nursing-at-home
+    request: {code: T1000, procedure: Private duty nursing, site_of_service: patient's home}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: T1000}]
+  - id: req-r04-private-nursing-site-unknown
+    request: {code: T1000, procedure: Private duty nursing}
+    expected:
+      requirement: conditional
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: T1000}]
+  - id: req-r05-vaginal-hysterectomy-inpatient
+    request: {code: "58267", procedure: Vaginal hysterectomy, site_of_service: inpatient hospital}
+    expected:
+      requirement: required
+      sources: &hysterectomy [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: inpatient vaginal hysterectomies}]
+  - id: req-r06-vaginal-hysterectomy-outpatient
+    request: {code: "58267", procedure: Vaginal hysterectomy, site_of_service: outpatient hospital}
+    expected:
+      requirement: not_required
+      sources: *hysterectomy
+  - id: req-r07-testicular-biopsy
+    note: Only needs authorization together with a listed infertility diagnosis.
+    request: {code: "54500", procedure: Testicular biopsy}
+    expected:
+      requirement: conditional
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: "54500"}]
+  - id: req-r08-facet-injection-arizona
+    request: {code: "64491", procedure: Second-level cervical facet joint injection, site_of_service: office, state: AZ}
+    expected:
+      requirement: required
+      sources: &facet [{doc: uhc/pa-requirements, version: "2026-12-01", page: 19, anchor: "64491"}]
+  - id: req-r09-facet-injection-ohio
+    note: Outside Arizona the row refers to the Site of Service section, which does not name the code.
+    request: {code: "64491", procedure: Second-level cervical facet joint injection, site_of_service: office, state: OH}
+    expected:
+      requirement: not_found
+      sources: *facet
+  - id: req-r10-epoetin
+    note: Two rows name the code. The injectable medications row needs no cancer diagnosis.
+    request: {code: J0885, procedure: Epoetin alfa injection}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 17, anchor: J0885 for both oncology and non-oncology}]
+  - id: req-r11-prosthesis-cost-unknown
+    request: {code: L5331, procedure: Hip disarticulation prosthesis}
+    expected:
+      requirement: conditional
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 21, anchor: L5331}]
+  - id: req-r12-genetic-test-site-unknown
+    request: {code: "81228", procedure: Chromosomal microarray test}
+    expected:
+      requirement: conditional
+      sources: &genetic [{doc: uhc/pa-requirements, version: "2026-12-01", anchor: "81228"}]
+  - id: req-r13-genetic-test-in-office
+    note: An office is an outpatient setting.
+    request: {code: "81228", procedure: Chromosomal microarray test, site_of_service: doctor's office}
+    expected:
+      requirement: required
+      sources: *genetic
+  - id: req-r14-hammertoe-texas
+    note: Texas is only exempt from the site-of-service review, not from authorization.
+    request: {code: "28285", procedure: Hammertoe correction, state: Texas}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 12, anchor: "28285"}]
+  - id: req-r15-bevacizumab-breast-cancer
+    request: {code: J9035, procedure: Bevacizumab infusion, patient_id: "1603", site_of_service: outpatient hospital}
+    expected:
+      requirement: required
+      sources: &chemotherapy [{doc: uhc/pa-requirements, version: "2026-12-01", page: 7, anchor: J9035}]
+  - id: req-r16-bevacizumab-no-cancer
+    note: The rule covers injectable chemotherapy for a cancer diagnosis. The patient has diabetes only.
+    request: {code: J9035, procedure: Bevacizumab injection into the eye, patient_id: "1604", site_of_service: office}
+    expected:
+      requirement: not_required
+      sources: *chemotherapy
+  - id: req-r17-genital-surgery-any-diagnosis
+    note: One of two codes that need authorization regardless of the diagnosis.
+    request: {code: "55970", procedure: Gender-affirming genital surgery}
+    expected:
+      requirement: required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 12, anchor: regardless of diagnosis code}]
+  - id: req-r18-natalizumab-hospital-only
+    note: Listed under "Multiple sclerosis - POS 19 and 22 only". These are outpatient hospital codes.
+    request: {code: J2323, procedure: Natalizumab infusion, site_of_service: office}
+    expected:
+      requirement: not_required
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", anchor: J2323}]
+
   # ===== Criteria checks: UHC commercial =====================================================
   - id: crit-01-lumbar-mri-demo
     note: The demo scenario.
@@ -205,15 +308,16 @@ cases:
         - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1045-reeval], optional: true}
       sources: *mri_axial_sources
   - id: crit-05-lumbar-mri-red-flag
-    note: New foot drop is a red flag, which waives the six-week trial. Whether re-evaluation still applies is open to interpretation.
+    note: >-
+      New foot drop is a red flag. The red flag section has its own two criteria. Until Phase 3 the
+      label repeated the three of the ordinary back pain section, unlike crit-32, which is alike.
     tags: [exemption]
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1046"}
     expected:
       requirement: required
       criteria:
         - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1046-eval]}
-        - {text: Failure of a 6-week trial of provider-directed treatment unless a red flag is present, verdict: met, evidence: [Condition/1046-footdrop]}
-        - {text: Clinical re-evaluation after the treatment period, verdict: missing_evidence, optional: true}
+        - {text: "New motor weakness of grade 3 out of 5 or less, new foot drop, or progressive deficits", verdict: met, evidence: [Condition/1046-footdrop, Observation/1046-motor]}
       sources:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, page: 2337, anchor: New onset foot drop}
@@ -371,6 +475,8 @@ cases:
         - {text: Clinical evaluation and a positive qualifying sleep test for obstructive sleep apnea, verdict: met, evidence: [Procedure/1205-psg, Procedure/1205-eval]}
         - {text: AHI or RDI of 15 or more or 5 to 14 with documented symptoms or cardiovascular disease, verdict: met, evidence: [Observation/1205-ahi]}
         - {text: Patient education before use of the CPAP device, verdict: met, evidence: [Procedure/1205-education]}
+        - {text: Adult patient with obstructive sleep apnea, verdict: met, evidence: [Procedure/1205-psg], optional: true}
+        - {text: Sleep test ordered by the treating physician, verdict: missing_evidence, optional: true}
       sources: &cpap_sources [{doc: cms/ncd-240.4, version: "3", anchor: greater than or equal to 15 events per hour}]
   - id: crit-21-cpap-mild-with-hypertension
     tags: [boundary, missing-documentation]
@@ -381,6 +487,8 @@ cases:
         - {text: Clinical evaluation and a positive qualifying sleep test for obstructive sleep apnea, verdict: met, evidence: [Procedure/1206-psg, Procedure/1206-eval]}
         - {text: AHI or RDI of 15 or more or 5 to 14 with documented symptoms or cardiovascular disease, verdict: met, evidence: [Observation/1206-ahi, Condition/1206-htn]}
         - {text: Patient education before use of the CPAP device, verdict: missing_evidence}
+        - {text: Adult patient with obstructive sleep apnea, verdict: met, evidence: [Procedure/1206-psg], optional: true}
+        - {text: Sleep test ordered by the treating physician, verdict: missing_evidence, optional: true}
       sources: *cpap_sources
   - id: crit-22-cpap-mild-without-symptoms
     tags: [boundary]
@@ -391,6 +499,8 @@ cases:
         - {text: Clinical evaluation and a positive qualifying sleep test for obstructive sleep apnea, verdict: met, evidence: [Procedure/1207-psg, Procedure/1207-eval]}
         - {text: AHI or RDI of 15 or more or 5 to 14 with documented symptoms or cardiovascular disease, verdict: not_met, evidence: [Observation/1207-ahi, Procedure/1207-eval]}
         - {text: Patient education before use of the CPAP device, verdict: met, evidence: [Procedure/1207-education]}
+        - {text: Adult patient with obstructive sleep apnea, verdict: met, evidence: [Procedure/1207-psg], optional: true}
+        - {text: Sleep test ordered by the treating physician, verdict: missing_evidence, optional: true}
       sources: *cpap_sources
   - id: crit-23-bariatric-medicare
     request: {payer: cms, lob: medicare, code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1304"}
@@ -418,3 +528,219 @@ cases:
       criteria:
         - {text: Beneficiary is 60 years of age or younger, verdict: not_met, evidence: [Patient/pt-1503]}
       sources: [{doc: cms/ncd-150.10, version: "2", anchor: over 60 years of age}]
+
+  # --- Policies that the first development cases did not cover --------------------------------
+  # Added after the first held-out run, which showed that the agent did worse on policies without
+  # development cases. The UHC sections were drawn at random.
+  - id: pol-01-oxygen-blood-gas
+    request: {payer: cms, lob: medicare, code: E1390, procedure: Home oxygen concentrator, patient_id: "1701"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: "Arterial PO2 of 55 mm Hg or less, or oxygen saturation of 88 percent or less, at rest, asleep or exercising", verdict: met, evidence: [Observation/1701-pao2]}
+        - {text: Qualifying oxygen test ordered and evaluated by the treating practitioner, verdict: met, evidence: [Procedure/1701-abg]}
+        - {text: "Arterial PO2 of 56 to 59 mm Hg or saturation of 89 percent with edema, pulmonary hypertension or a hematocrit over 56 percent", verdict: not_met, evidence: [Observation/1701-pao2], optional: true}
+        - {text: Qualifying oxygen test performed at the time of need, verdict: met, evidence: [Procedure/1701-abg], optional: true}
+      sources: &oxygen_sources [{doc: cms/ncd-240.2, version: "2", anchor: at or below 55 mm Hg}]
+  - id: pol-02-oxygen-high-hematocrit
+    tags: [boundary]
+    request: {payer: cms, lob: medicare, code: E1390, procedure: Home oxygen concentrator, patient_id: "1702"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: "Arterial PO2 of 56 to 59 mm Hg or saturation of 89 percent with edema, pulmonary hypertension or a hematocrit over 56 percent", verdict: met, evidence: [Observation/1702-hct, Observation/1702-spo2]}
+        - {text: Qualifying oxygen test ordered and evaluated by the treating practitioner, verdict: met, evidence: [Procedure/1702-oximetry]}
+        - {text: "Arterial PO2 of 55 mm Hg or less, or oxygen saturation of 88 percent or less, at rest, asleep or exercising", verdict: not_met, evidence: [Observation/1702-spo2], optional: true}
+        - {text: Qualifying oxygen test performed at the time of need, verdict: met, evidence: [Procedure/1702-oximetry], optional: true}
+      sources: *oxygen_sources
+  - id: pol-03-oxygen-not-low-enough
+    request: {payer: cms, lob: medicare, code: E1390, procedure: Home oxygen concentrator, patient_id: "1703"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: "Arterial PO2 of 55 mm Hg or less, or oxygen saturation of 88 percent or less, at rest, asleep or exercising", verdict: not_met, evidence: [Observation/1703-spo2, Procedure/1703-oximetry]}
+        - {text: "Arterial PO2 of 56 to 59 mm Hg or saturation of 89 percent with edema, pulmonary hypertension or a hematocrit over 56 percent", verdict: not_met, evidence: [Observation/1703-spo2, Observation/1703-hct]}
+        - {text: Qualifying oxygen test ordered and evaluated by the treating practitioner, verdict: met, evidence: [Procedure/1703-oximetry]}
+        - {text: Qualifying oxygen test performed at the time of need, verdict: met, evidence: [Procedure/1703-oximetry], optional: true}
+      sources: *oxygen_sources
+  - id: pol-04-cochlear-ear-infection
+    tags: [missing-documentation]
+    request: {payer: cms, lob: medicare, code: "69930", procedure: Cochlear implant, patient_id: "1704"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Bilateral moderate-to-profound hearing impairment with limited benefit from hearing aids, verdict: met, evidence: [Condition/1704-snhl, Procedure/1704-aids]}
+        - {text: Cognitive ability to use auditory clues and willingness to undergo rehabilitation, verdict: missing_evidence}
+        - {text: "No middle ear infection, a cochlea that suits implantation, and no lesions of the auditory nerve", verdict: not_met, evidence: [Condition/1704-otitis]}
+        - {text: No contraindications to implant surgery, verdict: met, evidence: [Procedure/1704-preop]}
+        - {text: Implant used within its FDA-approved labeling, verdict: met, evidence: [Procedure/1704-plan]}
+      sources: [{doc: cms/ncd-50.3, version: "3", anchor: Freedom from middle ear infection}]
+  - id: pol-05-sacral-nerve-neuropathy
+    request: {payer: cms, lob: medicare, code: "64590", procedure: Sacral nerve stimulator implant, patient_id: "1705"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: "Urinary urge incontinence, urgency-frequency syndrome or urinary retention", verdict: met, evidence: [Condition/1705-retention]}
+        - {text: Refractory to conventional therapy and an appropriate surgical candidate, verdict: met, evidence: [Procedure/1705-conventional]}
+        - {text: "No stress incontinence, urinary obstruction or specific neurologic disease", verdict: not_met, evidence: [Condition/1705-neuropathy]}
+        - {text: Successful test stimulation with at least 50 percent improvement, verdict: met, evidence: [Procedure/1705-test]}
+        - {text: Able to record voiding diary data, verdict: met, evidence: [Procedure/1705-test]}
+      sources: &sacral_sources [{doc: cms/ncd-230.18, version: "1", anchor: successful test stimulation}]
+  - id: pol-06-sacral-nerve-no-test
+    tags: [missing-documentation]
+    request: {payer: cms, lob: medicare, code: "64590", procedure: Sacral nerve stimulator implant, patient_id: "1706"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: "Urinary urge incontinence, urgency-frequency syndrome or urinary retention", verdict: met, evidence: [Condition/1706-urgency]}
+        - {text: Refractory to conventional therapy and an appropriate surgical candidate, verdict: met, evidence: [Procedure/1706-conventional]}
+        - {text: "No stress incontinence, urinary obstruction or specific neurologic disease", verdict: met, evidence: [Condition/1706-urgency]}
+        - {text: Successful test stimulation with at least 50 percent improvement, verdict: missing_evidence}
+        - {text: Able to record voiding diary data, verdict: met, evidence: [Procedure/1706-diary]}
+      sources: *sacral_sources
+  - id: pol-07-spinal-cord-stimulator-screening
+    tags: [missing-documentation]
+    request: {payer: cms, lob: medicare, code: "63685", procedure: Spinal cord stimulator implant, patient_id: "1707"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Stimulator is a late or last resort for chronic intractable pain, verdict: met, evidence: [Procedure/1707-therapies, Condition/1707-pain]}
+        - {text: Other treatments were tried and were not satisfactory, verdict: met, evidence: [Procedure/1707-therapies]}
+        - {text: "Screening by a multidisciplinary team, including psychological and physical evaluation", verdict: missing_evidence}
+        - {text: Pain relief shown with a temporarily implanted electrode, verdict: met, evidence: [Procedure/1707-trial]}
+        - {text: "Facilities, equipment and personnel for treatment and follow-up are available", verdict: missing_evidence, optional: true}
+      sources: [{doc: cms/ncd-160.7, version: "1", anchor: late resort}]
+  - id: pol-08-medicare-vagus-seizures
+    request: {payer: cms, lob: medicare, code: "64568", procedure: Vagus nerve stimulator implant, patient_id: "1708"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Medically refractory partial onset seizures and surgery not recommended or failed, verdict: met, evidence: [Condition/1708-epilepsy, Procedure/1708-surgery]}
+      sources: [{doc: cms/ncd-160.18, version: "3", anchor: medically refractory partial onset seizures}]
+  - id: pol-09-medicare-vagus-depression
+    request: {payer: cms, lob: medicare, code: "64568", procedure: Vagus nerve stimulator implant, patient_id: "1709"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Treatment resistant depression is covered only within a CMS-approved trial, verdict: not_met, evidence: [Procedure/1709-enrollment]}
+        - {text: Major depressive episode of two years or more or at least four episodes, verdict: met, evidence: [Condition/1709-trd], optional: true}
+        - {text: At least four failed treatments of adequate dose and duration, verdict: met, evidence: [Procedure/1709-treatments], optional: true}
+        - {text: Depressive episode measured on two visits within 45 days before the implant, verdict: missing_evidence, optional: true}
+        - {text: Stable medication for at least four weeks before the implant, verdict: missing_evidence, optional: true}
+        - {text: No psychotic features or other excluded psychiatric condition, verdict: missing_evidence, optional: true}
+      sources: [{doc: cms/ncd-160.18, version: "3", anchor: when offered in a CMS-approved}]
+  - id: pol-10-medicare-mri-aneurysm-clip
+    request: {payer: cms, lob: medicare, code: "72148", procedure: Lumbar spine MRI, patient_id: "1710"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: No metallic clips on vascular aneurysms, verdict: not_met, evidence: [Condition/1710-clip]}
+        - {text: MRI examines the head central nervous system or spine, verdict: met, evidence: [Condition/1710-radiculopathy], optional: true}
+      sources: [{doc: cms/ncd-220.2, version: "6", anchor: metallic clips on vascular aneurysms}, {doc: cms/ncd-220.2, version: "6", anchor: "useful in examining the head"}]
+  - id: pol-11-acupuncture-after-surgery
+    request: {payer: cms, lob: medicare, code: "97810", procedure: Acupuncture for chronic low back pain, patient_id: "1711"}
+    expected:
+      requirement: not_found
+      criteria:
+        - {text: Pain lasting 12 weeks or longer, verdict: met, evidence: [Condition/1711-clbp]}
+        - {text: Nonspecific pain with no identifiable systemic cause, verdict: met, evidence: [Condition/1711-clbp]}
+        - {text: Pain not associated with surgery, verdict: not_met, evidence: [Condition/1711-clbp, Procedure/1711-laminectomy]}
+        - {text: Pain not associated with pregnancy, verdict: met, evidence: [Patient/pt-1711], optional: true}
+      sources: [{doc: cms/ncd-30.3.3, version: "1", anchor: Lasting 12 weeks or longer}]
+  - id: pol-12-thoracic-mri-left-curve
+    request: {code: "72146", procedure: Thoracic spine MRI for scoliosis, patient_id: "1712"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "Spinal x-rays done, and surgery planned, an atypical curve, neurologic signs or a left thoracic curve", verdict: met, evidence: [Procedure/1712-xray, Condition/1712-scoliosis]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72146"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: Scoliosis with a convex left thoracic curve}
+  - id: pol-13-spondylitis-no-x-ray
+    tags: [missing-documentation]
+    request: {code: "72195", procedure: Pelvis MRI of the sacroiliac joints, patient_id: "1713"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: Plain x-rays before MRI for inflammatory spondylitis, verdict: missing_evidence}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72195"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: "Plain x-rays are required initially, then"}
+  - id: pol-14-sacroiliac-four-weeks
+    tags: [boundary]
+    request: {code: "72195", procedure: Pelvis MRI for sacroiliac joint pain, patient_id: "1714"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "Equivocal x-rays plus a failed 6-week trial with re-evaluation, or a fracture, a red flag or preoperative planning", verdict: not_met, evidence: [Procedure/1714-pt]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72195"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: Initial plain x-rays are equivocal}
+  - id: pol-15-spinal-infection-dialysis
+    request: {code: "72148", procedure: Lumbar spine MRI, patient_id: "1715"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1715-eval]}
+        - {text: "Suspected spinal infection with fever, IV drug use, abnormal laboratory values or another listed risk factor", verdict: met, evidence: [Procedure/1715-eval, Condition/1715-esrd, Observation/1715-crp, Condition/1715-infection]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: There is a clinical suspicion of spinal infection}
+  - id: pol-16-radicular-pain-seven
+    tags: [boundary]
+    request: {code: "72148", procedure: Lumbar spine MRI, patient_id: "1716"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: In-person clinical evaluation for the current episode, verdict: met, evidence: [Procedure/1716-eval]}
+        - {text: Severe radicular pain of at least 9 out of 10 in a nerve root distribution, verdict: not_met, evidence: [Observation/1716-vas]}
+        - {text: Significant functional loss at work or at home, verdict: met, evidence: [Procedure/1716-eval]}
+        - {text: Pain unresponsive to at least seven days of provider-directed treatment, verdict: met, evidence: [Procedure/1716-meds]}
+        - {text: "Treatment plan includes an epidural steroid injection, urgent surgery or an urgent specialist referral", verdict: met, evidence: [Procedure/1716-plan]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: minimum 9/10}
+  - id: pol-17-compression-fracture
+    request: {code: "72148", procedure: Lumbar spine MRI, patient_id: "1717"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "New compression fracture on x-ray, persistent severe pain with non-diagnostic x-rays, fracture of uncertain age, or surgical planning", verdict: met, evidence: [Procedure/1717-xray]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: X-rays reveal a new spinal compression fracture}
+  - id: pol-18-suspected-syrinx
+    request: {code: "72141", procedure: Cervical spine MRI, patient_id: "1718"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: Syringomyelia is suspected, verdict: met, evidence: [Condition/1718-syrinx, Procedure/1718-eval]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72141"}
+        - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: medically necessary when syringomyelia is suspected}
+  - id: pol-19-narcolepsy-causes-not-excluded
+    tags: [missing-documentation]
+    request: {code: "95805", procedure: Multiple sleep latency test, patient_id: "1719"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: Suspected narcolepsy or hypersomnia with other causes of sleepiness excluded, verdict: missing_evidence}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95805"}
+        - {doc: uhc/sleep-studies, version: 2026T0334SS, anchor: when other causes of Excessive Sleepiness have been excluded}
+  - id: pol-20-insomnia-sleep-study
+    request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1720"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "Not a study for insomnia, depression or a circadian rhythm disorder", verdict: not_met, evidence: [Condition/1720-insomnia, Procedure/1720-eval]}
+      sources:
+        - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}
+        - {doc: uhc/sleep-studies, version: 2026T0334SS, anchor: Circadian Rhythm Disorders}
+  - id: pol-21-commercial-cochlear-interqual
+    note: The policy leaves its criteria to InterQual, which is licensed. There is nothing to check a chart against.
+    request: {code: "69930", procedure: Cochlear implant, patient_id: "1704"}
+    expected:
+      requirement: required
+      criteria: []
+      sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 8, anchor: "69930"}]

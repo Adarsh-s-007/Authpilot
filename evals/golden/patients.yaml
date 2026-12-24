@@ -490,3 +490,122 @@ patients:
   1609: # Rectal cancer.
     {gender: male, born: 1970-08-11, state: OH,
      conditions: {cancer: {text: Malignant neoplasm of rectum, icd10: C20, onset: 2026-08-15}}}
+
+  # --- Policies that the first development cases did not cover --------------------------------
+  1701: # Oxygen: qualifying blood gas at rest.
+    {gender: male, born: 1953-03-18, state: FL,
+     conditions: {copd: {text: Chronic obstructive pulmonary disease, icd10: J44.9, onset: 2016-05-01}},
+     procedures: {abg: {text: Arterial blood gas test, date: 2026-12-14, note: "Ordered and evaluated by the treating pulmonologist. Taken at rest, breathing room air, during a visit for worsening breathlessness."}},
+     observations: {pao2: {text: "Arterial PO2, at rest on room air", date: 2026-12-14, value: 54, unit: mm Hg}}}
+  1702: # Oxygen: 89% at rest, and qualifies only through a high hematocrit.
+    {gender: female, born: 1949-07-02, state: FL,
+     conditions: {ild: {text: Interstitial lung disease, icd10: J84.9, onset: 2021-02-01, note: "No edema. Echocardiogram shows normal pulmonary artery pressure."}},
+     procedures: {oximetry: {text: Pulse oximetry in the office, date: 2026-12-11, note: "Ordered, supervised and evaluated by the treating practitioner. At rest on room air."}},
+     observations: {
+       spo2: {text: "Arterial oxygen saturation, at rest on room air", date: 2026-12-11, value: 89, unit: "%"},
+       hct: {text: Hematocrit, date: 2026-12-11, value: 58, unit: "%"}}}
+  1703: # Oxygen: neither group.
+    {gender: male, born: 1955-11-23, state: TX,
+     conditions: {copd: {text: Chronic obstructive pulmonary disease, icd10: J44.9, onset: 2019-01-01, note: "No edema, no pulmonary hypertension."}},
+     procedures: {oximetry: {text: Pulse oximetry in the office, date: 2026-12-09, note: "Ordered, supervised and evaluated by the treating practitioner. 92% at rest and 91% while walking, on room air."}},
+     observations: {
+       spo2: {text: "Arterial oxygen saturation, at rest on room air", date: 2026-12-09, value: 92, unit: "%"},
+       hct: {text: Hematocrit, date: 2026-12-09, value: 44, unit: "%"}}}
+  1704: # Cochlear implant: active ear infection, and nothing about rehabilitation.
+    {gender: female, born: 1951-01-30, state: TX,
+     conditions: {
+       snhl: {text: Bilateral severe sensorineural hearing loss, icd10: H90.3, onset: 2017-04-01},
+       otitis: {text: Chronic middle ear infection of the right ear with drainage, icd10: H66.91, onset: 2026-11-02}},
+     procedures: {
+       aids: {text: Hearing aid evaluation, date: 2026-10-14, note: "Limited benefit from well-fitted hearing aids in both ears."},
+       preop: {text: Preoperative medical evaluation, date: 2026-12-02, note: "No contraindication to surgery or general anesthesia."},
+       plan: {text: Device plan recorded, date: 2026-12-03, note: "FDA-approved cochlear implant system, used within its labeling."}},
+     observations: {sentences: {text: "Open-set sentence recognition, recorded test, best-aided", date: 2026-10-14, value: 42, unit: "% correct"}}}
+  1705: # Sacral nerve stimulator: diabetic neuropathy excludes the patient.
+    {gender: male, born: 1956-06-06, state: AZ,
+     conditions: {
+       retention: {text: Non-obstructive urinary retention, icd10: R33.9, onset: 2024-08-01},
+       neuropathy: {text: Diabetes mellitus with peripheral nerve involvement, icd10: E11.42, onset: 2015-01-01, note: "Urologist attributes the urinary retention to this."}},
+     procedures: {
+       conventional: {text: Conventional therapy for urinary retention, from: 2024-09-01, to: 2026-06-30, note: "Behavioral therapy and tamsulosin failed. Suitable for surgery under anesthesia."},
+       test: {text: Sacral nerve test stimulation, date: 2026-10-20, note: "65% improvement, measured with voiding diaries that the patient kept without help."}}}
+  1706: # Sacral nerve stimulator: no test stimulation on record.
+    {gender: female, born: 1958-09-14, state: AZ,
+     conditions: {urgency: {text: Urgency-frequency syndrome, icd10: R35.0, onset: 2025-01-15, note: "No stress incontinence, urinary obstruction or neurologic disease."}},
+     procedures: {
+       conventional: {text: Conventional therapy for urgency-frequency syndrome, from: 2025-02-01, to: 2026-09-30, note: "Bladder training, oxybutynin and mirabegron failed. Suitable for surgery under anesthesia."},
+       diary: {text: Voiding diary review, date: 2026-11-12, note: "Patient completed a 14-day voiding diary accurately."}}}
+  1707: # Spinal cord stimulator: the screening had no psychological evaluation.
+    {gender: male, born: 1952-12-12, state: GA,
+     conditions: {pain: {text: Chronic intractable pain after two lumbar spine operations, icd10: G89.4, onset: 2020-03-01}},
+     procedures: {
+       therapies: {text: Pain treatment program, from: 2022-01-10, to: 2026-05-30, note: "Opioids, gabapentin, physical therapy and nerve blocks did not give satisfactory relief. Stimulator considered as a last resort."},
+       screening: {text: Multidisciplinary team screening, date: 2026-08-19, note: "Physical evaluation and diagnosis by pain specialist, surgeon and physiatrist."},
+       trial: {text: Temporary spinal cord stimulator electrode trial, date: 2026-10-07, note: "70% pain relief with the temporary electrode."}}}
+  1708: # Medicare vagus nerve stimulation after failed epilepsy surgery.
+    {gender: female, born: 1959-02-27, state: GA,
+     conditions: {epilepsy: {text: Medically refractory partial onset seizures, icd10: G40.219, onset: 2008-01-01}},
+     procedures: {surgery: {text: Left temporal lobectomy for epilepsy, date: 2021-04-13, note: "Surgery failed. Seizures returned within three months."}}}
+  1709: # Medicare vagus nerve stimulation for depression, outside a trial.
+    {gender: male, born: 1957-08-08, state: GA,
+     conditions: {trd: {text: Treatment resistant depression, icd10: F33.2, onset: 2019-06-01, note: "Current major depressive episode for more than two years."}},
+     procedures: {
+       treatments: {text: Treatment for depression, from: 2019-07-01, to: 2026-10-31, note: "Four adequate antidepressant treatments failed."},
+       enrollment: {text: Clinical trial status recorded, date: 2026-12-01, note: "Patient is not enrolled in any clinical trial of vagus nerve stimulation."}}}
+  1710: # Medicare lumbar MRI with a metal aneurysm clip.
+    {gender: female, born: 1954-05-05, state: NC,
+     conditions: {
+       radiculopathy: {text: Lumbar radiculopathy, icd10: M54.16, onset: 2026-10-01},
+       clip: {text: Cerebral aneurysm treated with a ferromagnetic metallic clip, icd10: Z98.890, onset: 1994-03-01}}}
+  1711: # Medicare acupuncture for pain that followed surgery.
+    {gender: male, born: 1955-10-19, state: NC,
+     conditions: {clbp: {text: Chronic low back pain since lumbar laminectomy, icd10: M96.1, onset: 2026-04-14, note: "Began after surgery and is attributed to it. No metastatic, inflammatory or infectious disease."}},
+     procedures: {laminectomy: {text: Lumbar laminectomy, date: 2026-04-10}}}
+  1712: # Scoliosis with a left thoracic curve, x-rays done.
+    {gender: female, born: 2005-02-11, state: OH,
+     conditions: {scoliosis: {text: Scoliosis with a convex left thoracic curve, icd10: M41.9, onset: 2025-08-01}},
+     procedures: {xray: {text: Scoliosis x-ray series, date: 2026-11-18, note: "Convex left thoracic curve, Cobb angle 24 degrees. Report available to the requesting provider."}}}
+  1713: # Suspected spondylitis, and no x-ray on record.
+    {gender: male, born: 1996-07-29, state: OH,
+     conditions: {spondylitis: {text: Suspected ankylosing spondylitis, icd10: M45.9, onset: 2026-06-01}},
+     procedures: {eval: {text: In-person office evaluation, date: 2026-11-24, note: "Inflammatory back pain with morning stiffness for over an hour. HLA-B27 positive."}}}
+  1714: # Sacroiliac joint pain after only four weeks of treatment.
+    {gender: female, born: 1987-03-08, state: MI,
+     conditions: {si: {text: Sacroiliac joint pain, icd10: M53.3, onset: 2026-11-08}},
+     procedures: {
+       xray: {text: Pelvis x-ray, date: 2026-11-12, note: "Not diagnostic."},
+       pt: {text: Supervised physical therapy course, from: 2026-11-16, to: 2026-12-14, note: "Only treatment given. Pain unchanged."},
+       reeval: {text: In-person clinical re-evaluation, date: 2026-12-16, note: "Pain unchanged. No fracture, no red flags, no surgery planned."}}}
+  1715: # Suspected spinal infection.
+    {gender: male, born: 1972-09-09, state: PA,
+     conditions: {
+       infection: {text: Suspected lumbar disc space infection, icd10: M46.46, onset: 2026-12-17},
+       esrd: {text: End-stage renal disease on chronic dialysis, icd10: N18.6, onset: 2022-01-01}},
+     procedures: {eval: {text: In-person office evaluation, date: 2026-12-19, note: "Fever of 38.9 C and severe midline low back pain. Suspicion of spinal infection."}},
+     observations: {crp: {text: C-reactive protein, date: 2026-12-19, value: 148, unit: mg/L}}}
+  1716: # Severe radicular pain, but rated 7 out of 10.
+    {gender: female, born: 1983-01-17, state: PA,
+     conditions: {radicular: {text: Severe right S1 radicular pain, icd10: M54.17, onset: 2026-12-01}},
+     procedures: {
+       eval: {text: In-person office evaluation, date: 2026-12-04, note: "Severe pain along the right S1 nerve root. Cannot work or climb stairs."},
+       meds: {text: Provider-directed oral steroid and NSAID treatment, from: 2026-12-04, to: 2026-12-18, note: "Pain did not respond."},
+       plan: {text: Treatment plan recorded, date: 2026-12-19, note: "Urgent referral to a spine surgeon."}},
+     observations: {vas: {text: Visual analog scale pain score, date: 2026-12-19, value: 7, unit: out of 10}}}
+  1717: # New compression fracture that matches the pain.
+    {gender: female, born: 1958-04-22, state: MI,
+     conditions: {
+       pain: {text: Low back pain after minor fall, icd10: M54.50, onset: 2026-12-10, note: "No history of cancer."},
+       fracture: {text: Compression fracture of first lumbar vertebra, icd10: M48.56XA, onset: 2026-12-12}},
+     procedures: {xray: {text: Lumbar spine x-ray, date: 2026-12-12, note: "New compression fracture of L1. Pain is located at L1."}}}
+  1718: # Suspected syringomyelia.
+    {gender: male, born: 1990-10-03, state: MI,
+     conditions: {syrinx: {text: Suspected syringomyelia, icd10: G95.0, onset: 2026-09-01}},
+     procedures: {eval: {text: In-person office evaluation, date: 2026-12-08, note: "Loss of pain and temperature sensation over both shoulders. Syringomyelia suspected."}}}
+  1719: # Suspected narcolepsy, and other causes not yet excluded.
+    {gender: female, born: 1999-12-01, state: OH,
+     conditions: {narcolepsy: {text: Suspected narcolepsy, icd10: G47.419, onset: 2026-05-01}},
+     procedures: {eval: {text: In-person office evaluation, date: 2026-12-02, note: "Falls asleep at work several times a week. Narcolepsy suspected."}}}
+  1720: # Sleep study wanted for insomnia only.
+    {gender: male, born: 1981-06-25, state: OH,
+     conditions: {insomnia: {text: Chronic insomnia, icd10: F51.04, onset: 2025-10-01, note: "No snoring, no witnessed apneas, no daytime sleepiness. Sleep apnea not suspected."}},
+     procedures: {eval: {text: In-person office evaluation, date: 2026-11-30, note: "Difficulty falling asleep. Study requested to evaluate insomnia."}}}

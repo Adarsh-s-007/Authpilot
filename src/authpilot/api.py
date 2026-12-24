@@ -3,22 +3,34 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from authpilot import __version__
+from authpilot.agent.graph import AgentResult, PriorAuthAgent
+from authpilot.codes import UnknownProcedureError
 from authpilot.config import get_settings
 from authpilot.fhir.record import PatientNotFoundError
-from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError
-from authpilot.rag.pipeline import RAGPipeline, UnknownProcedureError
+from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError, LLMUnavailableError
+from authpilot.rag.pipeline import RAGPipeline
 from authpilot.schemas import CheckResult, PARequest, Retrieval
-from authpilot.services import build_rag
+from authpilot.services import build_agent, build_rag
 
 
-def create_app(rag: RAGPipeline | None = None) -> FastAPI:
+class RequestText(BaseModel):
+    text: str = Field(
+        max_length=2000,
+        examples=["Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare"],
+    )
+
+
+def create_app(rag: RAGPipeline | None = None, agent: PriorAuthAgent | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.rag = rag or build_rag(get_settings())
+        settings = get_settings()
+        app.state.rag = rag or build_rag(settings)
+        app.state.agent = agent or build_agent(settings, app.state.rag.retriever)
         yield
 
     app = FastAPI(
@@ -35,25 +47,40 @@ def create_app(rag: RAGPipeline | None = None) -> FastAPI:
 
     @app.exception_handler(PatientNotFoundError)
     def no_patient(_: Request, error: PatientNotFoundError) -> JSONResponse:
-        return JSONResponse({"detail": f"No patient {error}"}, 404)
+        return JSONResponse(
+            {"detail": f"No patient, or more than one, has the number {error}"}, 404
+        )
 
     @app.exception_handler(UnknownProcedureError)
     def no_code(_: Request, error: UnknownProcedureError) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, 422)
 
-    # These are plain functions, so FastAPI runs them in a thread and a slow model call does not
-    # block other requests.
+    @app.exception_handler(LLMNotConfiguredError)
+    @app.exception_handler(LLMUnavailableError)
+    def no_model(_: Request, error: Exception) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, 503)
+
+    @app.exception_handler(LLMOutputError)
+    def unusable_answer(_: Request, error: LLMOutputError) -> JSONResponse:
+        return JSONResponse({"detail": f"The model gave an unusable answer: {error}"}, 502)
+
+    # A plain function, so FastAPI runs it in a thread and a slow search blocks nobody.
     @app.post("/v1/search")
     def search(body: PARequest, request: Request) -> Retrieval:
         return request.app.state.rag.retrieve(body)
 
     @app.post("/v1/check")
-    def check(body: PARequest, request: Request) -> CheckResult:
-        try:
-            return request.app.state.rag.check(body)
-        except LLMNotConfiguredError as error:
-            raise HTTPException(503, str(error)) from error
-        except LLMOutputError as error:
-            raise HTTPException(502, f"The model gave an unusable answer: {error}") from error
+    async def check(body: PARequest, request: Request) -> CheckResult:
+        """Check a structured request."""
+        return (await request.app.state.agent.run(body)).check
+
+    @app.post("/v1/requests")
+    async def draft(body: RequestText, request: Request) -> AgentResult:
+        """Check a request written as a sentence, and draft it for a person to review.
+
+        Nothing is submitted. If the text leaves out the payer or the procedure, the answer is a
+        question.
+        """
+        return await request.app.state.agent.run(body.text)
 
     return app

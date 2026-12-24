@@ -1,6 +1,7 @@
 """Command line entry point: `authpilot --help`."""
 
 import sys
+from contextlib import contextmanager
 from datetime import date, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -35,6 +36,11 @@ class Layer(StrEnum):
     ANSWER = "answer"
 
 
+class Pipeline(StrEnum):
+    AGENT = "agent"
+    SINGLE = "single"
+
+
 class Split(StrEnum):
     DEV = "dev"
     HELDOUT = "heldout"
@@ -52,7 +58,8 @@ SplitOption = Annotated[
 
 @app.command()
 def fetch(force: Annotated[bool, typer.Option(help="Download again to detect changes.")] = False):
-    """Download the policies in the manifest."""
+    """Download the policies in the manifest and the public HCPCS code names."""
+    from authpilot.codes import fetch_hcpcs
     from authpilot.ingest.fetch import fetch_corpus
     from authpilot.ingest.manifest import load_manifest
 
@@ -60,6 +67,9 @@ def fetch(force: Annotated[bool, typer.Option(help="Download again to detect cha
     manifest = load_manifest(settings.manifest_path)
     changed = fetch_corpus(manifest, settings.raw_dir, settings.lock_path, force=force)
     typer.echo(f"{len(manifest.documents)} policy versions ready in {settings.raw_dir}")
+    if force or not settings.hcpcs_path.exists():
+        count = fetch_hcpcs(settings.hcpcs_url, settings.hcpcs_path)
+        typer.echo(f"{count} HCPCS code names in {settings.hcpcs_path}")
     if changed:
         typer.echo("These sources changed since they were locked. Review the golden labels:")
         for key in changed:
@@ -116,11 +126,8 @@ def check(
     state: str | None = None,
     search_only: Annotated[bool, typer.Option(help="Show excerpts without the model.")] = False,
 ):
-    """Check one request."""
-    from authpilot.fhir.record import PatientNotFoundError
-    from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError
-    from authpilot.rag.pipeline import UnknownProcedureError
-    from authpilot.services import build_rag
+    """Check one request whose parts are known, and print the answer as JSON."""
+    from authpilot.services import build_agent, build_rag
 
     request = PARequest(
         payer=payer,
@@ -132,18 +139,11 @@ def check(
         site_of_service=site,
         state=state,
     )
-    rag = build_rag(get_settings())
-    try:
+    with _readable_errors():
         if not search_only:
-            typer.echo(rag.check(request).model_dump_json(indent=2))
+            typer.echo(build_agent(get_settings()).check(request).model_dump_json(indent=2))
             return
-        found = rag.retrieve(request)
-    except PatientNotFoundError as error:
-        typer.echo(f"No patient {error}. Run `authpilot patients build` first.", err=True)
-        raise typer.Exit(1) from error
-    except (LLMNotConfiguredError, LLMOutputError, UnknownProcedureError) as error:
-        typer.echo(str(error), err=True)
-        raise typer.Exit(1) from error
+        found = build_rag(get_settings()).retrieve(request)
     for fact in found.facts:
         typer.echo(f"- {fact}")
     for item in found.results:
@@ -154,38 +154,129 @@ def check(
         )
 
 
+@app.command("request")
+def draft_from_text(
+    text: Annotated[
+        str,
+        typer.Argument(
+            help='Such as "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare"'
+        ),
+    ],
+    output: Annotated[Path | None, typer.Option(help="Folder for the draft")] = None,
+):
+    """Check a request written as a sentence and draft it for review. Never submits anything."""
+    import asyncio
+    import json
+
+    from authpilot.services import build_agent
+
+    settings = get_settings()
+    with _readable_errors():
+        result = asyncio.run(build_agent(settings).run(text))
+    if result.question:
+        typer.echo(result.question)
+        raise typer.Exit(2)
+    check = result.check
+    if not result.draft:
+        typer.echo(f"{check.requirement.status}: {check.requirement.rationale}")
+        for item in check.criteria:
+            typer.echo(f"- {item.verdict}: {item.criterion}\n  {item.rationale}")
+        for warning in check.warnings:
+            typer.echo(f"Check: {warning}")
+        typer.echo("\nNo request was drafted.")
+        return
+    request = check.request
+    name = f"{request.patient_id or 'no-patient'}-{request.code}-{request.date_of_service}"
+    folder = output or settings.drafts_dir / name
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "request.md").write_text(result.draft.packet, encoding="utf-8")
+    bundle = json.dumps(result.draft.bundle, indent=2, ensure_ascii=False)
+    (folder / "claim-bundle.json").write_text(bundle + "\n", encoding="utf-8")
+    typer.echo(f"{result.draft.packet}\nDraft saved in {folder}. Nothing was submitted.")
+
+
+@app.command("mcp")
+def run_mcp_server(
+    name: Annotated[
+        str, typer.Argument(help="fhir, policy-search, code-lookup or request-drafter")
+    ],
+):
+    """Run one of the agent's MCP servers over stdio, for another MCP client."""
+    from authpilot.services import build_server
+
+    try:
+        server = build_server(name, get_settings())
+    except ValueError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+    server.run()
+
+
+@contextmanager
+def _readable_errors():
+    from authpilot.codes import UnknownProcedureError
+    from authpilot.fhir.record import PatientNotFoundError
+    from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError, LLMUnavailableError
+
+    try:
+        yield
+    except PatientNotFoundError as error:
+        typer.echo(
+            f"No patient, or more than one, has the number {error}. "
+            "If there are no patients yet, run `authpilot patients build`.",
+            err=True,
+        )
+        raise typer.Exit(1) from error
+    except (
+        LLMNotConfiguredError,
+        LLMOutputError,
+        LLMUnavailableError,
+        UnknownProcedureError,
+    ) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+
+
 @app.command("eval")
 def evaluate(
     layer: Annotated[Layer, typer.Option(help="What to score. `answer` calls the model.")] = (
         Layer.RETRIEVAL
     ),
     split: SplitOption = Split.DEV,
+    pipeline: Annotated[
+        Pipeline, typer.Option(help="`single` is Phase 2: one model call for the whole answer.")
+    ] = Pipeline.AGENT,
     output: Annotated[Path | None, typer.Option(help="Report path")] = None,
 ):
     """Score golden cases and write a JSON report."""
+    from authpilot.evals.dataset import load_anchors
     from authpilot.evals.run import run_answers, run_retrieval, write_report
-    from authpilot.rag.llm import LLMNotConfiguredError
+    from authpilot.rag.llm import LLMNotConfiguredError, LLMUnavailableError
     from authpilot.retrieval.embed import FastEmbedEmbedder
+    from authpilot.services import build_agent
 
     settings = get_settings()
     cases, rag = _open_eval(split)
+    config = _eval_config(settings, split)
+    name = f"{layer}-{split}"
     if layer is Layer.ANSWER:
         embedder = FastEmbedEmbedder(settings.embedding_model, settings.model_cache_dir)
+        checker = rag if pipeline is Pipeline.SINGLE else build_agent(settings, rag.retriever)
+        config |= {"llm": settings.llm_model, "pipeline": pipeline.value}
+        name += f"-{pipeline}"
         try:
-            section = run_answers(cases, rag, embedder, typer.echo)
-        except LLMNotConfiguredError as error:
+            section = run_answers(cases, checker, embedder, load_anchors(), typer.echo)
+        except (LLMNotConfiguredError, LLMUnavailableError) as error:
             typer.echo(str(error), err=True)
             raise typer.Exit(1) from error
     else:
         section = run_retrieval(cases, rag)
 
-    name = f"{layer}-{split}"
     path = output or Path("evals/results") / f"{name}.json"
     write_report(
         path,
         {layer.value: section},
-        config=_eval_config(settings, split)
-        | {"llm": settings.llm_model if layer is Layer.ANSWER else None},
+        config=config,
         case_files=split.files,
         lock_path=settings.lock_path,
     )

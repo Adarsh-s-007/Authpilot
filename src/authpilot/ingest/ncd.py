@@ -13,6 +13,9 @@ FIELDS = {
     "indications_limitations": "Indications and Limitations of Coverage",
 }
 
+# Sections without content still get a line, which search would otherwise return as a result.
+_EMPTY = re.compile(r"N/A\.?|\(This NCD (?:was )?last reviewed .*\)", re.I)
+
 
 def parse_ncd(path: Path) -> list[Section]:
     record = json.loads(path.read_text(encoding="utf-8"))["data"][0]
@@ -69,7 +72,7 @@ class _Reader(HTMLParser):
         text = " ".join(self._text.split())
         is_heading = text and not self._plain.strip() and not self._depth
         self._text = self._plain = ""
-        if not text:
+        if not text or _EMPTY.fullmatch(text):
             return
         if is_heading:
             root, *above = self.sections[-1].path

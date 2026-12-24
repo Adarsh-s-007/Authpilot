@@ -1,8 +1,12 @@
-"""Answer one request: retrieve, call the model once, then check every citation."""
+"""Answer one request with a single model call, then check every citation.
+
+This was the whole system in Phase 2. The agent replaces it, and evals keep it for comparison.
+"""
 
 import re
 from dataclasses import dataclass
 
+from authpilot.codes import UnknownProcedureError
 from authpilot.fhir.record import PatientRecord, RecordSource
 from authpilot.rag.llm import ChatModel
 from authpilot.rag.prompt import SYSTEM_PROMPT, DraftCheck, build_user_prompt
@@ -23,10 +27,6 @@ from authpilot.schemas import (
 NOT_FOUND_MESSAGE = "No in-force policy text settles this. Check with the payer."
 
 
-class UnknownProcedureError(ValueError):
-    pass
-
-
 @dataclass
 class RAGPipeline:
     retriever: Retriever
@@ -34,12 +34,12 @@ class RAGPipeline:
     records: RecordSource
 
     def retrieve(self, request: PARequest) -> Retrieval:
-        return self.retriever.retrieve(self._with_code(request), self._record(request))
+        return self._retrieve(self._with_code(request), self._record(request))
 
     def check(self, request: PARequest) -> CheckResult:
         record = self._record(request)
         coded = self._with_code(request)
-        retrieval = self.retriever.retrieve(coded, record)
+        retrieval = self._retrieve(coded, record)
         retrieved = retrieval.results
         if not retrieved:
             return CheckResult(
@@ -63,9 +63,12 @@ class RAGPipeline:
             facts=retrieval.facts,
             warnings=warnings,
             model=result.model,
-            input_tokens=result.input_tokens,
-            output_tokens=result.output_tokens,
+            input_tokens=result.usage.input_tokens,
+            output_tokens=result.usage.output_tokens,
         )
+
+    def _retrieve(self, request: PARequest, record: PatientRecord | None) -> Retrieval:
+        return self.retriever.retrieve(request, record.diagnoses if record else None)
 
     def _record(self, request: PARequest) -> PatientRecord | None:
         if not request.patient_id:
@@ -78,9 +81,7 @@ class RAGPipeline:
         glossary = self.retriever.glossary
         code = glossary.code_for(request.procedure) if glossary else None
         if not code:
-            raise UnknownProcedureError(
-                f"No code is known for {request.procedure!r}. Give the CPT or HCPCS code."
-            )
+            raise UnknownProcedureError(request.procedure)
         return request.model_copy(update={"code": code})
 
 
@@ -144,16 +145,7 @@ def _resolve(
             chunk = retrieved[number - 1].chunk
             if only and chunk.policy.kind is not only:
                 continue
-            citations.append(
-                PolicyCitation(
-                    chunk_id=chunk.chunk_id,
-                    doc_id=chunk.policy.doc_id,
-                    version=chunk.policy.version,
-                    title=chunk.policy.title,
-                    locator=chunk.locator,
-                    source_url=chunk.policy.source_url,
-                )
-            )
+            citations.append(PolicyCitation.of(chunk))
     return citations
 
 

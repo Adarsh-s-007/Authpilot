@@ -92,15 +92,41 @@ def _criteria_sets(blocks: list[Block]) -> list[list[Block]]:
 
 
 def _split_set(blocks: list[Block]) -> list[list[Block]]:
-    """Split a very long set. Each part repeats the lead-in and the open parent items."""
-    parts: list[list[Block]] = [[]]
-    parents: list[Block] = []
+    """Split a very long set between its top-level items. Each part repeats the lead-in."""
+    first_item = next((i for i, b in enumerate(blocks) if b.kind == "list_item"), len(blocks))
+    lead_in, rest = blocks[:first_item], blocks[first_item:]
+    parts: list[list[Block]] = []
+    for item in _top_level_items(rest):
+        if parts and _size(parts[-1]) + _size(item) <= SECTION_CHARS:
+            parts[-1] += item
+        elif _size(lead_in) + _size(item) <= CRITERIA_SET_CHARS:
+            parts.append([*lead_in, *item])
+        else:
+            parts += _split_item(lead_in, item)
+    return parts or [blocks]
+
+
+def _top_level_items(blocks: list[Block]) -> list[list[Block]]:
+    """Each outermost list item with everything nested below it."""
+    items: list[list[Block]] = []
     for block in blocks:
-        parents = [b for b in parents if b.kind != "list_item" or b.level < block.level]
-        if parts[-1] and _size(parts[-1]) + len(block.text) > SECTION_CHARS:
-            parts.append(list(parents))
+        if items and (block.kind != "list_item" or block.level > items[-1][0].level):
+            items[-1].append(block)
+        else:
+            items.append([block])
+    return items
+
+
+def _split_item(lead_in: list[Block], item: list[Block]) -> list[list[Block]]:
+    """Split one very long item. Each part repeats the lead-in and the open parent items."""
+    parts: list[list[Block]] = [list(lead_in)]
+    parents: list[Block] = []
+    for block in item:
+        parents = [b for b in parents if b.level < block.level]
+        if _size(parts[-1]) + len(block.text) > SECTION_CHARS and parts[-1] != lead_in + parents:
+            parts.append([*lead_in, *parents])
         parts[-1].append(block)
-        if block.kind == "list_item" or block.text.endswith(":"):
+        if block.kind == "list_item":
             parents.append(block)
     return parts
 

@@ -3,34 +3,20 @@ from datetime import date
 
 import httpx
 import pytest
+from conftest import CHART
 
-from authpilot.fhir.record import BundleRecordSource, HapiRecordSource, PatientNotFoundError
+from authpilot.fhir.record import (
+    BundleRecordSource,
+    HapiRecordSource,
+    PatientNotFoundError,
+    load_bundles,
+)
 from authpilot.fhir.scenarios import build_bundle
-
-SPEC = {
-    "gender": "female",
-    "born": date(1979, 12, 23),
-    "state": "OH",
-    "conditions": {"lbp": {"text": "Low back pain", "icd10": "M54.50", "onset": "2026-10-01"}},
-    "procedures": {
-        "pt": {
-            "text": "Physical therapy",
-            "from": "2026-10-05",
-            "to": "2026-11-20",
-            "note": "Done.",
-        },
-        "later": {"text": "Follow-up visit", "date": "2027-01-05"},
-    },
-    "observations": {
-        "bmi": {"text": "BMI", "date": "2026-12-01", "value": 31.2, "unit": "kg/m2"},
-        "motor": {"text": "Strength", "date": "2026-12-01", "value": "5 of 5"},
-    },
-}
 
 
 @pytest.fixture
 def source(tmp_path):
-    (tmp_path / "patient.json").write_text(json.dumps(build_bundle("1042", SPEC)), "utf-8")
+    (tmp_path / "patient.json").write_text(json.dumps(build_bundle("1042", CHART)), "utf-8")
     return BundleRecordSource(tmp_path)
 
 
@@ -62,7 +48,7 @@ def test_entries_after_the_date_of_service_are_hidden(source):
 
 
 def test_server_reader_looks_up_the_number_and_follows_pages():
-    resources = [entry["resource"] for entry in build_bundle("1042", SPEC)["entry"]]
+    resources = [entry["resource"] for entry in build_bundle("1042", CHART)["entry"]]
     by_type = {}
     for resource in resources:
         by_type.setdefault(resource["resourceType"], []).append(resource)
@@ -87,3 +73,26 @@ def test_server_reader_looks_up_the_number_and_follows_pages():
 
     assert record.references == {f"{r['resourceType']}/{r['id']}" for r in resources}
     assert "http://fhir.test/fhir/Condition?patient=pt-1042&_count=200" in requests
+
+
+@pytest.mark.parametrize("ids", [[], ["a", "b"]])
+def test_a_number_must_belong_to_exactly_one_patient(ids):
+    entry = [{"resource": {"resourceType": "Patient", "id": id_}} for id_ in ids]
+    transport = httpx.MockTransport(lambda _: httpx.Response(200, json={"entry": entry}))
+    with pytest.raises(PatientNotFoundError):
+        HapiRecordSource("http://fhir.test/fhir", httpx.Client(transport=transport)).get("1042")
+
+
+def test_only_bundles_are_sent_and_hospitals_go_first(tmp_path):
+    for name, kind in (("a.json", "Bundle"), ("hospital.json", "Bundle"), ("run.json", None)):
+        content = {"name": name} | ({"resourceType": kind} if kind else {})
+        (tmp_path / name).write_text(json.dumps(content), "utf-8")
+    sent = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content)["name"])
+        return httpx.Response(200)
+
+    client = httpx.Client(transport=httpx.MockTransport(respond))
+    assert load_bundles(tmp_path, "http://fhir.test/fhir", client) == 2
+    assert sent == ["hospital.json", "a.json"]

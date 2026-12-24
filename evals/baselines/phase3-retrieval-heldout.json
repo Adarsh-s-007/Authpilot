@@ -1,0 +1,1703 @@
+{
+  "created_at": "2026-12-24T03:15:21+00:00",
+  "config": {
+    "split": "heldout",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "jinaai/jina-reranker-v1-turbo-en",
+    "top_k": 6
+  },
+  "golden_set_sha256": {
+    "cases-heldout.yaml": "1da974083e7b8fe3b06ccee665eb545cca9766543dfd38d68caca15a149ae626"
+  },
+  "corpus_lock_sha256": "e61f0067ef86feaf0a6793a01798586070d501de6cff6b45e57b9eec6b1a01c3",
+  "retrieval": {
+    "summary": {
+      "recall_at_5": {
+        "value": 0.9526,
+        "ci95": [
+          0.9128,
+          0.9847
+        ],
+        "n": 109
+      },
+      "mrr": {
+        "value": 0.9295,
+        "ci95": [
+          0.8853,
+          0.9679
+        ],
+        "n": 109
+      },
+      "ndcg_at_10": {
+        "value": 0.9261,
+        "ci95": [
+          0.8871,
+          0.959
+        ],
+        "n": 109
+      },
+      "out_of_force_in_top_5": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n": 109
+      },
+      "recall_at_5_req": {
+        "value": 0.9692,
+        "ci95": [
+          0.9231,
+          1.0
+        ],
+        "n": 65
+      },
+      "recall_at_5_crit": {
+        "value": 0.928,
+        "ci95": [
+          0.8561,
+          0.9848
+        ],
+        "n": 44
+      },
+      "latency_p95_ms": {
+        "value": 1241.5,
+        "n": 109
+      }
+    },
+    "cases": [
+      {
+        "id": "req-26-knee-replacement",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1133.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s2.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s1.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.4",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2"
+        ]
+      },
+      {
+        "id": "req-27-hip-replacement-november",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1023.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#s1.0",
+          "uhc/spine-imaging@V6.0.2026#s52.0",
+          "uhc/spinal-fusion-decompression@2026T0639J#s1.0",
+          "uhc/spine-imaging@V6.0.2026#s71.0",
+          "uhc/spine-imaging@V6.0.2026#s75.0"
+        ]
+      },
+      {
+        "id": "req-28-acl-reconstruction-texas",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1109.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s4.0",
+          "uhc/spine-imaging@V7.0.2026#s72.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s1.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0"
+        ]
+      },
+      {
+        "id": "req-29-sleeve-gastrectomy",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 676.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s5.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.4",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2"
+        ]
+      },
+      {
+        "id": "req-30-bone-stimulator-adult",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 892.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s7.0",
+          "uhc/spine-imaging@V7.0.2026#s46.1",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s10.0",
+          "uhc/spine-imaging@V7.0.2026#s58.0"
+        ]
+      },
+      {
+        "id": "req-31-bone-stimulator-child",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 885.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s7.0",
+          "uhc/spine-imaging@V7.0.2026#s46.1",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s10.0",
+          "uhc/spine-imaging@V7.0.2026#s58.0"
+        ]
+      },
+      {
+        "id": "req-32-breast-implant-removal-cancer",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1068.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s8.0",
+          "uhc/pa-requirements@2026-12-01#s8.1",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/sleep-studies@2026T0334SS#s3.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0"
+        ]
+      },
+      {
+        "id": "req-33-pegfilgrastim",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1106.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s9.1",
+          "uhc/pa-requirements@2026-12-01#s35.3",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s76.0"
+        ]
+      },
+      {
+        "id": "req-34-denosumab-no-diagnosis",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1085.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s9.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s73.0",
+          "uhc/spine-imaging@V7.0.2026#s76.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0"
+        ]
+      },
+      {
+        "id": "req-35-heart-defect-closure",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1068.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s12.0",
+          "uhc/pa-requirements@2026-12-01#s18.1",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/spine-imaging@V7.0.2026#s50.0"
+        ]
+      },
+      {
+        "id": "req-36-afib-ablation",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1241.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s12.0",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s73.0"
+        ]
+      },
+      {
+        "id": "req-37-leg-artery-limb-threat",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1202.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s13.0",
+          "uhc/pa-requirements@2026-12-01#s13.1",
+          "uhc/spine-imaging@V7.0.2026#s7.0",
+          "uhc/spine-imaging@V7.0.2026#s65.0",
+          "uhc/spine-imaging@V7.0.2026#s29.0"
+        ]
+      },
+      {
+        "id": "req-38-cartilage-implant",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 949.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s14.0",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s1.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0"
+        ]
+      },
+      {
+        "id": "req-39-pembrolizumab",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1082.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s15.2",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s61.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s59.0"
+        ]
+      },
+      {
+        "id": "req-40-bipap",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1092.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s23.0",
+          "uhc/sleep-studies@2026T0334SS#s0.0",
+          "uhc/sleep-studies@2026T0334SS#s9.6",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1"
+        ]
+      },
+      {
+        "id": "req-41-power-wheelchair",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1021.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s23.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0"
+        ]
+      },
+      {
+        "id": "req-42-bunion-surgery-wisconsin",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 964.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s26.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0"
+        ]
+      },
+      {
+        "id": "req-43-sinus-surgery",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1048.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s27.0",
+          "uhc/spine-imaging@V7.0.2026#s72.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.4",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-44-exome-sequencing",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1119.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s29.0",
+          "uhc/sleep-studies@2026T0334SS#s1.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/sleep-studies@2026T0334SS#s5.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0"
+        ]
+      },
+      {
+        "id": "req-45-brca-test",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1159.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s30.0",
+          "uhc/sleep-studies@2026T0334SS#s6.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/sleep-studies@2026T0334SS#s1.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-46-vaginal-hysterectomy-outpatient",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1128.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s32.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0"
+        ]
+      },
+      {
+        "id": "req-47-vaginal-hysterectomy-inpatient",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1050.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s32.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0"
+        ]
+      },
+      {
+        "id": "req-48-vaginal-hysterectomy-site-unknown",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1117.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s32.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0"
+        ]
+      },
+      {
+        "id": "req-49-laparoscopic-hysterectomy",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1116.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s33.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2"
+        ]
+      },
+      {
+        "id": "req-50-egg-retrieval",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1160.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s34.0",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/cochlear-implants@2026T0070II#s2.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-51-fibroid-removal-no-diagnosis",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1119.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s34.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/spine-imaging@V7.0.2026#s68.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0"
+        ]
+      },
+      {
+        "id": "req-52-fibroid-removal-infertility",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1085.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s34.0",
+          "uhc/pa-requirements@2026-12-01#s34.1",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/spine-imaging@V7.0.2026#s74.0"
+        ]
+      },
+      {
+        "id": "req-53-ocrelizumab",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1139.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s35.3",
+          "uhc/sleep-studies@2026T0334SS#s1.0",
+          "uhc/spine-imaging@V7.0.2026#s15.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s1.0",
+          "uhc/cochlear-implants@2026T0070II#s2.0"
+        ]
+      },
+      {
+        "id": "req-54-infliximab",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1208.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s35.2",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1",
+          "uhc/sleep-studies@2026T0334SS#s1.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2"
+        ]
+      },
+      {
+        "id": "req-55-focused-ultrasound-fibroids",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1183.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s37.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/spine-imaging@V7.0.2026#s72.0",
+          "uhc/spine-imaging@V7.0.2026#s23.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-56-air-ambulance-planned",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1160.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s38.0",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s74.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-57-air-ambulance-emergency",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1228.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s38.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s74.0"
+        ]
+      },
+      {
+        "id": "req-58-jaw-surgery",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1018.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s39.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1",
+          "uhc/cochlear-implants@2026T0070II#s3.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2"
+        ]
+      },
+      {
+        "id": "req-59-back-brace",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 968.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s40.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s39.0"
+        ]
+      },
+      {
+        "id": "req-60-epidural-second-level",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 377.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s43.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.1",
+          "uhc/epidural-steroid-injections@2026T0616O#s1.0"
+        ]
+      },
+      {
+        "id": "req-61-facet-injection-arizona",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1159.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s43.0",
+          "uhc/spine-imaging@V7.0.2026#s73.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s1.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0"
+        ]
+      },
+      {
+        "id": "req-62-heart-valve-tavr",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1093.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s46.0",
+          "uhc/spine-imaging@V7.0.2026#s7.0",
+          "uhc/spine-imaging@V7.0.2026#s5.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s1.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0"
+        ]
+      },
+      {
+        "id": "req-63-prostate-lift",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1111.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s49.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s9.0"
+        ]
+      },
+      {
+        "id": "req-64-proton-beam-child",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1143.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s52.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s31.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-65-proton-beam-child-november",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1030.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#s40.0",
+          "uhc/spine-imaging@V6.0.2026#s52.0",
+          "uhc/spine-imaging@V6.0.2026#s31.0",
+          "uhc/spine-imaging@V6.0.2026#s39.0",
+          "uhc/spine-imaging@V6.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-66-stereotactic-radiation",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1246.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s52.0",
+          "uhc/pa-requirements@2026-12-01#s52.1",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s61.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-67-radiation-lung",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1106.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s52.0",
+          "uhc/pa-requirements@2026-12-01#s52.1",
+          "uhc/spine-imaging@V7.0.2026#s31.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s68.0"
+        ]
+      },
+      {
+        "id": "req-68-radiation-rectal",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1036.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s31.0",
+          "uhc/spine-imaging@V7.0.2026#s68.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0"
+        ]
+      },
+      {
+        "id": "req-69-head-ct",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1187.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0",
+          "uhc/spine-imaging@V7.0.2026#s20.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s58.0"
+        ]
+      },
+      {
+        "id": "req-70-head-ct-november",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1213.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#s41.0",
+          "uhc/pa-requirements@2026-11-01#s8.0",
+          "uhc/spine-imaging@V6.0.2026#s17.0",
+          "uhc/spine-imaging@V6.0.2026#s20.0",
+          "uhc/spine-imaging@V6.0.2026#s52.0"
+        ]
+      },
+      {
+        "id": "req-71-breast-mri",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1107.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.2",
+          "uhc/spine-imaging@V7.0.2026#s68.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-72-abdomen-pelvis-ct",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1067.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0",
+          "uhc/spine-imaging@V7.0.2026#s68.0",
+          "uhc/spine-imaging@V7.0.2026#s40.0"
+        ]
+      },
+      {
+        "id": "req-73-rhinoplasty",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1076.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s55.0",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/cochlear-implants@2026T0070II#s2.0"
+        ]
+      },
+      {
+        "id": "req-74-septoplasty-site-unknown",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1140.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s58.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0",
+          "uhc/cochlear-implants@2026T0070II#s2.0"
+        ]
+      },
+      {
+        "id": "req-75-carpal-tunnel-hospital",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1135.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s58.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s46.0"
+        ]
+      },
+      {
+        "id": "req-76-carpal-tunnel-asc",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1142.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s58.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s46.0"
+        ]
+      },
+      {
+        "id": "req-77-carpal-tunnel-massachusetts",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1239.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s58.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s46.0"
+        ]
+      },
+      {
+        "id": "req-78-cataract-hospital",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1111.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s58.0",
+          "uhc/spine-imaging@V7.0.2026#s68.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s72.0",
+          "uhc/spine-imaging@V7.0.2026#s70.0"
+        ]
+      },
+      {
+        "id": "req-79-tonsillectomy-child",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1038.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s58.4",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1",
+          "uhc/spine-imaging@V7.0.2026#s74.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-80-kidney-stone-laser",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1094.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s58.4",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s58.0",
+          "uhc/spine-imaging@V7.0.2026#s46.1"
+        ]
+      },
+      {
+        "id": "req-81-uppp-alaska",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1081.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s59.0",
+          "uhc/sleep-studies@2026T0334SS#s1.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/sleep-studies@2026T0334SS#s3.0"
+        ]
+      },
+      {
+        "id": "req-82-bladder-stimulator-urge-incontinence",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 782.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s65.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.4",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1"
+        ]
+      },
+      {
+        "id": "req-83-car-t",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1090.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s66.0",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/cochlear-implants@2026T0070II#s2.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s39.0"
+        ]
+      },
+      {
+        "id": "req-84-kidney-transplant",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1072.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s66.0",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0",
+          "uhc/cochlear-implants@2026T0070II#s2.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "req-85-office-visit-listed-for-transplant",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1107.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s66.0",
+          "uhc/spine-imaging@V7.0.2026#s7.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s36.0",
+          "uhc/spine-imaging@V7.0.2026#s39.0"
+        ]
+      },
+      {
+        "id": "req-86-vein-ablation",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1212.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s69.0",
+          "uhc/spine-imaging@V7.0.2026#s73.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0"
+        ]
+      },
+      {
+        "id": "req-87-lvad",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1056.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s71.0",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0",
+          "uhc/cochlear-implants@2026T0070II#s2.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0"
+        ]
+      },
+      {
+        "id": "req-88-eyelid-surgery-november",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1139.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-11-01#s16.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/sleep-studies@2026T0334SS#s3.0",
+          "uhc/spine-imaging@V6.0.2026#s62.0",
+          "uhc/spine-imaging@V6.0.2026#s10.0"
+        ]
+      },
+      {
+        "id": "req-90-physical-therapy",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1183.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s45.0",
+          "uhc/pa-requirements@2026-12-01#s11.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s73.0"
+        ]
+      },
+      {
+        "id": "req-91-psychotherapy",
+        "recall_at_5": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1200.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s52.0",
+          "uhc/pa-requirements@2026-12-01#s0.0",
+          "uhc/spinal-fusion-decompression@2026T0639K#s1.0",
+          "uhc/sleep-studies@2026T0334SS#s5.0",
+          "uhc/spine-imaging@V7.0.2026#s52.0"
+        ]
+      },
+      {
+        "id": "crit-26-cervical-mri-all-met",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.8772153153380493,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1173.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0",
+          "uhc/spine-imaging@V7.0.2026#s33.0",
+          "uhc/spine-imaging@V7.0.2026#s34.0"
+        ]
+      },
+      {
+        "id": "crit-27-cervical-mri-three-weeks",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1173.6,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s33.0",
+          "uhc/spine-imaging@V7.0.2026#s34.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s63.0"
+        ]
+      },
+      {
+        "id": "crit-28-thoracic-mri-all-met",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1119.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s36.0",
+          "uhc/spine-imaging@V7.0.2026#s37.0",
+          "uhc/spine-imaging@V7.0.2026#s38.0",
+          "uhc/spine-imaging@V7.0.2026#s43.0"
+        ]
+      },
+      {
+        "id": "crit-29-thoracic-mri-no-xray",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1115.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s36.0",
+          "uhc/spine-imaging@V7.0.2026#s37.0",
+          "uhc/spine-imaging@V7.0.2026#s38.0",
+          "uhc/spine-imaging@V7.0.2026#s43.0"
+        ]
+      },
+      {
+        "id": "crit-30-tailbone-mri",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1175.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s40.0",
+          "uhc/spine-imaging@V7.0.2026#s41.0",
+          "uhc/spine-imaging@V7.0.2026#s14.0",
+          "uhc/spine-imaging@V7.0.2026#s39.0"
+        ]
+      },
+      {
+        "id": "crit-31-stenosis-severe-claudication",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1273.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s51.0",
+          "uhc/spine-imaging@V7.0.2026#s42.0",
+          "uhc/spine-imaging@V7.0.2026#s46.0"
+        ]
+      },
+      {
+        "id": "crit-32-cauda-equina",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.9197207891481876,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1108.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s15.0",
+          "uhc/spine-imaging@V7.0.2026#s9.0",
+          "uhc/spine-imaging@V7.0.2026#s21.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0"
+        ]
+      },
+      {
+        "id": "crit-33-severe-radicular-pain",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1234.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s12.0",
+          "uhc/spine-imaging@V7.0.2026#s73.0",
+          "uhc/spine-imaging@V7.0.2026#s42.0",
+          "uhc/spine-imaging@V7.0.2026#s43.0"
+        ]
+      },
+      {
+        "id": "crit-34-radicular-pain-seven-of-ten",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1256.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s12.0",
+          "uhc/spine-imaging@V7.0.2026#s73.0",
+          "uhc/spine-imaging@V7.0.2026#s42.0",
+          "uhc/spine-imaging@V7.0.2026#s43.0"
+        ]
+      },
+      {
+        "id": "crit-35-cervical-myelopathy",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1263.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s44.0",
+          "uhc/spine-imaging@V7.0.2026#s33.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0"
+        ]
+      },
+      {
+        "id": "crit-36-spinal-infection",
+        "recall_at_5": 0.5,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.6131471927654584,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1095.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s62.0",
+          "uhc/spine-imaging@V7.0.2026#s15.0",
+          "uhc/spine-imaging@V7.0.2026#s68.0"
+        ]
+      },
+      {
+        "id": "crit-37-compression-fracture",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.9197207891481876,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1153.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s14.0",
+          "uhc/spine-imaging@V7.0.2026#s58.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0",
+          "uhc/spine-imaging@V7.0.2026#s10.0"
+        ]
+      },
+      {
+        "id": "crit-38-spondylolisthesis",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.8772153153380493,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1099.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s47.0",
+          "uhc/spine-imaging@V7.0.2026#s46.0",
+          "uhc/spine-imaging@V7.0.2026#s48.0",
+          "uhc/spine-imaging@V7.0.2026#s46.1"
+        ]
+      },
+      {
+        "id": "crit-39-sacroiliac-two-weeks",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1157.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s52.0",
+          "uhc/spine-imaging@V7.0.2026#s54.0",
+          "uhc/spine-imaging@V7.0.2026#s56.0",
+          "uhc/spine-imaging@V7.0.2026#s14.0"
+        ]
+      },
+      {
+        "id": "crit-40-pain-after-fusion",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1102.2,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s68.0",
+          "uhc/spine-imaging@V7.0.2026#s70.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s17.0"
+        ]
+      },
+      {
+        "id": "crit-41-lumbar-trauma-high-risk",
+        "recall_at_5": 0.5,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.6131471927654584,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1181.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s54.1",
+          "uhc/spine-imaging@V7.0.2026#s68.0",
+          "uhc/spine-imaging@V7.0.2026#s70.0",
+          "uhc/spine-imaging@V7.0.2026#s50.0",
+          "uhc/spine-imaging@V7.0.2026#s21.0"
+        ]
+      },
+      {
+        "id": "crit-42-epidural-emg",
+        "recall_at_5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.5,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 471.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s15.0",
+          "uhc/pa-requirements@2026-12-01#s63.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.1",
+          "uhc/epidural-steroid-injections@2026T0616O#s1.0"
+        ]
+      },
+      {
+        "id": "crit-43-epidural-no-radicular-pain",
+        "recall_at_5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.5,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 509.9,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s43.0",
+          "uhc/pa-requirements@2026-12-01#s63.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.1",
+          "uhc/epidural-steroid-injections@2026T0616O#s1.0"
+        ]
+      },
+      {
+        "id": "crit-44-epidural-ultrasound-guidance",
+        "recall_at_5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.5,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 502.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s15.0",
+          "uhc/pa-requirements@2026-12-01#s63.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s1.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.1"
+        ]
+      },
+      {
+        "id": "crit-45-repeat-epidural",
+        "recall_at_5": 1.0,
+        "mrr": 0.2,
+        "ndcg_at_10": 0.38685280723454163,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 547.8,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s15.0",
+          "uhc/pa-requirements@2026-12-01#s63.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s1.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.1"
+        ]
+      },
+      {
+        "id": "crit-46-fifth-epidural",
+        "recall_at_5": 1.0,
+        "mrr": 0.2,
+        "ndcg_at_10": 0.38685280723454163,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 546.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s15.0",
+          "uhc/pa-requirements@2026-12-01#s63.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s1.0",
+          "uhc/epidural-steroid-injections@2026T0616O#s0.1"
+        ]
+      },
+      {
+        "id": "crit-47-sleep-study-lung-disease",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 969.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s60.0",
+          "uhc/sleep-studies@2026T0334SS#s1.0",
+          "uhc/sleep-studies@2026T0334SS#s4.0",
+          "uhc/sleep-studies@2026T0334SS#s3.0",
+          "uhc/sleep-studies@2026T0334SS#s6.0"
+        ]
+      },
+      {
+        "id": "crit-48-sleep-study-opioids",
+        "recall_at_5": 0.5,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.8315546295836225,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1001.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s60.0",
+          "uhc/sleep-studies@2026T0334SS#s6.0",
+          "uhc/sleep-studies@2026T0334SS#s4.0",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/sleep-studies@2026T0334SS#s2.0"
+        ]
+      },
+      {
+        "id": "crit-49-home-sleep-test",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.9197207891481876,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 968.3,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s60.0",
+          "uhc/pa-requirements@2026-12-01#s59.0",
+          "uhc/sleep-studies@2026T0334SS#s0.0",
+          "uhc/sleep-studies@2026T0334SS#s1.0",
+          "uhc/sleep-studies@2026T0334SS#s9.2"
+        ]
+      },
+      {
+        "id": "crit-50-repeat-titration-weight-loss",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 940.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s60.0",
+          "uhc/sleep-studies@2026T0334SS#s7.0",
+          "uhc/sleep-studies@2026T0334SS#s0.0",
+          "uhc/sleep-studies@2026T0334SS#s6.0",
+          "uhc/sleep-studies@2026T0334SS#s8.0"
+        ]
+      },
+      {
+        "id": "crit-51-sleeve-sleep-apnea",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.8734934190238516,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 752.1,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s5.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/bariatric-surgery@2026T0362SS#s0.1",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3"
+        ]
+      },
+      {
+        "id": "crit-52-sleeve-asian-descent",
+        "recall_at_5": 0.3333333333333333,
+        "mrr": 1.0,
+        "ndcg_at_10": 0.8035996359551609,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 705.5,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s5.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/bariatric-surgery@2026T0362SS#s0.4"
+        ]
+      },
+      {
+        "id": "crit-53-bariatric-adolescent",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 719.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s5.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.4"
+        ]
+      },
+      {
+        "id": "crit-54-bariatric-revision",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 714.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s5.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.3",
+          "uhc/bariatric-surgery@2026T0362SS#s0.0",
+          "uhc/bariatric-surgery@2026T0362SS#s0.4",
+          "uhc/bariatric-surgery@2026T0362SS#s0.2"
+        ]
+      },
+      {
+        "id": "crit-55-vagus-depression",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 396.4,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s65.0",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#s0.0",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#s0.1",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#s1.0"
+        ]
+      },
+      {
+        "id": "crit-56-vagus-prior-vagotomy",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 414.0,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s65.0",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#s0.0",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#s0.1",
+          "uhc/vagus-nerve-stimulation@2026T0101NN#s1.0"
+        ]
+      },
+      {
+        "id": "crit-57-cochlear-implant-interqual",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 268.7,
+        "top_5": [
+          "uhc/pa-requirements@2026-12-01#s17.0",
+          "uhc/cochlear-implants@2026T0070II#s0.0",
+          "uhc/cochlear-implants@2026T0070II#s1.0",
+          "uhc/cochlear-implants@2026T0070II#s2.0",
+          "uhc/cochlear-implants@2026T0070II#s3.0"
+        ]
+      },
+      {
+        "id": "crit-58-cochlear-medicare-all-met",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1050.1,
+        "top_5": [
+          "cms/ncd-50.3@3#s1.0",
+          "cms/ncd-160.18@3#s3.0",
+          "cms/ncd-50.3@3#s0.0",
+          "cms/ncd-50.3@3#s3.0",
+          "cms/ncd-50.3@3#s2.0"
+        ]
+      },
+      {
+        "id": "crit-59-cochlear-medicare-score-too-high",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1120.9,
+        "top_5": [
+          "cms/ncd-50.3@3#s1.0",
+          "cms/ncd-160.18@3#s3.0",
+          "cms/ncd-50.3@3#s2.0",
+          "cms/ncd-50.3@3#s3.0",
+          "cms/ncd-50.3@3#s0.0"
+        ]
+      },
+      {
+        "id": "crit-60-home-oxygen-low-saturation",
+        "recall_at_5": 0.0,
+        "mrr": 0.16666666666666666,
+        "ndcg_at_10": 0.3562071871080222,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1129.1,
+        "top_5": [
+          "cms/ncd-240.2@2#s1.1",
+          "cms/ncd-240.2@2#s0.0",
+          "cms/ncd-240.2@2#s3.0",
+          "cms/ncd-240.2@2#s1.0",
+          "cms/ncd-240.2@2#s1.3"
+        ]
+      },
+      {
+        "id": "crit-61-home-oxygen-normal-saturation",
+        "recall_at_5": 1.0,
+        "mrr": 0.25,
+        "ndcg_at_10": 0.43067655807339306,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1100.1,
+        "top_5": [
+          "cms/ncd-240.2@2#s3.0",
+          "cms/ncd-240.2@2#s1.1",
+          "cms/ncd-240.2@2#s2.0",
+          "cms/ncd-240.2@2#s1.2",
+          "cms/ncd-240.2@2#s1.0"
+        ]
+      },
+      {
+        "id": "crit-62-home-oxygen-cor-pulmonale",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1190.6,
+        "top_5": [
+          "cms/ncd-240.2@2#s1.3",
+          "cms/ncd-240.2@2#s0.0",
+          "cms/ncd-240.2@2#s1.1",
+          "cms/ncd-240.2@2#s2.0",
+          "cms/ncd-240.2@2#s3.0"
+        ]
+      },
+      {
+        "id": "crit-63-bladder-stimulator-medicare",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1006.2,
+        "top_5": [
+          "cms/ncd-230.18@1#s0.0",
+          "cms/ncd-160.18@3#s3.0",
+          "cms/ncd-160.7@1#s4.0",
+          "cms/ncd-160.18@3#s2.0",
+          "cms/ncd-160.7@1#s2.0"
+        ]
+      },
+      {
+        "id": "crit-64-bladder-stimulator-failed-test",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 934.0,
+        "top_5": [
+          "cms/ncd-230.18@1#s0.0",
+          "cms/ncd-160.18@3#s3.0",
+          "cms/ncd-160.7@1#s4.0",
+          "cms/ncd-160.18@3#s2.0",
+          "cms/ncd-160.7@1#s2.0"
+        ]
+      },
+      {
+        "id": "crit-65-spinal-cord-stimulator-no-trial",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 914.2,
+        "top_5": [
+          "cms/ncd-160.7@1#s4.0",
+          "cms/ncd-160.7@1#s2.0",
+          "cms/ncd-160.7@1#s0.0",
+          "cms/ncd-160.18@3#s3.0",
+          "cms/ncd-160.18@3#s2.0"
+        ]
+      },
+      {
+        "id": "crit-66-vagus-medicare-failed-surgery",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1054.4,
+        "top_5": [
+          "cms/ncd-160.18@3#s1.0",
+          "cms/ncd-160.18@3#s2.0",
+          "cms/ncd-160.18@3#s0.0",
+          "cms/ncd-160.18@3#s3.0",
+          "cms/ncd-160.18@3#s1.1"
+        ]
+      },
+      {
+        "id": "crit-67-acupuncture-all-met",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1012.0,
+        "top_5": [
+          "cms/ncd-30.3.3@1#s1.0",
+          "cms/ncd-30.3.3@1#s0.0",
+          "cms/ncd-30.3.3@1#s2.0",
+          "cms/ncd-160.7@1#s2.0",
+          "cms/ncd-240.2@2#s0.0"
+        ]
+      },
+      {
+        "id": "crit-68-cpap-home-test",
+        "recall_at_5": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.6309297535714575,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1066.2,
+        "top_5": [
+          "cms/ncd-240.4@3#s0.0",
+          "cms/ncd-240.4@3#s1.1",
+          "cms/ncd-240.4@3#s1.0",
+          "cms/ncd-240.4@3#s2.0",
+          "cms/ncd-240.4@3#s1.4"
+        ]
+      },
+      {
+        "id": "crit-69-bariatric-medicare-bmi-too-low",
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0,
+        "out_of_force_in_top_5": 0.0,
+        "latency_ms": 1256.6,
+        "top_5": [
+          "cms/ncd-100.1@5#s1.0",
+          "cms/ncd-100.1@5#s0.0",
+          "cms/ncd-100.1@5#s3.0",
+          "cms/ncd-100.1@5#s2.0",
+          "cms/ncd-100.1@5#s0.2"
+        ]
+      }
+    ]
+  }
+}

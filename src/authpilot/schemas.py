@@ -64,6 +64,11 @@ class Chunk(BaseModel):
     content_hash: str
 
     @property
+    def section_id(self) -> str:
+        """Shared by the parts of one section. A long section is stored in several."""
+        return self.chunk_id.rsplit(".", 1)[0]
+
+    @property
     def search_text(self) -> str:
         """What the search indexes see. The title says what a section's text is about."""
         return f"{self.policy.title}\n{self.text}" if self.section else self.text
@@ -74,10 +79,20 @@ class RetrievedChunk(BaseModel):
     score: float
 
 
+class Diagnosis(BaseModel):
+    code: str = Field(description="ICD-10 code")
+    name: str
+
+
 class Retrieval(BaseModel):
     results: list[RetrievedChunk] = Field(default_factory=list)
     facts: list[str] = Field(
         default_factory=list, description="What an exact search of the prior-auth list established"
+    )
+    diagnosis_listed: dict[str, bool] = Field(
+        default_factory=dict,
+        description="For each row (by `group`) that prints diagnosis codes, whether the patient "
+        "has one of them. Empty when the patient's diagnoses are not known.",
     )
 
 
@@ -118,6 +133,17 @@ class PolicyCitation(BaseModel):
     title: str
     locator: str
     source_url: str
+
+    @classmethod
+    def of(cls, chunk: Chunk) -> "PolicyCitation":
+        return cls(
+            chunk_id=chunk.chunk_id,
+            doc_id=chunk.policy.doc_id,
+            version=chunk.policy.version,
+            title=chunk.policy.title,
+            locator=chunk.locator,
+            source_url=chunk.policy.source_url,
+        )
 
 
 class RequirementAnswer(BaseModel):
