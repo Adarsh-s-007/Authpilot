@@ -12,6 +12,7 @@ from authpilot.codes import CodeBook
 from authpilot.config import get_settings
 from authpilot.fhir.record import BundleRecordSource
 from authpilot.fhir.scenarios import build_bundle
+from authpilot.guardrails.redaction import RedactedRecords, Redactor
 from authpilot.ingest.chunk import chunk_pages, chunk_sections
 from authpilot.ingest.sections import Block, Section
 from authpilot.payers import PayerDirectory
@@ -213,7 +214,7 @@ def make_agent(index, tmp_path):
 
     def build(model) -> PriorAuthAgent:
         servers = {
-            "fhir": fhir_server(BundleRecordSource(tmp_path)),
+            "fhir": fhir_server(RedactedRecords(BundleRecordSource(tmp_path), Redactor())),
             "policy-search": policy_search_server(
                 Retriever(index, SharedWordReranker(), glossary, top_k=5)
             ),

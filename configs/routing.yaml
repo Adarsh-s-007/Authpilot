@@ -1,0 +1,18 @@
+# Which model tier does each task: `small` or `large`. It has an effect only if a large model is
+# configured (AUTHPILOT_LLM_LARGE_MODEL). A task is named after the answer format that it asks for.
+#
+# Whether authorization is required is mostly settled by code, without any model.
+#
+# Everything goes to the small model, because the large one was not measurably better on any split that
+# was tried and costs twice as much. See "The small model does every task" in docs/decisions.md.
+
+RequestParts: small # read a coordinator's sentence
+Comparison: small # do two names mean the same condition?
+SectionChoice: small # pick the policy section for this patient
+Labels: small # which statements of the section are criteria?
+Subjects: small # second reading of those statements
+Exclusions: small # which rules elsewhere may exclude the patient?
+Denials: small # which entries does a later note contradict?
+Judgement: small # is one criterion met?
+ExclusionCheck: small # does one rule exclude the patient?
+DraftCheck: large # the single call of Phase 2, kept for comparison

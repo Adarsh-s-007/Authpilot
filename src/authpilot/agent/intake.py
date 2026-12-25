@@ -2,7 +2,7 @@
 
 Payer, code and patient number decide which policy and which chart are used, so code finds them in
 the text. The model only picks out the wording around them, and a value that is not in the text is
-dropped.
+dropped. It sees the message without the patient number, names and other identifiers.
 """
 
 import re
@@ -47,23 +47,35 @@ class Intake:
     usage: Usage = field(default_factory=Usage)
 
 
-def read_request(text: str, payers: PayerDirectory, model: ChatModel, today: date) -> Intake:
+def patient_numbers(text: str) -> set[str]:
+    return {first or second for first, second in _PATIENT.findall(text)}
+
+
+def codes_in(text: str) -> list[str]:
+    """Procedure codes, without a patient number that looks like one."""
+    patients = patient_numbers(text)
+    return [code for code in dict.fromkeys(CODE_PATTERN.findall(text)) if code not in patients]
+
+
+def read_request(
+    text: str, cleaned: str, payers: PayerDirectory, model: ChatModel, today: date
+) -> Intake:
+    """`cleaned` is the same message without identifiers. Only that one goes to the model."""
     payer = payers.find(text)
     if not isinstance(payer, Payer):
         return Intake(question=payer)
-    codes = list(dict.fromkeys(CODE_PATTERN.findall(text)))
-    patients = {first or second for first, second in _PATIENT.findall(text)}
-    codes = [code for code in codes if code not in patients]
+    codes, patients = codes_in(text), patient_numbers(text)
     if len(codes) > 1:
         return Intake(question=f"One request at a time, please. Which code: {', '.join(codes)}?")
     if len(patients) > 1:
         return Intake(question=f"Which patient: {', '.join(sorted(patients))}?")
 
-    result = model.generate(READ_REQUEST, f"<message>\n{text}\n</message>", RequestParts)
+    cleaned = _PATIENT.sub(_hide_number, cleaned)
+    result = model.generate(READ_REQUEST, f"<message>\n{cleaned}\n</message>", RequestParts)
     parts = {
         name: value.strip(" .,;")
         for name, value in result.output.model_dump().items()
-        if value.strip(" .,;") and value.strip(" .,;").lower() in text.lower()
+        if value.strip(" .,;") and value.strip(" .,;").lower() in cleaned.lower()
     }
     procedure = parts.get("procedure")
     if not procedure and not codes:
@@ -87,6 +99,10 @@ def read_request(text: str, payers: PayerDirectory, model: ChatModel, today: dat
         state=parts.get("state"),
     )
     return Intake(request, warnings=warnings, usage=result.usage)
+
+
+def _hide_number(match: re.Match[str]) -> str:
+    return match[0].replace(match[1] or match[2], "<PATIENT>")
 
 
 def _read_date(text: str) -> date | None:

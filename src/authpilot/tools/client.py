@@ -1,4 +1,4 @@
-"""The agent's side of the MCP servers."""
+"""The agent's side of the MCP servers. All text from charts and policies comes in through here."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -7,6 +7,8 @@ from typing import Any, TypeVar
 from mcp import Client
 from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel
+
+from authpilot.guardrails.injection import screen
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -28,7 +30,7 @@ class Toolbox:
         if result.is_error:
             message = " ".join(getattr(part, "text", "") for part in result.content)
             raise ToolCallError(f"{server}/{tool}: {message}")
-        return returns.model_validate(result.structured_content)
+        return returns.model_validate(screen(result.structured_content))
 
 
 def _to_json(value: Any) -> Any:

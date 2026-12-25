@@ -1,0 +1,89 @@
+{{- range $tier, $model := .Values.models }}
+{{- $name := printf "%s-vllm-%s" $.Release.Name $tier }}
+{{- $labels := dict "root" $ "component" (printf "vllm-%s" $tier) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  accessModes: [{{ $.Values.vllm.storageAccessMode }}]
+  resources: {requests: {storage: {{ $model.storage }}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  {{- if not $.Values.autoscaling.enabled }}
+  replicas: {{ $model.replicas }}
+  {{- end }}
+  # A second copy would need a second GPU during an update, so stop the old one first.
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "authpilot.labels" $labels | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "authpilot.labels" $labels | nindent 8 }}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8000"}
+    spec:
+      automountServiceAccountToken: false
+      {{- with $.Values.vllm.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      tolerations: {{- toYaml $.Values.vllm.tolerations | nindent 8 }}
+      containers:
+        - name: vllm
+          image: {{ $.Values.vllm.image }}
+          command: [vllm, serve]
+          args:
+            - {{ $model.model }}
+            - --revision={{ $model.revision }}
+            - --served-model-name={{ $model.servedName }}
+            - --max-model-len={{ $.Values.vllm.maxModelLen }}
+            - --gpu-memory-utilization={{ $model.gpuMemoryUtilization }}
+            # Prompts of one task share a long start, so its work is done once.
+            - --enable-prefix-caching
+            # The answers have a fixed format. Thinking first would only make them slower.
+            - '--default-chat-template-kwargs={"enable_thinking": false}'
+            {{- if $model.quantization }}
+            - --quantization={{ $model.quantization }}
+            {{- end }}
+          ports: [{name: http, containerPort: 8000}]
+          # The first start downloads the weights, which can take many minutes.
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 180
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 30
+            failureThreshold: 4
+          resources:
+            requests: {{- toYaml $model.resources.requests | nindent 14 }}
+            limits:
+              {{- toYaml $model.resources.limits | nindent 14 }}
+              nvidia.com/gpu: {{ $model.gpus }}
+          {{- include "authpilot.container" $ | nindent 10 }}
+          volumeMounts:
+            - {name: weights, mountPath: /root/.cache/huggingface}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: weights
+          persistentVolumeClaim: {claimName: {{ $name }}}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  selector: {{- include "authpilot.labels" $labels | nindent 4 }}
+  ports: [{name: http, port: 8000, targetPort: http}]
+{{- end }}

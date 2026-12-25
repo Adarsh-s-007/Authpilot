@@ -1,0 +1,50 @@
+# LiteLLM gateway: one OpenAI-compatible address in front of every model.
+#
+# AuthPilot asks for `small` or `large`. Which task gets which is set in configs/routing.yaml.
+# To use another model server or a hosted model, change the entry here. Nothing else changes.
+
+model_list:
+  - model_name: small
+    litellm_params:
+      model: os.environ/SMALL_MODEL
+      api_base: os.environ/SMALL_MODEL_URL
+      api_key: not-needed # local servers ignore it, but the client requires one
+      timeout: 120
+      rpm: 300
+      tpm: 600000
+  - model_name: large
+    litellm_params:
+      model: os.environ/LARGE_MODEL
+      api_base: os.environ/LARGE_MODEL_URL
+      api_key: not-needed
+      timeout: 300
+      rpm: 60
+      tpm: 200000
+
+router_settings:
+  # If a model times out or fails, the other one answers. The response names the model that did.
+  fallbacks:
+    - small: [large]
+    - large: [small]
+  num_retries: 1
+  allowed_fails: 2
+  cooldown_time: 30
+  # Makes `rpm` and `tpm` hard limits per minute. Above them a call goes to the other model, and gets
+  # a 429 if that one is busy too. Redis shares the counts between copies of the gateway.
+  optional_pre_call_checks: [enforce_model_rate_limits]
+  redis_host: os.environ/REDIS_HOST
+  redis_port: os.environ/REDIS_PORT
+
+litellm_settings:
+  # An exact cache. The prompt holds the policy text and the chart, so any change to either is a new
+  # key and a stale answer cannot be returned.
+  cache: true
+  cache_params:
+    type: redis
+    host: os.environ/REDIS_HOST
+    port: os.environ/REDIS_PORT
+    ttl: 86400
+    supported_call_types: [acompletion]
+  # Prompts hold patient data. Keep them out of the logs.
+  turn_off_message_logging: true
+  telemetry: false

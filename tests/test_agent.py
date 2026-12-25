@@ -193,6 +193,7 @@ def test_no_server_can_submit_or_change_anything(agent):
 
     assert asyncio.run(tools()) == {
         "fhir/get_chart",
+        "fhir/hide_identifiers",
         "policy-search/search_policy",
         "policy-search/get_policy",
         "policy-search/get_section",

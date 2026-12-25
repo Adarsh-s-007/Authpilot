@@ -1,0 +1,66 @@
+{{- $labels := dict "root" . "component" "gateway" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-gateway
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+data:
+  gateway.yaml: |- {{- .Files.Get "files/gateway.yaml" | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-gateway
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  replicas: {{ .Values.gateway.replicas }}
+  selector:
+    matchLabels: {{- include "authpilot.labels" $labels | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "authpilot.labels" $labels | nindent 8 }}
+      annotations:
+        # Restart the gateway when its configuration changes.
+        checksum/config: {{ .Files.Get "files/gateway.yaml" | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: gateway
+          image: {{ .Values.gateway.image }}
+          args: [--config, /app/gateway.yaml, --port, "4000"]
+          env:
+            {{- range $tier, $model := .Values.models }}
+            - name: {{ upper $tier }}_MODEL
+              value: openai/{{ $model.servedName }}
+            - name: {{ upper $tier }}_MODEL_URL
+              value: http://{{ $.Release.Name }}-vllm-{{ $tier }}:8000/v1
+            {{- end }}
+            - {name: REDIS_HOST, value: {{ .Release.Name }}-redis}
+            - {name: REDIS_PORT, value: "6379"}
+            - name: LITELLM_MASTER_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.secretName }}, key: gateway-key}}
+          ports: [{name: http, containerPort: 4000}]
+          startupProbe:
+            httpGet: {path: /health/liveliness, port: http}
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /health/liveliness, port: http}
+          livenessProbe:
+            httpGet: {path: /health/liveliness, port: http}
+            periodSeconds: 30
+          resources: {{- toYaml .Values.gateway.resources | nindent 12 }}
+          {{- include "authpilot.container" . | nindent 10 }}
+          volumeMounts:
+            - {name: config, mountPath: /app/gateway.yaml, subPath: gateway.yaml, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: {{ .Release.Name }}-gateway}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-gateway
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  selector: {{- include "authpilot.labels" $labels | nindent 4 }}
+  ports: [{name: http, port: 4000, targetPort: http}]

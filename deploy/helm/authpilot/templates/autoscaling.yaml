@@ -1,0 +1,26 @@
+{{- if .Values.autoscaling.enabled }}
+{{- if ne .Values.vllm.storageAccessMode "ReadWriteMany" }}
+{{- fail "autoscaling needs vllm.storageAccessMode=ReadWriteMany, or a second server cannot start" }}
+{{- end }}
+{{- range $tier, $model := .Values.models }}
+{{- $name := printf "%s-vllm-%s" $.Release.Name $tier }}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ $name }}
+  labels: {{- include "authpilot.labels" (dict "root" $ "component" (printf "vllm-%s" $tier)) | nindent 4 }}
+spec:
+  scaleTargetRef: {name: {{ $name }}}
+  minReplicaCount: {{ $model.replicas }}
+  maxReplicaCount: {{ $.Values.autoscaling.maxReplicas }}
+  cooldownPeriod: {{ $.Values.autoscaling.cooldownSeconds }}
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: {{ $.Values.autoscaling.prometheusUrl }}
+        # Prometheus must scrape the pods and keep the model name that vLLM adds to its metrics.
+        query: sum(vllm:num_requests_waiting{model_name="{{ $model.servedName }}"})
+        threshold: {{ $.Values.autoscaling.queueLength | quote }}
+{{- end }}
+{{- end }}

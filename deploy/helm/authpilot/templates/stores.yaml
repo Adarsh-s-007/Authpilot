@@ -1,0 +1,151 @@
+{{- /* Qdrant keeps the policy index on disk. Redis and the FHIR server hold data that can be
+rebuilt. None of the three has a password, so the network policy lets in only AuthPilot's pods. */}}
+{{- $qdrant := dict "root" . "component" "qdrant" }}
+{{- $redis := dict "root" . "component" "redis" }}
+{{- $fhir := dict "root" . "component" "fhir" }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-qdrant
+  labels: {{- include "authpilot.labels" $qdrant | nindent 4 }}
+spec:
+  serviceName: {{ .Release.Name }}-qdrant
+  replicas: 1
+  selector:
+    matchLabels: {{- include "authpilot.labels" $qdrant | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "authpilot.labels" $qdrant | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: qdrant
+          image: {{ .Values.qdrant.image }}
+          ports: [{name: http, containerPort: 6333}]
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+          resources: {{- toYaml .Values.qdrant.resources | nindent 12 }}
+          {{- include "authpilot.container" . | nindent 10 }}
+          volumeMounts: [{name: storage, mountPath: /qdrant/storage}]
+  volumeClaimTemplates:
+    - metadata: {name: storage}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: {{ .Values.qdrant.storage }}}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-qdrant
+  labels: {{- include "authpilot.labels" $qdrant | nindent 4 }}
+spec:
+  selector: {{- include "authpilot.labels" $qdrant | nindent 4 }}
+  ports: [{name: http, port: 6333, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-redis
+  labels: {{- include "authpilot.labels" $redis | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "authpilot.labels" $redis | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "authpilot.labels" $redis | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          args: [redis-server, --save, "", --maxmemory, {{ .Values.redis.maxMemory }}, --maxmemory-policy, allkeys-lru]
+          ports: [{name: redis, containerPort: 6379}]
+          readinessProbe:
+            exec: {command: [redis-cli, ping]}
+          resources: {{- toYaml .Values.redis.resources | nindent 12 }}
+          {{- include "authpilot.container" . | nindent 10 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-redis
+  labels: {{- include "authpilot.labels" $redis | nindent 4 }}
+spec:
+  selector: {{- include "authpilot.labels" $redis | nindent 4 }}
+  ports: [{name: redis, port: 6379, targetPort: redis}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-fhir
+  labels: {{- include "authpilot.labels" $fhir | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "authpilot.labels" $fhir | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "authpilot.labels" $fhir | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: fhir
+          image: {{ .Values.fhir.image }}
+          env: [{name: hapi.fhir.fhir_version, value: R4}]
+          ports: [{name: http, containerPort: 8080}]
+          startupProbe:
+            httpGet: {path: /fhir/metadata, port: http}
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /fhir/metadata, port: http}
+            timeoutSeconds: 5
+          resources: {{- toYaml .Values.fhir.resources | nindent 12 }}
+          {{- include "authpilot.container" . | nindent 10 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-fhir
+  labels: {{- include "authpilot.labels" $fhir | nindent 4 }}
+spec:
+  selector: {{- include "authpilot.labels" $fhir | nindent 4 }}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-internal
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}}
+    matchExpressions:
+      - {key: app.kubernetes.io/component, operator: NotIn, values: [api]}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}}}
+{{- if .Values.autoscaling.enabled }}
+---
+# Lets Prometheus read the queue length of the model servers.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-metrics
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}}
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          {{- range $tier, $_ := .Values.models }}
+          - vllm-{{ $tier }}
+          {{- end }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ .Values.autoscaling.prometheusNamespace }}}
+      ports: [{port: http}]
+{{- end }}

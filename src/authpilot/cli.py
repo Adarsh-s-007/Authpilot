@@ -324,6 +324,80 @@ def ablate(
     typer.echo(f"\n{to_markdown(rows)}\n\nReport: {path}")
 
 
+@app.command()
+def bench(
+    loaded: Annotated[
+        str | None, typer.Option(help="The model that the server holds now. None: only score.")
+    ] = None,
+    split: SplitOption = Split.DEV,
+    calls: Annotated[Path, typer.Option(help="Where model calls are saved")] = Path(
+        "data/bench/calls.jsonl"
+    ),
+):
+    """Compare the small model, the large model and routing between them on full checks.
+
+    Run it with one model loaded, swap the model, and run it again until no case is waiting.
+    """
+    from authpilot.evals.bench import NotRecordedError, Recorder, load_costs, record, score
+    from authpilot.evals.dataset import load_anchors
+    from authpilot.evals.run import write_report
+    from authpilot.rag.llm import LLMUnavailableError, OpenAICompatibleModel
+    from authpilot.retrieval.embed import FastEmbedEmbedder
+    from authpilot.routing import RoutedModel, Tier, load_routes
+    from authpilot.services import build_agent
+
+    settings = get_settings()
+    names = {Tier.SMALL: settings.bench_small_model, Tier.LARGE: settings.bench_large_model}
+    if loaded and loaded not in names.values():
+        raise typer.BadParameter(f"choose one of: {', '.join(names.values())}")
+    cases, rag = _open_eval(split)
+    cases = [case for case in cases if case.expected.criteria]
+    recorder = Recorder(calls)
+    models = {
+        tier: recorder.model(
+            name, OpenAICompatibleModel(settings, name) if name == loaded else None
+        )
+        for tier, name in names.items()
+    }
+    routed = RoutedModel(models, load_routes(settings.routing_path))
+    plans = {
+        name: build_agent(settings, rag.retriever, model)
+        for name, model in {**models, "routed": routed}.items()
+    }
+    if loaded:
+        try:
+            waiting = record(cases, plans, typer.echo)
+        except LLMUnavailableError as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from error
+        for name, count in waiting.items():
+            typer.echo(f"{count} checks wait for {name}. Load it and run this again.")
+        if waiting:
+            return
+    embedder = FastEmbedEmbedder(settings.embedding_model, settings.model_cache_dir)
+    costs = load_costs(settings.costs_path)
+    try:
+        plan_scores = score(cases, plans, embedder, load_anchors(), costs)
+    except NotRecordedError as error:
+        typer.echo(
+            f"Some calls are not saved. Load {error.model} and name it with --loaded.", err=True
+        )
+        raise typer.Exit(1) from error
+    path = Path("evals/results") / f"bench-{split}.json"
+    write_report(
+        path,
+        {"plans": plan_scores},
+        config=_eval_config(settings, split) | {"models": names},
+        case_files=split.files,
+        lock_path=settings.lock_path,
+    )
+    for name, result in plan_scores.items():
+        typer.echo(f"\n{name}")
+        for metric, value in result["summary"].items():
+            typer.echo(f"  {metric:<24}{value['value'] if isinstance(value, dict) else value}")
+    typer.echo(f"\nReport: {path}")
+
+
 def _open_eval(split: Split):
     from authpilot.evals.dataset import load_cases
     from authpilot.services import build_rag

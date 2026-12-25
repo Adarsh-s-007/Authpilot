@@ -1,0 +1,100 @@
+"""What identifies a patient must not reach a model, and the evidence must stay."""
+
+import pytest
+
+from authpilot.fhir.record import PatientNotFoundError, PatientRecord
+from authpilot.guardrails.redaction import RedactedRecords, Redactor
+
+redact = Redactor()
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Seen by Dr. Maria O'Brien. Pain 7/10.", "Seen by Dr. <NAME>. Pain 7/10."),
+        ("Her daughter Priya drives her.", "Her daughter <NAME> drives her."),
+        ("Referred by Óscar McClure.", "Referred by <NAME>."),
+        ("Jane Smith-Jones, PT signed it.", "<NAME>, PT signed it."),
+        ("Call 614-555-0137 or a.lee@example.org.", "Call <PHONE> or <EMAIL>."),
+        ("Lives at 29 NORTH ADAMS STREET, AKRON, OH 44304.", "Lives at <ADDRESS>, OH <ADDRESS>."),
+        ("Home visit at 746 O'Connell Orchard.", "Home visit at <ADDRESS>."),
+        ("DOB 04/11/1979, MRN 00482913.", "DOB <BIRTH DATE>, MRN <ID>."),
+        ("SSN 219-09-9999.", "SSN <SSN>."),
+    ],
+)
+def test_identifiers_are_replaced_by_their_kind(text, expected):
+    assert redact(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Completed 6 weeks of supervised physical therapy from 2026-08-03 to 2026-09-14.",
+        "Positive straight leg raise on the left. L5-S1 radiculopathy (M54.17), 5/5 strength.",
+        "Failed Levetiracetam and Lamotrigine. J44.9, N39.41.",
+        "Patient Health Questionnaire 9 item (PHQ-9) total score 14.",
+        "Patient reports pain of 7/10. Patient: age 47, female, state OH",
+        "Completed Supervised PT. 6 Visits With Dr. orders. Patient Failed Gabapentin.",
+        "Urea Nitrogen [Mass/volume] in Blood",
+        "Aetna commercial, CPT 72148, outpatient hospital, date of service 2026-10-12",
+    ],
+)
+def test_evidence_and_dates_stay(text):
+    assert redact(text) == text
+
+
+def test_a_full_name_without_a_cue_is_found_only_when_asked():
+    text = "Aetna commercial, 72148 lumbar MRI for John Smith in Ohio"
+    assert redact(text) == text
+    assert redact(text, find_names=True) == text.replace("John Smith", "<NAME>")
+
+
+def test_a_record_loses_who_the_patient_is_but_keeps_age_sex_and_state():
+    patient = {
+        "resourceType": "Patient",
+        "id": "p1",
+        "birthDate": "1979-04-11",
+        "gender": "female",
+        "name": [{"family": "Kling", "given": ["Clementine", "White"]}],
+        "telecom": [{"value": "555-0100"}],
+        "address": [{"line": ["1 A St"], "city": "Akron", "state": "OH"}],
+    }
+    note = "Clementine says it hurts. Her white cell count is normal. She lives at 1 A St."
+    visit = {
+        "resourceType": "Procedure",
+        "id": "v1",
+        "status": "completed",
+        "code": {"text": "Kling exercise program"},
+        "note": [{"text": note}],
+    }
+
+    class Source:
+        def get(self, patient_id):
+            return PatientRecord(patient, [visit])
+
+    record = RedactedRecords(Source(), redact).get("p1")
+    assert record.patient == {
+        "resourceType": "Patient",
+        "id": "p1",
+        "birthDate": "1979-04-11",
+        "gender": "female",
+        "address": [{"state": "OH"}],
+    }
+    [cleaned] = record.resources
+    said = cleaned["note"][0]["text"]
+    assert said == "<NAME> says it hurts. Her white cell count is normal. She lives at <ADDRESS>."
+    assert cleaned["code"]["text"] == "<NAME> exercise program"
+    assert (cleaned["id"], cleaned["status"]) == ("v1", "completed")
+
+
+def test_a_message_about_a_known_patient_loses_that_name():
+    class Source:
+        def get(self, patient_id):
+            if patient_id != "7":
+                raise PatientNotFoundError(patient_id)
+            return PatientRecord({"name": [{"family": "Kling", "given": ["Alona"]}]}, [])
+
+    records = RedactedRecords(Source(), redact)
+    text = "UHC, lumbar MRI 72148 for Alona Kling, patient #7"
+    assert records.clean(text, "7") == text.replace("Alona Kling", "<NAME> <NAME>")
+    assert "72148" in records.clean(text, "8")

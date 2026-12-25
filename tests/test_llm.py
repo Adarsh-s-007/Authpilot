@@ -24,7 +24,13 @@ ANSWER = {
 
 @pytest.fixture
 def server():
-    state = {"content": json.dumps(ANSWER), "finish_reason": "stop", "requests": [], "status": 200}
+    state = {
+        "content": json.dumps(ANSWER),
+        "finish_reason": "stop",
+        "requests": [],
+        "status": 200,
+        "headers": {},
+    }
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
@@ -49,6 +55,8 @@ def server():
             self.send_response(state["status"])
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(reply)))
+            for name, value in state["headers"].items():
+                self.send_header(name, value)
             self.end_headers()
             self.wfile.write(reply)
 
@@ -71,7 +79,9 @@ def model(server, **settings):
 def test_request_asks_for_the_schema_and_reply_is_parsed(server):
     result = model(server).generate("system", "user", DraftCheck)
     assert result.output == DraftCheck.model_validate(ANSWER)
-    assert (result.model, result.usage) == ("served-model", Usage(12, 3))
+    [call] = result.usage.calls
+    assert (result.model, result.usage) == ("served-model", Usage(12, 3, (call,)))
+    assert (call.task, call.model, call.cached) == ("DraftCheck", "served-model", False)
 
     path, body = server["requests"][0]
     assert path == "/v1/chat/completions"
@@ -94,13 +104,26 @@ def test_unusable_replies_raise(server, content, finish_reason):
         model(server).generate("system", "user", DraftCheck)
 
 
-def test_a_server_that_is_down_or_failing_is_not_a_bad_answer(server):
-    server["status"] = 500
+@pytest.mark.parametrize("status", [429, 500])
+def test_a_server_that_is_down_busy_or_failing_is_not_a_bad_answer(server, status):
+    server["status"] = status
     with pytest.raises(LLMUnavailableError, match="did not answer"):
         model(server).generate("system", "user", DraftCheck)
     nobody = Settings(_env_file=None, llm_base_url="http://127.0.0.1:9/v1", llm_model="m")
     with pytest.raises(LLMUnavailableError):
         OpenAICompatibleModel(nobody).generate("system", "user", DraftCheck)
+
+
+def test_the_gateway_says_which_model_answered_and_whether_it_was_cached(server):
+    server["headers"] = {"x-litellm-model-name": "openai/other-model", "x-litellm-cache-key": "k"}
+    [call] = model(server).generate("system", "user", DraftCheck).usage.calls
+    assert (call.model, call.cached) == ("other-model", True)
+
+
+def test_usage_adds_up_and_keeps_each_call(server):
+    used = model(server).generate("system", "user", DraftCheck).usage
+    total = used + used
+    assert (total.input_tokens, total.output_tokens, len(total.calls)) == (24, 6, 2)
 
 
 def test_missing_configuration_is_explained():

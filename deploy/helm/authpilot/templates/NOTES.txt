@@ -1,0 +1,7 @@
+The model servers download their weights on the first start. Watch them with:
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }} -w
+
+Then load the policies. Parse them on a workstation first, because the image has no PDF parser:
+  kubectl cp data/parsed <api pod>:/app/data/parsed
+  kubectl exec deploy/{{ .Release.Name }}-api -- authpilot fetch
+  kubectl exec deploy/{{ .Release.Name }}-api -- authpilot index

@@ -1,0 +1,66 @@
+{{- $labels := dict "root" . "component" "api" }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-data
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: {{ .Values.api.storage }}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "authpilot.labels" $labels | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "authpilot.labels" $labels | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000}
+      containers:
+        - name: api
+          image: {{ .Values.api.image }}
+          env:
+            - {name: AUTHPILOT_DATA_DIR, value: /app/data}
+            - {name: AUTHPILOT_QDRANT_URL, value: "http://{{ .Release.Name }}-qdrant:6333"}
+            - {name: AUTHPILOT_FHIR_BASE_URL, value: "http://{{ .Release.Name }}-fhir:8080/fhir"}
+            - {name: AUTHPILOT_REDIS_URL, value: "redis://{{ .Release.Name }}-redis:6379"}
+            - {name: AUTHPILOT_LLM_BASE_URL, value: "http://{{ .Release.Name }}-gateway:4000/v1"}
+            - {name: AUTHPILOT_LLM_MODEL, value: small}
+            - {name: AUTHPILOT_LLM_LARGE_MODEL, value: large}
+            - {name: AUTHPILOT_LLM_TEMPERATURE, value: "0"}
+            # Longer than the gateway takes to give up on one model and ask the other.
+            - {name: AUTHPILOT_LLM_TIMEOUT_S, value: "900"}
+            - name: AUTHPILOT_LLM_API_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.secretName }}, key: gateway-key}}
+          ports: [{name: http, containerPort: 8000}]
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 30
+          resources: {{- toYaml .Values.api.resources | nindent 12 }}
+          {{- include "authpilot.container" . | nindent 10 }}
+          volumeMounts: [{name: data, mountPath: /app/data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: {{ .Release.Name }}-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api
+  labels: {{- include "authpilot.labels" $labels | nindent 4 }}
+spec:
+  selector: {{- include "authpilot.labels" $labels | nindent 4 }}
+  ports: [{name: http, port: 8000, targetPort: http}]

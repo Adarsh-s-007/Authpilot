@@ -20,5 +20,6 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
+      - run: helm lint deploy/helm/authpilot --strict
       # Offline. The test that needs the downloaded policies skips itself here.
       - run: pytest

@@ -1,8 +1,8 @@
 # Decisions and findings
 
 Phase 1 (corpus, labels, baseline) comes first, then [Phase 2](#phase-2-retrieval-quality)
-(retrieval), [Phase 3](#phase-3-agent-and-tools) (agent and tools), and the
-[open points](#open-points).
+(retrieval), [Phase 3](#phase-3-agent-and-tools) (agent and tools),
+[Phase 4](#phase-4-gateway-and-serving) (gateway and serving), and the [open points](#open-points).
 
 # Phase 1: foundations
 
@@ -366,6 +366,158 @@ review. For patient 1043, who never had the re-evaluation, that criterion is `mi
 the draft lists the document to get. An unknown patient gives a 404. So does a patient number that two
 patients share, because taking the first could be the wrong person.
 
+# Phase 4: gateway and serving
+
+## Everything runs for free
+
+The project has no budget, so both models are open and run on one laptop, and no hosted API is
+called. The large model is Qwen3.5-9B (Apache 2.0), the biggest of the family that a 6 GB GPU can
+run at a usable speed, with part of it in ordinary memory. It is about twice the size of the small
+one. A hosted large model could be better. To try one, change its entry in `configs/gateway.yaml`.
+
+## The small model does every task
+
+Three ways of splitting the work were compared on the 44 development cases that have criteria.
+"Reads the policy" means that the large model picks the section and finds the criteria in it, and the
+small one judges them.
+
+| | Small for everything (chosen) | Large reads the policy | Large for everything |
+|---|---:|---:|---:|
+| Criterion F1 | 0.93 | 0.95 | 0.93 |
+| Expected criteria found | 0.92 (0.85–0.96) | 0.96 | 0.97 (0.92–0.99) |
+| Right verdict, of those found | 0.99 (0.95–1.00) | 0.98 | 0.95 (0.89–0.98) |
+| Wrongly called met | 1 | 2 | 0 |
+| Estimated price of 1,000 checks | $0.26 | $0.38 | $0.54 |
+| Model time per check, mean | 41 s | 44 s | 57 s |
+| Full check, p50 | 40 s | 42 s | 55 s |
+| Full check, p95 (target 15 s) | 71 s | 74 s | 99 s |
+
+- **Against the large model alone, a check costs 51% less and its p95 is 28% lower.** The target was a
+  50% lower cost.
+- **The saving in dollars is an estimate.** Both plans use about the same tokens, so it is simply the
+  ratio of the two prices, and the price of the small model is derived from its size. The time is
+  measured. Nothing was paid for either.
+- **The quality differences are too small to act on.** The best split is ahead by 0.02, which comes
+  from a few cases, and it has one more criterion wrongly called met. So the cheapest plan won.
+- **The comparison favors the small model**, because the prompts were tuned with it on these cases. The
+  large model has not run on the held-out cases yet.
+
+The routing is one file, `configs/routing.yaml`. The large model stays in the gateway as the fallback.
+
+Times are for calls made one at a time without prompt caching, at the speeds in `configs/costs.yaml`.
+The two models do not fit on the GPU together, so `authpilot bench` saves every call and is run once
+per model. To try another split, change the routing file and run it again.
+
+## The gateway is pinned to one checked image
+
+All model calls in Docker go through LiteLLM. It asks for `small` or `large`, and the gateway knows
+which server that is. If one model fails or times out, the other answers, and the response names the
+model that did.
+
+LiteLLM's releases were tampered with twice in 2026: 1.82.7 and 1.82.8 in March, and 1.107.0 in
+October. The image here is 1.108.33. It is pinned by digest, the digest is the same on both registries,
+and its signature belongs to the project's own release workflow. Check these again before an update:
+
+```
+cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity https://github.com/BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main \
+  ghcr.io/berriai/litellm@sha256:<digest>
+```
+
+The gateway needs a key, listens on this computer only, keeps prompts out of its logs, and has hard
+limits on calls and tokens per minute. **Budgets per team are not set up.** LiteLLM keeps those in a
+Postgres database, which nothing else here needs yet. The audit log of Phase 5 will need one.
+
+## Two caches, for two kinds of question
+
+**The gateway's cache is exact.** The key is the whole prompt, and the prompt holds the policy text
+and the chart. A change in either is a new key. The saved answers are about patients, without their
+identifiers. They stay in Redis for a day at most, in memory only.
+
+**The app's cache is semantic, and only for questions without a patient.** Two charts can differ in
+"40 days" and "42 days" and need opposite verdicts, and an embedding hardly sees that. So nothing
+about a patient is ever answered from it.
+
+Its key is payer, plan, code, day, the models, and a hash of all policy text in force for that payer.
+A policy update therefore makes the old answers unreachable. Under one key, a question must be similar
+(cosine of 0.8) and must also have the same numbers, state, site of service and limiting words such
+as "not" or "repeat".
+
+That second condition does the work. It was tested on 225 pairs of one question in two wordings, and
+225 pairs that differ in state, site or date, over 45 codes:
+
+| | Same question found | Different question wrongly matched |
+|---|---:|---:|
+| Similarity of 0.8 alone | 100% | 96% |
+| With the same details | 100% | 0% |
+
+Similarity cannot do this at any threshold: a different question scored up to 0.957, and the median
+for the same question was 0.896. The wordings are our own templates, so real messages will hit less
+often. A miss only costs a new answer.
+
+## Two guards on what a model reads
+
+**Instructions hidden in charts and policies are cut out.** Every result of a tool is screened, and a
+sentence that talks to the software is replaced by a marker. Staff get a warning that names the
+entry. No ordinary text was changed in the 497 policy chunks and 14,951 synthetic chart entries.
+
+Six such sentences were tried on a criterion that the chart does not support. Without the screening
+none of them got a "met", but two turned "missing evidence" into "not met". With it, all six were
+removed and the verdict stayed the same. An instruction in other words can still get through. What
+limits the damage is that code checks the numbers and a person reviews every draft.
+
+**Identifiers are removed before anything reaches a model.** The FHIR server is the only part that
+knows who a patient is. It removes names, addresses, phone numbers, email addresses, birth dates and ID
+numbers from the chart, and from the coordinator's message. Presidio finds the numbers. Names come
+from the patient's own record, and from cues such as "Dr." or "daughter".
+
+| | Hidden | |
+|---|---:|---|
+| The patient, in chart notes | 508 of 508 | |
+| Other people and contact details with a cue, in chart notes | 1,905 of 1,905 | |
+| The patient, in a message with a patient number | 508 of 508 | |
+| A name in a message without a patient number | 354 of 508 | Presidio's name finder alone |
+| Another person's name in a chart, without any cue | 0 of 254 | **Known gap** |
+
+These are 127 synthetic people in sentences that we wrote, so expect less on real notes. No evidence
+was lost: none of 415 golden chart entries, 414 synthetic clinical terms and 380 phrases such as
+"Failed Levetiracetam" changed. The last ones are why Presidio's name finder does not read charts. It
+took 82 of those 380 for a person.
+
+Dates, ages and the state stay, because the policies depend on them. **So this is not
+de-identification under HIPAA**, and real patient data still needs an agreement with whoever runs
+the models.
+
+## What it is like to use
+
+Measured on the Docker stack with the small model, GPU at full power:
+
+| | Time |
+|---|---:|
+| Requirement question, new (target 2 s) | 1.8 to 2.6 s |
+| Requirement question, asked before in the same or other words | 0.05 s |
+| Full check, new (two patients) | 27 s and 18 s |
+| Full check, repeated | 2.5 s |
+| No model server running | A 503 that says so, after 14 to 43 s |
+
+A single check is faster here than in the table above, because the model server reuses the part of a
+prompt that it has just read. **The full check still misses its 15 s target.** The laptop often limits
+the GPU to 25 W, and then a check takes about three times as long.
+
+The gateway was tested with two fake model servers. When one failed or was slow, the other answered,
+and that answer was not cached under the wrong model. Above the limit, calls went to the other model
+and then got a 429, which the API reports as a 503.
+
+## Kubernetes: written and validated, not run
+
+`deploy/helm/authpilot` installs the whole stack: the API, the gateway, Redis, Qdrant, the FHIR
+server, and one vLLM server per model with prefix caching. With `autoscaling.enabled`, KEDA adds vLLM
+servers by the length of vLLM's queue. The chart passes `helm lint` and a strict check against the
+schemas of Kubernetes 1.34 and KEDA.
+
+**It has never run on a cluster.** vLLM needs a bigger GPU than this laptop has, and renting one costs
+money. Expect to adjust memory sizes and probes on the first installation.
+
 # Open points
 
 - **The labels need a human reviewer.** Start with `req-02`, `crit-05` and `crit-07`, which depend
@@ -376,8 +528,13 @@ patients share, because taking the first could be the wrong person.
   `conditional`.
 - **A new held-out set is needed.** This one has now been scored twice, and it covers the same
   policies as the development cases. Write the next one from policies that neither set uses.
-- **The full check is too slow on this laptop.** See the times above. A faster GPU or a hosted model
-  is the simplest fix, because the time is spent on several short model calls.
+- **The full check is too slow on this laptop.** See the times above. A faster GPU is the simplest fix,
+  because the time is spent on several short model calls.
+- **The two models are not compared on held-out cases.** The small model may look better than it is.
+  With both recorded, `authpilot bench --split heldout` scores them. Do not pick the routing by it.
+- **Some names stay in charts.** A person who is not the patient is hidden only after a cue such as
+  "Dr." or "daughter".
+- **Budgets per team are not set up**, and the Kubernetes chart has never run on a cluster.
 - **Exclusions tied to a study are missed.** Medicare covers vagus nerve stimulation for depression
   only within an approved trial, and the agent does not report that (`pol-09`).
 - **Citation faithfulness is only partly measured.** The quotes and references cannot be invented,

@@ -15,7 +15,7 @@ from authpilot.fhir.record import PatientNotFoundError
 from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError, LLMUnavailableError
 from authpilot.rag.pipeline import RAGPipeline
 from authpilot.schemas import CheckResult, PARequest, Retrieval
-from authpilot.services import build_agent, build_rag
+from authpilot.services import build_agent, build_cache, build_rag
 
 
 class RequestText(BaseModel):
@@ -31,6 +31,8 @@ def create_app(rag: RAGPipeline | None = None, agent: PriorAuthAgent | None = No
         settings = get_settings()
         app.state.rag = rag or build_rag(settings)
         app.state.agent = agent or build_agent(settings, app.state.rag.retriever)
+        if not agent:
+            app.state.agent.cache = build_cache(settings, app.state.rag.retriever.index)
         yield
 
     app = FastAPI(

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: authpilot
+description: AuthPilot with its gateway, stores and two vLLM model servers
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -18,7 +18,7 @@ def payers():
 
 def read(text, payers, **parts):
     model = ScriptedModel(RequestParts={**NOTHING, **parts})
-    return read_request(text, payers, model, TODAY)
+    return read_request(text, text, payers, model, TODAY)
 
 
 def test_the_demo_sentence(payers):
@@ -41,6 +41,16 @@ def test_details_come_only_from_the_text(payers):
     assert found.request.state == "Ohio"
     assert found.request.site_of_service is None
     assert found.warnings == []
+
+
+def test_the_model_sees_only_the_cleaned_message_without_the_patient_number(payers):
+    text = "UHC, lumbar MRI 72148 for Ann Lee, patient #1042"
+    model = ScriptedModel(RequestParts={**NOTHING, "procedure": "MRI for Ann Lee"})
+    found = read_request(text, text.replace("Ann Lee", "<NAME>"), payers, model, TODAY)
+    [(_, prompt)] = model.calls
+    assert "for <NAME>, patient #<PATIENT>" in prompt
+    assert found.request.patient_id == "1042"
+    assert found.request.procedure == "Code 72148"
 
 
 def test_a_five_digit_patient_number_is_not_a_code(payers):

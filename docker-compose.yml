@@ -1,4 +1,4 @@
-# Full stack: API, vector store and FHIR server.
+# Full stack: API, model gateway, answer cache, vector store and FHIR server.
 services:
   api:
     build: .
@@ -10,14 +10,19 @@ services:
       AUTHPILOT_QDRANT_URL: http://qdrant:6333
       AUTHPILOT_FHIR_BASE_URL: http://fhir:8080/fhir
       AUTHPILOT_DATA_DIR: /app/data
-      # Inside a container 127.0.0.1 is the container itself, so a model server running on this
-      # computer needs its own address here: http://host.docker.internal:<port>/v1
-      AUTHPILOT_LLM_BASE_URL: ${AUTHPILOT_DOCKER_LLM_BASE_URL:-${AUTHPILOT_LLM_BASE_URL:-}}
+      AUTHPILOT_REDIS_URL: redis://redis:6379
+      # Models are only reached through the gateway. It decides which server answers to a name.
+      AUTHPILOT_LLM_BASE_URL: http://gateway:4000/v1
+      AUTHPILOT_LLM_API_KEY: ${AUTHPILOT_GATEWAY_KEY:?Set AUTHPILOT_GATEWAY_KEY in .env. See .env.example.}
+      AUTHPILOT_LLM_MODEL: small
+      AUTHPILOT_LLM_LARGE_MODEL: large
+      # Longer than the gateway takes to give up on one model and get the answer from the other.
+      AUTHPILOT_LLM_TIMEOUT_S: "900"
     volumes:
       - app_data:/app/data
       # The image has no PDF layout model. `authpilot parse` on the host writes these files.
       - ./data/parsed:/app/data/parsed:ro
-    depends_on: [qdrant, fhir]
+    depends_on: [qdrant, fhir, gateway, redis]
     # The API starts before Qdrant accepts connections, so let it retry.
     restart: on-failure
 
@@ -33,6 +38,33 @@ services:
     ports: ["127.0.0.1:${AUTHPILOT_FHIR_PORT:-8090}:8080"]
     environment:
       hapi.fhir.fhir_version: R4
+
+  # Version 1.108.33. The project's releases were tampered with twice in 2026, so the image is pinned
+  # to a digest whose signature was checked (see docs/decisions.md). Never use a moving tag here.
+  gateway:
+    image: ghcr.io/berriai/litellm@sha256:3cb4df70b7ef8029c6b8cbf7421b11b96e4eee9636bb8e49bdf47f4737eef35c
+    command: ["--config", "/app/gateway.yaml", "--port", "4000"]
+    ports: ["127.0.0.1:4000:4000"]
+    environment:
+      # Inside a container 127.0.0.1 is the container itself. host.docker.internal is this computer.
+      SMALL_MODEL: ${AUTHPILOT_SMALL_MODEL:-openai/qwen3.5-4b}
+      SMALL_MODEL_URL: ${AUTHPILOT_SMALL_MODEL_URL:-http://host.docker.internal:8081/v1}
+      LARGE_MODEL: ${AUTHPILOT_LARGE_MODEL:-openai/qwen3.5-9b}
+      LARGE_MODEL_URL: ${AUTHPILOT_LARGE_MODEL_URL:-http://host.docker.internal:8082/v1}
+      LITELLM_MASTER_KEY: ${AUTHPILOT_GATEWAY_KEY:?Set AUTHPILOT_GATEWAY_KEY in .env. See .env.example.}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    volumes: ["./configs/gateway.yaml:/app/gateway.yaml:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [redis]
+
+  # A cache only, so nothing is written to disk.
+  redis:
+    image: redis:8.12.2
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports: ["127.0.0.1:6379:6379"]
 
 volumes:
   app_data:

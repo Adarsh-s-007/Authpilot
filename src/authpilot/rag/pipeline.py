@@ -64,6 +64,7 @@ class RAGPipeline:
             warnings=warnings,
             model=result.model,
             input_tokens=result.usage.input_tokens,
+            calls=list(result.usage.calls),
             output_tokens=result.usage.output_tokens,
         )
 

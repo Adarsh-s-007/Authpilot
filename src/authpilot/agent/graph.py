@@ -18,7 +18,7 @@ from langgraph.types import Send
 from pydantic import BaseModel, Field
 
 from authpilot.agent.criteria import CriteriaChecker
-from authpilot.agent.intake import read_request
+from authpilot.agent.intake import codes_in, patient_numbers, read_request
 from authpilot.agent.requirement import Facts, RequirementChecker
 from authpilot.agent.rules import sites_in
 from authpilot.agent.statements import (
@@ -28,10 +28,12 @@ from authpilot.agent.statements import (
     read_sections,
     uses_licensed_criteria,
 )
+from authpilot.cache import Question, SemanticCache
 from authpilot.codes import UnknownProcedureError
 from authpilot.drafting import RequestDraft
-from authpilot.fhir.record import PatientNotFoundError, PatientRecord
-from authpilot.payers import PayerDirectory
+from authpilot.fhir.record import PatientNotFoundError, PatientRecord, reference_of
+from authpilot.guardrails.injection import WARNING, was_screened
+from authpilot.payers import Payer, PayerDirectory
 from authpilot.rag.llm import ChatModel, Usage
 from authpilot.schemas import (
     CheckResult,
@@ -44,7 +46,7 @@ from authpilot.schemas import (
     Verdict,
 )
 from authpilot.tools.client import Toolbox
-from authpilot.tools.servers import Chart, CodeAnswer, PolicyText
+from authpilot.tools.servers import Chart, CleanText, CodeAnswer, PolicyText
 
 NEEDS_REQUEST = (RequirementStatus.REQUIRED, RequirementStatus.CONDITIONAL)
 
@@ -67,6 +69,7 @@ class Checked(NamedTuple):
 
 class State(TypedDict, total=False):
     text: str
+    cleaned: str  # the text without identifiers
     question: str
     request: PARequest
     record: PatientRecord | None
@@ -95,6 +98,7 @@ class PriorAuthAgent:
     model: ChatModel
     payers: PayerDirectory
     model_name: str = "unknown"
+    cache: SemanticCache | None = None
 
     def __post_init__(self):
         self._requirement = RequirementChecker(self.model)
@@ -107,11 +111,47 @@ class PriorAuthAgent:
 
     async def run(self, request: PARequest | str) -> AgentResult:
         """Check a structured request or a sentence, and draft the request if one is needed."""
-        start = {"text": request} if isinstance(request, str) else {"request": request}
+        if isinstance(request, str):
+            start = {"text": request, "cleaned": await self._clean(request)}
+        else:
+            start = {"request": request}
+        question = self._cacheable(**start) if self.cache else None
+        if question and (answer := await asyncio.to_thread(self.cache.find, question)):
+            return AgentResult(check=answer)
         state = await self._graph.ainvoke(start)
-        if question := state.get("question"):
-            return AgentResult(question=question)
-        return AgentResult(check=self._result(state), draft=state.get("draft"))
+        if back := state.get("question"):
+            return AgentResult(question=back)
+        check = self._result(state)
+        if question:
+            await asyncio.to_thread(self.cache.store, question, check)
+        return AgentResult(check=check, draft=state.get("draft"))
+
+    async def _clean(self, text: str) -> str:
+        """The message without identifiers. Only this version goes to a model or the cache."""
+        numbers = patient_numbers(text)
+        cleaned = await self.tools.call(
+            "fhir",
+            "hide_identifiers",
+            CleanText,
+            message=text,
+            patient_id=next(iter(numbers)) if len(numbers) == 1 else None,
+        )
+        return cleaned.text
+
+    def _cacheable(
+        self, request: PARequest | None = None, text: str = "", cleaned: str = ""
+    ) -> Question | None:
+        """A question about one code and no patient. Its answer can be used again."""
+        if request:
+            if request.patient_id or not request.code:
+                return None
+            words = f"{request.procedure}, {request.site_of_service or ''}, {request.state or ''}"
+            day = request.date_of_service
+            return Question(request.payer, request.lob, request.code, day, words, kind="form")
+        payer, codes = self.payers.find(text), codes_in(text)
+        if patient_numbers(text) or not isinstance(payer, Payer) or len(codes) != 1:
+            return None
+        return Question(payer.payer, payer.lob, codes[0], date.today(), cleaned)
 
     def _build(self):
         graph = StateGraph(State)
@@ -153,7 +193,7 @@ class PriorAuthAgent:
 
     async def _read_request(self, state: State) -> State:
         intake = await asyncio.to_thread(
-            read_request, state["text"], self.payers, self.model, date.today()
+            read_request, state["text"], state["cleaned"], self.payers, self.model, date.today()
         )
         if intake.question:
             return {"question": intake.question, "usage": intake.usage}
@@ -186,7 +226,11 @@ class PriorAuthAgent:
         )
         if chart.patient is None:
             raise PatientNotFoundError(request.patient_id)
-        return {"record": chart.to_record()}
+        changed = [reference_of(r) for r in chart.resources if was_screened(r)]
+        return {
+            "record": chart.to_record(),
+            "warnings": [WARNING.format(where=reference) for reference in changed],
+        }
 
     async def _search_policies(self, state: State) -> State:
         record = state["record"]
@@ -232,7 +276,9 @@ class PriorAuthAgent:
         policy = await self.tools.call(
             "policy-search", "get_policy", PolicyText, doc_id=source.policy.doc_id, on=on
         )
-        criteria, notes = [], []
+        criteria = []
+        changed = {c.policy.title: c for c in policy.chunks if was_screened(c.text)}
+        notes = [WARNING.format(where=title) for title in changed]
         others = policy.chunks
         if picked:
             whole = [chunk for chunk in policy.chunks if chunk.section_id == source.section_id]
@@ -247,7 +293,7 @@ class PriorAuthAgent:
             )
             usage += used
         if not criteria:
-            notes = [
+            notes += [
                 f"{title} refers to InterQual or MCG criteria. They are licensed, so AuthPilot "
                 "cannot check them. Check them yourself."
                 for title in licensed
@@ -322,6 +368,7 @@ class PriorAuthAgent:
             model=self.model_name,
             input_tokens=state["usage"].input_tokens,
             output_tokens=state["usage"].output_tokens,
+            calls=list(state["usage"].calls),
         )
 
 

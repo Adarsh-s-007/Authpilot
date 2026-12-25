@@ -1,0 +1,90 @@
+# The Secret that holds the gateway's access key under `gateway-key`. Create it before installing:
+#   kubectl create secret generic authpilot --from-literal=gateway-key=sk-$(openssl rand -hex 32)
+secretName: authpilot
+
+api:
+  # Build it with `docker build -t <registry>/authpilot:<tag> .` and push it to your registry.
+  image: authpilot:0.1.0
+  replicas: 1 # the data volume is mounted by one node at a time
+  storage: 5Gi
+  resources:
+    requests: {cpu: "1", memory: 1Gi}
+    limits: {memory: 2Gi}
+
+gateway:
+  # LiteLLM 1.108.33. Pinned to a digest whose signature was checked. Never use a moving tag.
+  image: ghcr.io/berriai/litellm@sha256:3cb4df70b7ef8029c6b8cbf7421b11b96e4eee9636bb8e49bdf47f4737eef35c
+  replicas: 1
+  resources:
+    requests: {cpu: 250m, memory: 768Mi}
+    limits: {memory: 1536Mi}
+
+redis:
+  image: redis:8.12.2
+  maxMemory: 256mb
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 384Mi}
+
+qdrant:
+  image: qdrant/qdrant:v1.21.0
+  storage: 5Gi
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {memory: 1Gi}
+
+# Holds synthetic patients only, in memory. Load them again after a restart.
+fhir:
+  image: hapiproject/hapi:v9.0.0-1
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {memory: 2Gi}
+
+vllm:
+  # vLLM 0.35.0
+  image: vllm/vllm-openai@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  # The longest prompt in the golden set is about 4,000 tokens.
+  maxModelLen: 8192
+  # Several servers share the downloaded weights only on storage that allows ReadWriteMany.
+  storageAccessMode: ReadWriteOnce
+  nodeSelector: {}
+  tolerations:
+    - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+
+# Adds and removes vLLM servers by the length of their queue. Needs KEDA and Prometheus in the
+# cluster, and one GPU per server. Without it each tier has `replicas` servers.
+autoscaling:
+  enabled: false
+  prometheusUrl: http://prometheus-server.monitoring:80
+  prometheusNamespace: monitoring
+  # Waiting requests per server that call for another server.
+  queueLength: 5
+  maxReplicas: 3
+  cooldownSeconds: 600 # loading a model takes minutes, so do not stop a server too soon
+
+# One vLLM server per tier. `revision` is a commit, so the weights cannot change by themselves.
+models:
+  small:
+    model: Qwen/Qwen3.5-4B
+    revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+    servedName: qwen3.5-4b
+    replicas: 1
+    gpus: 1
+    gpuMemoryUtilization: 0.85 # the 16-bit weights take about 9 GB, so plan for a 16 GB GPU
+    quantization: "" # `fp8` halves the weights on GPUs that support it
+    storage: 20Gi
+    resources:
+      requests: {cpu: "2", memory: 12Gi}
+      limits: {memory: 20Gi}
+  large:
+    model: Qwen/Qwen3.5-9B
+    revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+    servedName: qwen3.5-9b
+    replicas: 1
+    gpus: 1
+    gpuMemoryUtilization: 0.9 # the 16-bit weights take about 19 GB, so plan for a 24 GB GPU
+    quantization: ""
+    storage: 40Gi
+    resources:
+      requests: {cpu: "4", memory: 24Gi}
+      limits: {memory: 36Gi}

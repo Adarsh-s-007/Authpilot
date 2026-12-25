@@ -1,5 +1,6 @@
 """Versioned policy index on Qdrant, embedded or remote."""
 
+import hashlib
 import uuid
 from dataclasses import dataclass
 from datetime import date
@@ -38,7 +39,7 @@ class PolicyIndex:
         sparse_encoder: SparseEncoder,
     ):
         self.client = client
-        self._embedder = embedder
+        self.embedder = embedder
         self._sparse_encoder = sparse_encoder
         # One collection per embedding model: vectors from different models are not comparable.
         self._collection = f"{collection}__{embedder.name.replace('/', '_')}"
@@ -77,7 +78,7 @@ class PolicyIndex:
                 self.client.overwrite_payload(self._collection, payload=payload, points=[point_id])
         if to_embed:
             texts = [chunk.search_text for _, chunk in to_embed]
-            dense = self._embedder.embed_documents(texts)
+            dense = self.embedder.embed_documents(texts)
             sparse = self._sparse_encoder.encode_documents(texts)
             self.client.upsert(
                 self._collection,
@@ -115,7 +116,7 @@ class PolicyIndex:
     ) -> list[RetrievedChunk]:
         """Closest chunks by meaning or, with `hybrid`, by meaning and shared terms together."""
         condition = scope.to_filter() if scope else None
-        dense = self._embedder.embed_query(query)
+        dense = self.embedder.embed_query(query)
         if hybrid:
             terms = _sparse_vector(self._sparse_encoder.encode_query(query))
             depth = max(limit, FUSION_DEPTH)
@@ -142,6 +143,11 @@ class PolicyIndex:
             RetrievedChunk(chunk=Chunk.model_validate(point.payload["chunk"]), score=point.score)
             for point in response.points
         ]
+
+    def fingerprint(self, scope: "Scope") -> str:
+        """Changes when any text in the scope does."""
+        texts = sorted(f"{chunk.chunk_id}\n{chunk.text}" for chunk in self.find(scope))
+        return hashlib.sha256("\n".join(texts).encode()).hexdigest()
 
     def find(self, scope: "Scope") -> list[Chunk]:
         """Every chunk in the scope, in document order. This is a lookup, not a search."""

@@ -11,7 +11,8 @@ from pydantic import BaseModel, Field
 
 from authpilot.codes import CodeBook, CodeInfo
 from authpilot.drafting import RequestDraft, draft_request
-from authpilot.fhir.record import PatientNotFoundError, PatientRecord, RecordSource
+from authpilot.fhir.record import PatientNotFoundError, PatientRecord
+from authpilot.guardrails.redaction import RedactedRecords
 from authpilot.retrieval.retriever import Retriever
 from authpilot.retrieval.store import Scope
 from authpilot.schemas import CheckResult, Chunk, Diagnosis, PARequest, Retrieval
@@ -33,6 +34,10 @@ class Chart(BaseModel):
         return PatientRecord(self.patient, self.resources)
 
 
+class CleanText(BaseModel):
+    text: str
+
+
 class CodeAnswer(BaseModel):
     """`info` is missing if the code or the name is not known."""
 
@@ -43,7 +48,8 @@ class PolicyText(BaseModel):
     chunks: list[Chunk]
 
 
-def fhir_server(records: RecordSource) -> MCPServer:
+def fhir_server(records: RedactedRecords) -> MCPServer:
+    """The only place that knows who a patient is. What it returns has the identifiers removed."""
     server = MCPServer(
         "fhir", instructions=f"Patient charts from a FHIR R4 server. {READ_ONLY}", log_level="ERROR"
     )
@@ -58,6 +64,14 @@ def fhir_server(records: RecordSource) -> MCPServer:
             return Chart.of(records.get(patient_id).as_of(as_of))
         except PatientNotFoundError:
             return Chart()
+
+    @server.tool()
+    def hide_identifiers(
+        message: Annotated[str, Field(description="What a coordinator wrote")],
+        patient_id: Annotated[str | None, Field(description="Whom it is about, if known")] = None,
+    ) -> CleanText:
+        """Remove names, addresses, contact details and ID numbers from a message."""
+        return CleanText(text=records.clean(message, patient_id))
 
     return server
 

@@ -1,0 +1,1513 @@
+{
+  "created_at": "2026-12-24T19:50:03+00:00",
+  "config": {
+    "split": "dev",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "jinaai/jina-reranker-v1-turbo-en",
+    "top_k": 6,
+    "models": {
+      "small": "qwen3.5-4b",
+      "large": "qwen3.5-9b"
+    }
+  },
+  "golden_set_sha256": {
+    "cases.yaml": "799b4e38dd6f9e1fbea674f6872fb58bdac54d04acd61423dc3ff3384643fcb3"
+  },
+  "corpus_lock_sha256": "e61f0067ef86feaf0a6793a01798586070d501de6cff6b45e57b9eec6b1a01c3",
+  "plans": {
+    "small": {
+      "summary": {
+        "requirement_accuracy": {
+          "value": 1.0,
+          "ci95": [
+            0.9197,
+            1.0
+          ],
+          "n": 44
+        },
+        "critical_error_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.1431
+          ],
+          "n": 23
+        },
+        "criterion_f1": {
+          "value": 0.9289,
+          "true_positive": 98,
+          "false_positive": 5,
+          "false_negative": 10,
+          "expected": 108,
+          "found": 99,
+          "wrongly_met": 1,
+          "evidence_expected": 87,
+          "evidence_right": 87
+        },
+        "criteria_found": {
+          "value": 0.9167,
+          "ci95": [
+            0.8492,
+            0.9555
+          ],
+          "n": 108
+        },
+        "verdict_accuracy": {
+          "value": 0.9899,
+          "ci95": [
+            0.945,
+            0.9982
+          ],
+          "n": 99
+        },
+        "wrongly_met_rate": {
+          "value": 0.0101,
+          "ci95": [
+            0.0018,
+            0.055
+          ],
+          "n": 99
+        },
+        "failed_cases": {
+          "value": 0,
+          "n": 44
+        },
+        "dollars_per_1000_checks": 0.264,
+        "model_seconds_per_check": 40.5,
+        "latency_p50_s": 40.1,
+        "latency_p95_s": 71.4
+      },
+      "tasks": {
+        "Denials on qwen3.5-4b": {
+          "calls": 44,
+          "input_tokens": 15715,
+          "output_tokens": 389
+        },
+        "ExclusionCheck on qwen3.5-4b": {
+          "calls": 11,
+          "input_tokens": 4957,
+          "output_tokens": 825
+        },
+        "Exclusions on qwen3.5-4b": {
+          "calls": 23,
+          "input_tokens": 11048,
+          "output_tokens": 2702
+        },
+        "Judgement on qwen3.5-4b": {
+          "calls": 156,
+          "input_tokens": 102742,
+          "output_tokens": 11752
+        },
+        "Labels on qwen3.5-4b": {
+          "calls": 44,
+          "input_tokens": 39633,
+          "output_tokens": 2361
+        },
+        "SectionChoice on qwen3.5-4b": {
+          "calls": 36,
+          "input_tokens": 58151,
+          "output_tokens": 2328
+        },
+        "Subjects on qwen3.5-4b": {
+          "calls": 16,
+          "input_tokens": 17389,
+          "output_tokens": 2495
+        }
+      },
+      "cases": [
+        {
+          "id": "crit-01-lumbar-mri-demo",
+          "f1": 1.0,
+          "input_tokens": 6600,
+          "output_tokens": 527,
+          "model_s": 43.73323,
+          "other_s": 2.53,
+          "dollars": 0.0003
+        },
+        {
+          "id": "crit-02-lumbar-mri-no-reevaluation",
+          "f1": 1.0,
+          "input_tokens": 5444,
+          "output_tokens": 494,
+          "model_s": 38.65176,
+          "other_s": 1.58,
+          "dollars": 0.00025
+        },
+        {
+          "id": "crit-03-lumbar-mri-exactly-six-weeks",
+          "f1": 1.0,
+          "input_tokens": 5612,
+          "output_tokens": 493,
+          "model_s": 39.13825,
+          "other_s": 1.61,
+          "dollars": 0.00026
+        },
+        {
+          "id": "crit-04-lumbar-mri-two-days-short",
+          "f1": 1.0,
+          "input_tokens": 8371,
+          "output_tokens": 578,
+          "model_s": 51.53737,
+          "other_s": 1.31,
+          "dollars": 0.00038
+        },
+        {
+          "id": "crit-05-lumbar-mri-red-flag",
+          "f1": 1.0,
+          "input_tokens": 4672,
+          "output_tokens": 481,
+          "model_s": 35.65121,
+          "other_s": 1.17,
+          "dollars": 0.00022
+        },
+        {
+          "id": "crit-06-lumbar-mri-contradictory",
+          "f1": 1.0,
+          "input_tokens": 5738,
+          "output_tokens": 576,
+          "model_s": 43.14442,
+          "other_s": 1.6,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-07-lumbar-mri-november-guideline",
+          "f1": 1.0,
+          "input_tokens": 5765,
+          "output_tokens": 509,
+          "model_s": 40.31655,
+          "other_s": 1.24,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-08-epidural-all-met",
+          "f1": 1.0,
+          "input_tokens": 5446,
+          "output_tokens": 529,
+          "model_s": 40.17981,
+          "other_s": 0.65,
+          "dollars": 0.00026
+        },
+        {
+          "id": "crit-09-epidural-three-weeks",
+          "f1": 1.0,
+          "input_tokens": 4984,
+          "output_tokens": 508,
+          "model_s": 37.80935,
+          "other_s": 0.77,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-10-epidural-no-imaging",
+          "f1": 1.0,
+          "input_tokens": 4942,
+          "output_tokens": 522,
+          "model_s": 38.28556,
+          "other_s": 0.64,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-11-sleep-study-recent-negative-home-test",
+          "f1": 1.0,
+          "input_tokens": 3149,
+          "output_tokens": 243,
+          "model_s": 20.49897,
+          "other_s": 1.04,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-12-sleep-study-old-home-test",
+          "f1": 1.0,
+          "input_tokens": 6680,
+          "output_tokens": 632,
+          "model_s": 48.55082,
+          "other_s": 1.08,
+          "dollars": 0.00031
+        },
+        {
+          "id": "crit-13-sleep-study-high-bmi",
+          "f1": 1.0,
+          "input_tokens": 4462,
+          "output_tokens": 339,
+          "model_s": 28.81484,
+          "other_s": 0.96,
+          "dollars": 0.0002
+        },
+        {
+          "id": "crit-14-bariatric-all-met",
+          "f1": 1.0,
+          "input_tokens": 3626,
+          "output_tokens": 375,
+          "model_s": 27.74283,
+          "other_s": 0.79,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-15-bariatric-no-psych-evaluation",
+          "f1": 0.5,
+          "input_tokens": 4928,
+          "output_tokens": 490,
+          "model_s": 36.85009,
+          "other_s": 1.12,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-16-bariatric-bmi-too-low",
+          "f1": 1.0,
+          "input_tokens": 4430,
+          "output_tokens": 443,
+          "model_s": 33.23563,
+          "other_s": 0.77,
+          "dollars": 0.00021
+        },
+        {
+          "id": "crit-17-vagus-all-met",
+          "f1": 1.0,
+          "input_tokens": 3170,
+          "output_tokens": 348,
+          "model_s": 25.13043,
+          "other_s": 0.62,
+          "dollars": 0.00015
+        },
+        {
+          "id": "crit-18-vagus-one-drug",
+          "f1": 1.0,
+          "input_tokens": 2683,
+          "output_tokens": 318,
+          "model_s": 22.28981,
+          "other_s": 0.86,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-20-cpap-moderate-apnea",
+          "f1": 1.0,
+          "input_tokens": 9324,
+          "output_tokens": 800,
+          "model_s": 64.19586,
+          "other_s": 1.08,
+          "dollars": 0.00043
+        },
+        {
+          "id": "crit-21-cpap-mild-with-hypertension",
+          "f1": 1.0,
+          "input_tokens": 9860,
+          "output_tokens": 896,
+          "model_s": 70.06062,
+          "other_s": 1.38,
+          "dollars": 0.00046
+        },
+        {
+          "id": "crit-22-cpap-mild-without-symptoms",
+          "f1": 1.0,
+          "input_tokens": 10056,
+          "output_tokens": 790,
+          "model_s": 66.07022,
+          "other_s": 1.03,
+          "dollars": 0.00046
+        },
+        {
+          "id": "crit-23-bariatric-medicare",
+          "f1": 0.857,
+          "input_tokens": 6001,
+          "output_tokens": 461,
+          "model_s": 38.97408,
+          "other_s": 1.17,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-24-acupuncture-metastatic",
+          "f1": 1.0,
+          "input_tokens": 4374,
+          "output_tokens": 406,
+          "model_s": 31.45028,
+          "other_s": 1.38,
+          "dollars": 0.0002
+        },
+        {
+          "id": "crit-25-lumbar-disc-over-60",
+          "f1": 1.0,
+          "input_tokens": 1658,
+          "output_tokens": 147,
+          "model_s": 11.62159,
+          "other_s": 1.4,
+          "dollars": 8e-05
+        },
+        {
+          "id": "pol-01-oxygen-blood-gas",
+          "f1": 1.0,
+          "input_tokens": 7932,
+          "output_tokens": 870,
+          "model_s": 62.84817,
+          "other_s": 1.13,
+          "dollars": 0.00038
+        },
+        {
+          "id": "pol-02-oxygen-high-hematocrit",
+          "f1": 1.0,
+          "input_tokens": 9574,
+          "output_tokens": 952,
+          "model_s": 71.5932,
+          "other_s": 1.46,
+          "dollars": 0.00045
+        },
+        {
+          "id": "pol-03-oxygen-not-low-enough",
+          "f1": 1.0,
+          "input_tokens": 9785,
+          "output_tokens": 990,
+          "model_s": 73.91099,
+          "other_s": 1.1,
+          "dollars": 0.00046
+        },
+        {
+          "id": "pol-04-cochlear-ear-infection",
+          "f1": 1.0,
+          "input_tokens": 6145,
+          "output_tokens": 479,
+          "model_s": 40.21095,
+          "other_s": 1.12,
+          "dollars": 0.00028
+        },
+        {
+          "id": "pol-05-sacral-nerve-neuropathy",
+          "f1": 1.0,
+          "input_tokens": 6204,
+          "output_tokens": 731,
+          "model_s": 51.35359,
+          "other_s": 1.32,
+          "dollars": 0.0003
+        },
+        {
+          "id": "pol-06-sacral-nerve-no-test",
+          "f1": 1.0,
+          "input_tokens": 5942,
+          "output_tokens": 647,
+          "model_s": 46.87491,
+          "other_s": 1.36,
+          "dollars": 0.00028
+        },
+        {
+          "id": "pol-07-spinal-cord-stimulator-screening",
+          "f1": 0.0,
+          "input_tokens": 3357,
+          "output_tokens": 252,
+          "model_s": 21.54643,
+          "other_s": 1.08,
+          "dollars": 0.00015
+        },
+        {
+          "id": "pol-08-medicare-vagus-seizures",
+          "f1": 1.0,
+          "input_tokens": 4715,
+          "output_tokens": 546,
+          "model_s": 38.61295,
+          "other_s": 1.32,
+          "dollars": 0.00023
+        },
+        {
+          "id": "pol-09-medicare-vagus-depression",
+          "f1": 0.0,
+          "input_tokens": 7232,
+          "output_tokens": 875,
+          "model_s": 60.85736,
+          "other_s": 1.05,
+          "dollars": 0.00035
+        },
+        {
+          "id": "pol-10-medicare-mri-aneurysm-clip",
+          "f1": 1.0,
+          "input_tokens": 4580,
+          "output_tokens": 371,
+          "model_s": 30.57838,
+          "other_s": 1.44,
+          "dollars": 0.00021
+        },
+        {
+          "id": "pol-11-acupuncture-after-surgery",
+          "f1": 1.0,
+          "input_tokens": 4755,
+          "output_tokens": 452,
+          "model_s": 34.65217,
+          "other_s": 1.43,
+          "dollars": 0.00022
+        },
+        {
+          "id": "pol-12-thoracic-mri-left-curve",
+          "f1": 1.0,
+          "input_tokens": 3899,
+          "output_tokens": 325,
+          "model_s": 26.43012,
+          "other_s": 1.24,
+          "dollars": 0.00018
+        },
+        {
+          "id": "pol-13-spondylitis-no-x-ray",
+          "f1": 1.0,
+          "input_tokens": 5948,
+          "output_tokens": 470,
+          "model_s": 39.19819,
+          "other_s": 1.24,
+          "dollars": 0.00027
+        },
+        {
+          "id": "pol-14-sacroiliac-four-weeks",
+          "f1": 1.0,
+          "input_tokens": 7521,
+          "output_tokens": 661,
+          "model_s": 52.46468,
+          "other_s": 1.14,
+          "dollars": 0.00035
+        },
+        {
+          "id": "pol-15-spinal-infection-dialysis",
+          "f1": 1.0,
+          "input_tokens": 5927,
+          "output_tokens": 469,
+          "model_s": 39.08847,
+          "other_s": 1.28,
+          "dollars": 0.00027
+        },
+        {
+          "id": "pol-16-radicular-pain-seven",
+          "f1": 0.25,
+          "input_tokens": 8905,
+          "output_tokens": 606,
+          "model_s": 54.43931,
+          "other_s": 1.55,
+          "dollars": 0.0004
+        },
+        {
+          "id": "pol-17-compression-fracture",
+          "f1": 1.0,
+          "input_tokens": 4530,
+          "output_tokens": 311,
+          "model_s": 27.81196,
+          "other_s": 1.47,
+          "dollars": 0.0002
+        },
+        {
+          "id": "pol-18-suspected-syrinx",
+          "f1": 1.0,
+          "input_tokens": 3980,
+          "output_tokens": 308,
+          "model_s": 25.94651,
+          "other_s": 1.3,
+          "dollars": 0.00018
+        },
+        {
+          "id": "pol-19-narcolepsy-causes-not-excluded",
+          "f1": 1.0,
+          "input_tokens": 3398,
+          "output_tokens": 337,
+          "model_s": 25.37142,
+          "other_s": 0.99,
+          "dollars": 0.00016
+        },
+        {
+          "id": "pol-20-insomnia-sleep-study",
+          "f1": 1.0,
+          "input_tokens": 3331,
+          "output_tokens": 295,
+          "model_s": 23.33397,
+          "other_s": 0.99,
+          "dollars": 0.00015
+        }
+      ]
+    },
+    "large": {
+      "summary": {
+        "requirement_accuracy": {
+          "value": 1.0,
+          "ci95": [
+            0.9197,
+            1.0
+          ],
+          "n": 44
+        },
+        "critical_error_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.1431
+          ],
+          "n": 23
+        },
+        "criterion_f1": {
+          "value": 0.9302,
+          "true_positive": 100,
+          "false_positive": 7,
+          "false_negative": 8,
+          "expected": 108,
+          "found": 105,
+          "wrongly_met": 0,
+          "evidence_expected": 90,
+          "evidence_right": 89
+        },
+        "criteria_found": {
+          "value": 0.9722,
+          "ci95": [
+            0.9215,
+            0.9905
+          ],
+          "n": 108
+        },
+        "verdict_accuracy": {
+          "value": 0.9524,
+          "ci95": [
+            0.8933,
+            0.9795
+          ],
+          "n": 105
+        },
+        "wrongly_met_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0353
+          ],
+          "n": 105
+        },
+        "failed_cases": {
+          "value": 0,
+          "n": 44
+        },
+        "dollars_per_1000_checks": 0.539,
+        "model_seconds_per_check": 57.1,
+        "latency_p50_s": 55.3,
+        "latency_p95_s": 99.3
+      },
+      "tasks": {
+        "Denials on qwen3.5-9b": {
+          "calls": 44,
+          "input_tokens": 15715,
+          "output_tokens": 518
+        },
+        "ExclusionCheck on qwen3.5-9b": {
+          "calls": 8,
+          "input_tokens": 3489,
+          "output_tokens": 577
+        },
+        "Exclusions on qwen3.5-9b": {
+          "calls": 23,
+          "input_tokens": 10966,
+          "output_tokens": 2612
+        },
+        "Judgement on qwen3.5-9b": {
+          "calls": 157,
+          "input_tokens": 103403,
+          "output_tokens": 12925
+        },
+        "Labels on qwen3.5-9b": {
+          "calls": 44,
+          "input_tokens": 39306,
+          "output_tokens": 2317
+        },
+        "SectionChoice on qwen3.5-9b": {
+          "calls": 36,
+          "input_tokens": 58151,
+          "output_tokens": 2329
+        },
+        "Subjects on qwen3.5-9b": {
+          "calls": 12,
+          "input_tokens": 14246,
+          "output_tokens": 1504
+        }
+      },
+      "cases": [
+        {
+          "id": "crit-01-lumbar-mri-demo",
+          "f1": 1.0,
+          "input_tokens": 6600,
+          "output_tokens": 559,
+          "model_s": 63.70337,
+          "other_s": 1.82,
+          "dollars": 0.00063
+        },
+        {
+          "id": "crit-02-lumbar-mri-no-reevaluation",
+          "f1": 0.667,
+          "input_tokens": 5444,
+          "output_tokens": 544,
+          "model_s": 58.51036,
+          "other_s": 1.58,
+          "dollars": 0.00053
+        },
+        {
+          "id": "crit-03-lumbar-mri-exactly-six-weeks",
+          "f1": 1.0,
+          "input_tokens": 5612,
+          "output_tokens": 530,
+          "model_s": 58.10103,
+          "other_s": 1.53,
+          "dollars": 0.00054
+        },
+        {
+          "id": "crit-04-lumbar-mri-two-days-short",
+          "f1": 1.0,
+          "input_tokens": 8371,
+          "output_tokens": 618,
+          "model_s": 74.25047,
+          "other_s": 1.32,
+          "dollars": 0.00079
+        },
+        {
+          "id": "crit-05-lumbar-mri-red-flag",
+          "f1": 0.0,
+          "input_tokens": 4860,
+          "output_tokens": 535,
+          "model_s": 55.78458,
+          "other_s": 1.15,
+          "dollars": 0.00048
+        },
+        {
+          "id": "crit-06-lumbar-mri-contradictory",
+          "f1": 1.0,
+          "input_tokens": 8406,
+          "output_tokens": 654,
+          "model_s": 76.96495,
+          "other_s": 1.54,
+          "dollars": 0.0008
+        },
+        {
+          "id": "crit-07-lumbar-mri-november-guideline",
+          "f1": 1.0,
+          "input_tokens": 5765,
+          "output_tokens": 528,
+          "model_s": 58.50163,
+          "other_s": 1.24,
+          "dollars": 0.00056
+        },
+        {
+          "id": "crit-08-epidural-all-met",
+          "f1": 1.0,
+          "input_tokens": 5446,
+          "output_tokens": 491,
+          "model_s": 54.70452,
+          "other_s": 0.64,
+          "dollars": 0.00052
+        },
+        {
+          "id": "crit-09-epidural-three-weeks",
+          "f1": 1.0,
+          "input_tokens": 4984,
+          "output_tokens": 483,
+          "model_s": 52.48486,
+          "other_s": 0.82,
+          "dollars": 0.00048
+        },
+        {
+          "id": "crit-10-epidural-no-imaging",
+          "f1": 1.0,
+          "input_tokens": 4942,
+          "output_tokens": 457,
+          "model_s": 50.46489,
+          "other_s": 0.71,
+          "dollars": 0.00048
+        },
+        {
+          "id": "crit-11-sleep-study-recent-negative-home-test",
+          "f1": 1.0,
+          "input_tokens": 3149,
+          "output_tokens": 251,
+          "model_s": 29.26396,
+          "other_s": 1.12,
+          "dollars": 0.0003
+        },
+        {
+          "id": "crit-12-sleep-study-old-home-test",
+          "f1": 1.0,
+          "input_tokens": 5131,
+          "output_tokens": 416,
+          "model_s": 48.18784,
+          "other_s": 1.03,
+          "dollars": 0.00049
+        },
+        {
+          "id": "crit-13-sleep-study-high-bmi",
+          "f1": 1.0,
+          "input_tokens": 4462,
+          "output_tokens": 330,
+          "model_s": 39.62001,
+          "other_s": 0.96,
+          "dollars": 0.00042
+        },
+        {
+          "id": "crit-14-bariatric-all-met",
+          "f1": 1.0,
+          "input_tokens": 3626,
+          "output_tokens": 364,
+          "model_s": 39.09096,
+          "other_s": 0.91,
+          "dollars": 0.00035
+        },
+        {
+          "id": "crit-15-bariatric-no-psych-evaluation",
+          "f1": 0.5,
+          "input_tokens": 4928,
+          "output_tokens": 582,
+          "model_s": 59.40787,
+          "other_s": 1.13,
+          "dollars": 0.00049
+        },
+        {
+          "id": "crit-16-bariatric-bmi-too-low",
+          "f1": 1.0,
+          "input_tokens": 4430,
+          "output_tokens": 465,
+          "model_s": 49.21836,
+          "other_s": 0.85,
+          "dollars": 0.00043
+        },
+        {
+          "id": "crit-17-vagus-all-met",
+          "f1": 1.0,
+          "input_tokens": 3170,
+          "output_tokens": 364,
+          "model_s": 37.46819,
+          "other_s": 0.59,
+          "dollars": 0.00031
+        },
+        {
+          "id": "crit-18-vagus-one-drug",
+          "f1": 0.667,
+          "input_tokens": 2683,
+          "output_tokens": 295,
+          "model_s": 30.77106,
+          "other_s": 0.94,
+          "dollars": 0.00026
+        },
+        {
+          "id": "crit-20-cpap-moderate-apnea",
+          "f1": 1.0,
+          "input_tokens": 9324,
+          "output_tokens": 765,
+          "model_s": 88.21747,
+          "other_s": 1.06,
+          "dollars": 0.00089
+        },
+        {
+          "id": "crit-21-cpap-mild-with-hypertension",
+          "f1": 1.0,
+          "input_tokens": 9860,
+          "output_tokens": 875,
+          "model_s": 98.03861,
+          "other_s": 1.31,
+          "dollars": 0.00095
+        },
+        {
+          "id": "crit-22-cpap-mild-without-symptoms",
+          "f1": 1.0,
+          "input_tokens": 10056,
+          "output_tokens": 897,
+          "model_s": 100.31885,
+          "other_s": 1.05,
+          "dollars": 0.00097
+        },
+        {
+          "id": "crit-23-bariatric-medicare",
+          "f1": 1.0,
+          "input_tokens": 4555,
+          "output_tokens": 335,
+          "model_s": 40.31068,
+          "other_s": 1.17,
+          "dollars": 0.00043
+        },
+        {
+          "id": "crit-24-acupuncture-metastatic",
+          "f1": 1.0,
+          "input_tokens": 4374,
+          "output_tokens": 427,
+          "model_s": 46.28526,
+          "other_s": 1.36,
+          "dollars": 0.00043
+        },
+        {
+          "id": "crit-25-lumbar-disc-over-60",
+          "f1": 1.0,
+          "input_tokens": 1658,
+          "output_tokens": 164,
+          "model_s": 17.69892,
+          "other_s": 1.49,
+          "dollars": 0.00016
+        },
+        {
+          "id": "pol-01-oxygen-blood-gas",
+          "f1": 1.0,
+          "input_tokens": 7400,
+          "output_tokens": 788,
+          "model_s": 83.02517,
+          "other_s": 1.24,
+          "dollars": 0.00073
+        },
+        {
+          "id": "pol-02-oxygen-high-hematocrit",
+          "f1": 1.0,
+          "input_tokens": 8398,
+          "output_tokens": 888,
+          "model_s": 93.77101,
+          "other_s": 1.33,
+          "dollars": 0.00082
+        },
+        {
+          "id": "pol-03-oxygen-not-low-enough",
+          "f1": 1.0,
+          "input_tokens": 9200,
+          "output_tokens": 960,
+          "model_s": 101.80496,
+          "other_s": 1.06,
+          "dollars": 0.0009
+        },
+        {
+          "id": "pol-04-cochlear-ear-infection",
+          "f1": 1.0,
+          "input_tokens": 6145,
+          "output_tokens": 441,
+          "model_s": 53.59495,
+          "other_s": 1.08,
+          "dollars": 0.00058
+        },
+        {
+          "id": "pol-05-sacral-nerve-neuropathy",
+          "f1": 0.889,
+          "input_tokens": 5603,
+          "output_tokens": 634,
+          "model_s": 65.55101,
+          "other_s": 1.27,
+          "dollars": 0.00056
+        },
+        {
+          "id": "pol-06-sacral-nerve-no-test",
+          "f1": 1.0,
+          "input_tokens": 5942,
+          "output_tokens": 675,
+          "model_s": 69.70706,
+          "other_s": 1.35,
+          "dollars": 0.00059
+        },
+        {
+          "id": "pol-07-spinal-cord-stimulator-screening",
+          "f1": 0.75,
+          "input_tokens": 5575,
+          "output_tokens": 475,
+          "model_s": 54.01252,
+          "other_s": 1.26,
+          "dollars": 0.00053
+        },
+        {
+          "id": "pol-08-medicare-vagus-seizures",
+          "f1": 1.0,
+          "input_tokens": 3489,
+          "output_tokens": 324,
+          "model_s": 35.72572,
+          "other_s": 1.37,
+          "dollars": 0.00034
+        },
+        {
+          "id": "pol-09-medicare-vagus-depression",
+          "f1": 1.0,
+          "input_tokens": 7673,
+          "output_tokens": 907,
+          "model_s": 92.55785,
+          "other_s": 0.98,
+          "dollars": 0.00077
+        },
+        {
+          "id": "pol-10-medicare-mri-aneurysm-clip",
+          "f1": 1.0,
+          "input_tokens": 3138,
+          "output_tokens": 272,
+          "model_s": 30.73561,
+          "other_s": 1.39,
+          "dollars": 0.0003
+        },
+        {
+          "id": "pol-11-acupuncture-after-surgery",
+          "f1": 1.0,
+          "input_tokens": 4392,
+          "output_tokens": 436,
+          "model_s": 46.9968,
+          "other_s": 1.4,
+          "dollars": 0.00043
+        },
+        {
+          "id": "pol-12-thoracic-mri-left-curve",
+          "f1": 1.0,
+          "input_tokens": 3899,
+          "output_tokens": 339,
+          "model_s": 38.26393,
+          "other_s": 1.23,
+          "dollars": 0.00037
+        },
+        {
+          "id": "pol-13-spondylitis-no-x-ray",
+          "f1": 0.667,
+          "input_tokens": 6436,
+          "output_tokens": 521,
+          "model_s": 60.38593,
+          "other_s": 1.19,
+          "dollars": 0.00061
+        },
+        {
+          "id": "pol-14-sacroiliac-four-weeks",
+          "f1": 1.0,
+          "input_tokens": 7521,
+          "output_tokens": 703,
+          "model_s": 77.34066,
+          "other_s": 1.48,
+          "dollars": 0.00073
+        },
+        {
+          "id": "pol-15-spinal-infection-dialysis",
+          "f1": 1.0,
+          "input_tokens": 5927,
+          "output_tokens": 487,
+          "model_s": 56.1285,
+          "other_s": 1.23,
+          "dollars": 0.00056
+        },
+        {
+          "id": "pol-16-radicular-pain-seven",
+          "f1": 0.8,
+          "input_tokens": 8029,
+          "output_tokens": 755,
+          "model_s": 82.8895,
+          "other_s": 1.57,
+          "dollars": 0.00078
+        },
+        {
+          "id": "pol-17-compression-fracture",
+          "f1": 1.0,
+          "input_tokens": 4530,
+          "output_tokens": 344,
+          "model_s": 40.8692,
+          "other_s": 1.48,
+          "dollars": 0.00043
+        },
+        {
+          "id": "pol-18-suspected-syrinx",
+          "f1": 1.0,
+          "input_tokens": 3980,
+          "output_tokens": 320,
+          "model_s": 37.18528,
+          "other_s": 1.26,
+          "dollars": 0.00038
+        },
+        {
+          "id": "pol-19-narcolepsy-causes-not-excluded",
+          "f1": 1.0,
+          "input_tokens": 2832,
+          "output_tokens": 274,
+          "model_s": 29.79052,
+          "other_s": 0.87,
+          "dollars": 0.00027
+        },
+        {
+          "id": "pol-20-insomnia-sleep-study",
+          "f1": 1.0,
+          "input_tokens": 3331,
+          "output_tokens": 310,
+          "model_s": 34.15625,
+          "other_s": 1.02,
+          "dollars": 0.00032
+        }
+      ]
+    },
+    "routed": {
+      "summary": {
+        "requirement_accuracy": {
+          "value": 1.0,
+          "ci95": [
+            0.9197,
+            1.0
+          ],
+          "n": 44
+        },
+        "critical_error_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.1431
+          ],
+          "n": 23
+        },
+        "criterion_f1": {
+          "value": 0.9289,
+          "true_positive": 98,
+          "false_positive": 5,
+          "false_negative": 10,
+          "expected": 108,
+          "found": 99,
+          "wrongly_met": 1,
+          "evidence_expected": 87,
+          "evidence_right": 87
+        },
+        "criteria_found": {
+          "value": 0.9167,
+          "ci95": [
+            0.8492,
+            0.9555
+          ],
+          "n": 108
+        },
+        "verdict_accuracy": {
+          "value": 0.9899,
+          "ci95": [
+            0.945,
+            0.9982
+          ],
+          "n": 99
+        },
+        "wrongly_met_rate": {
+          "value": 0.0101,
+          "ci95": [
+            0.0018,
+            0.055
+          ],
+          "n": 99
+        },
+        "failed_cases": {
+          "value": 0,
+          "n": 44
+        },
+        "dollars_per_1000_checks": 0.264,
+        "model_seconds_per_check": 40.5,
+        "latency_p50_s": 40.1,
+        "latency_p95_s": 71.4
+      },
+      "tasks": {
+        "Denials on qwen3.5-4b": {
+          "calls": 44,
+          "input_tokens": 15715,
+          "output_tokens": 389
+        },
+        "ExclusionCheck on qwen3.5-4b": {
+          "calls": 11,
+          "input_tokens": 4957,
+          "output_tokens": 825
+        },
+        "Exclusions on qwen3.5-4b": {
+          "calls": 23,
+          "input_tokens": 11048,
+          "output_tokens": 2702
+        },
+        "Judgement on qwen3.5-4b": {
+          "calls": 156,
+          "input_tokens": 102742,
+          "output_tokens": 11752
+        },
+        "Labels on qwen3.5-4b": {
+          "calls": 44,
+          "input_tokens": 39633,
+          "output_tokens": 2361
+        },
+        "SectionChoice on qwen3.5-4b": {
+          "calls": 36,
+          "input_tokens": 58151,
+          "output_tokens": 2328
+        },
+        "Subjects on qwen3.5-4b": {
+          "calls": 16,
+          "input_tokens": 17389,
+          "output_tokens": 2495
+        }
+      },
+      "cases": [
+        {
+          "id": "crit-01-lumbar-mri-demo",
+          "f1": 1.0,
+          "input_tokens": 6600,
+          "output_tokens": 527,
+          "model_s": 43.73323,
+          "other_s": 1.78,
+          "dollars": 0.0003
+        },
+        {
+          "id": "crit-02-lumbar-mri-no-reevaluation",
+          "f1": 1.0,
+          "input_tokens": 5444,
+          "output_tokens": 494,
+          "model_s": 38.65176,
+          "other_s": 1.54,
+          "dollars": 0.00025
+        },
+        {
+          "id": "crit-03-lumbar-mri-exactly-six-weeks",
+          "f1": 1.0,
+          "input_tokens": 5612,
+          "output_tokens": 493,
+          "model_s": 39.13825,
+          "other_s": 1.59,
+          "dollars": 0.00026
+        },
+        {
+          "id": "crit-04-lumbar-mri-two-days-short",
+          "f1": 1.0,
+          "input_tokens": 8371,
+          "output_tokens": 578,
+          "model_s": 51.53737,
+          "other_s": 1.27,
+          "dollars": 0.00038
+        },
+        {
+          "id": "crit-05-lumbar-mri-red-flag",
+          "f1": 1.0,
+          "input_tokens": 4672,
+          "output_tokens": 481,
+          "model_s": 35.65121,
+          "other_s": 1.14,
+          "dollars": 0.00022
+        },
+        {
+          "id": "crit-06-lumbar-mri-contradictory",
+          "f1": 1.0,
+          "input_tokens": 5738,
+          "output_tokens": 576,
+          "model_s": 43.14442,
+          "other_s": 1.55,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-07-lumbar-mri-november-guideline",
+          "f1": 1.0,
+          "input_tokens": 5765,
+          "output_tokens": 509,
+          "model_s": 40.31655,
+          "other_s": 1.23,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-08-epidural-all-met",
+          "f1": 1.0,
+          "input_tokens": 5446,
+          "output_tokens": 529,
+          "model_s": 40.17981,
+          "other_s": 0.66,
+          "dollars": 0.00026
+        },
+        {
+          "id": "crit-09-epidural-three-weeks",
+          "f1": 1.0,
+          "input_tokens": 4984,
+          "output_tokens": 508,
+          "model_s": 37.80935,
+          "other_s": 0.89,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-10-epidural-no-imaging",
+          "f1": 1.0,
+          "input_tokens": 4942,
+          "output_tokens": 522,
+          "model_s": 38.28556,
+          "other_s": 0.65,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-11-sleep-study-recent-negative-home-test",
+          "f1": 1.0,
+          "input_tokens": 3149,
+          "output_tokens": 243,
+          "model_s": 20.49897,
+          "other_s": 0.94,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-12-sleep-study-old-home-test",
+          "f1": 1.0,
+          "input_tokens": 6680,
+          "output_tokens": 632,
+          "model_s": 48.55082,
+          "other_s": 0.95,
+          "dollars": 0.00031
+        },
+        {
+          "id": "crit-13-sleep-study-high-bmi",
+          "f1": 1.0,
+          "input_tokens": 4462,
+          "output_tokens": 339,
+          "model_s": 28.81484,
+          "other_s": 0.95,
+          "dollars": 0.0002
+        },
+        {
+          "id": "crit-14-bariatric-all-met",
+          "f1": 1.0,
+          "input_tokens": 3626,
+          "output_tokens": 375,
+          "model_s": 27.74283,
+          "other_s": 0.78,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-15-bariatric-no-psych-evaluation",
+          "f1": 0.5,
+          "input_tokens": 4928,
+          "output_tokens": 490,
+          "model_s": 36.85009,
+          "other_s": 1.06,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-16-bariatric-bmi-too-low",
+          "f1": 1.0,
+          "input_tokens": 4430,
+          "output_tokens": 443,
+          "model_s": 33.23563,
+          "other_s": 0.76,
+          "dollars": 0.00021
+        },
+        {
+          "id": "crit-17-vagus-all-met",
+          "f1": 1.0,
+          "input_tokens": 3170,
+          "output_tokens": 348,
+          "model_s": 25.13043,
+          "other_s": 0.62,
+          "dollars": 0.00015
+        },
+        {
+          "id": "crit-18-vagus-one-drug",
+          "f1": 1.0,
+          "input_tokens": 2683,
+          "output_tokens": 318,
+          "model_s": 22.28981,
+          "other_s": 0.82,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-20-cpap-moderate-apnea",
+          "f1": 1.0,
+          "input_tokens": 9324,
+          "output_tokens": 800,
+          "model_s": 64.19586,
+          "other_s": 1.0,
+          "dollars": 0.00043
+        },
+        {
+          "id": "crit-21-cpap-mild-with-hypertension",
+          "f1": 1.0,
+          "input_tokens": 9860,
+          "output_tokens": 896,
+          "model_s": 70.06062,
+          "other_s": 1.38,
+          "dollars": 0.00046
+        },
+        {
+          "id": "crit-22-cpap-mild-without-symptoms",
+          "f1": 1.0,
+          "input_tokens": 10056,
+          "output_tokens": 790,
+          "model_s": 66.07022,
+          "other_s": 1.03,
+          "dollars": 0.00046
+        },
+        {
+          "id": "crit-23-bariatric-medicare",
+          "f1": 0.857,
+          "input_tokens": 6001,
+          "output_tokens": 461,
+          "model_s": 38.97408,
+          "other_s": 1.15,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-24-acupuncture-metastatic",
+          "f1": 1.0,
+          "input_tokens": 4374,
+          "output_tokens": 406,
+          "model_s": 31.45028,
+          "other_s": 1.41,
+          "dollars": 0.0002
+        },
+        {
+          "id": "crit-25-lumbar-disc-over-60",
+          "f1": 1.0,
+          "input_tokens": 1658,
+          "output_tokens": 147,
+          "model_s": 11.62159,
+          "other_s": 1.36,
+          "dollars": 8e-05
+        },
+        {
+          "id": "pol-01-oxygen-blood-gas",
+          "f1": 1.0,
+          "input_tokens": 7932,
+          "output_tokens": 870,
+          "model_s": 62.84817,
+          "other_s": 1.12,
+          "dollars": 0.00038
+        },
+        {
+          "id": "pol-02-oxygen-high-hematocrit",
+          "f1": 1.0,
+          "input_tokens": 9574,
+          "output_tokens": 952,
+          "model_s": 71.5932,
+          "other_s": 1.37,
+          "dollars": 0.00045
+        },
+        {
+          "id": "pol-03-oxygen-not-low-enough",
+          "f1": 1.0,
+          "input_tokens": 9785,
+          "output_tokens": 990,
+          "model_s": 73.91099,
+          "other_s": 1.03,
+          "dollars": 0.00046
+        },
+        {
+          "id": "pol-04-cochlear-ear-infection",
+          "f1": 1.0,
+          "input_tokens": 6145,
+          "output_tokens": 479,
+          "model_s": 40.21095,
+          "other_s": 1.11,
+          "dollars": 0.00028
+        },
+        {
+          "id": "pol-05-sacral-nerve-neuropathy",
+          "f1": 1.0,
+          "input_tokens": 6204,
+          "output_tokens": 731,
+          "model_s": 51.35359,
+          "other_s": 1.25,
+          "dollars": 0.0003
+        },
+        {
+          "id": "pol-06-sacral-nerve-no-test",
+          "f1": 1.0,
+          "input_tokens": 5942,
+          "output_tokens": 647,
+          "model_s": 46.87491,
+          "other_s": 1.32,
+          "dollars": 0.00028
+        },
+        {
+          "id": "pol-07-spinal-cord-stimulator-screening",
+          "f1": 0.0,
+          "input_tokens": 3357,
+          "output_tokens": 252,
+          "model_s": 21.54643,
+          "other_s": 0.93,
+          "dollars": 0.00015
+        },
+        {
+          "id": "pol-08-medicare-vagus-seizures",
+          "f1": 1.0,
+          "input_tokens": 4715,
+          "output_tokens": 546,
+          "model_s": 38.61295,
+          "other_s": 1.3,
+          "dollars": 0.00023
+        },
+        {
+          "id": "pol-09-medicare-vagus-depression",
+          "f1": 0.0,
+          "input_tokens": 7232,
+          "output_tokens": 875,
+          "model_s": 60.85736,
+          "other_s": 1.04,
+          "dollars": 0.00035
+        },
+        {
+          "id": "pol-10-medicare-mri-aneurysm-clip",
+          "f1": 1.0,
+          "input_tokens": 4580,
+          "output_tokens": 371,
+          "model_s": 30.57838,
+          "other_s": 1.5,
+          "dollars": 0.00021
+        },
+        {
+          "id": "pol-11-acupuncture-after-surgery",
+          "f1": 1.0,
+          "input_tokens": 4755,
+          "output_tokens": 452,
+          "model_s": 34.65217,
+          "other_s": 1.33,
+          "dollars": 0.00022
+        },
+        {
+          "id": "pol-12-thoracic-mri-left-curve",
+          "f1": 1.0,
+          "input_tokens": 3899,
+          "output_tokens": 325,
+          "model_s": 26.43012,
+          "other_s": 1.23,
+          "dollars": 0.00018
+        },
+        {
+          "id": "pol-13-spondylitis-no-x-ray",
+          "f1": 1.0,
+          "input_tokens": 5948,
+          "output_tokens": 470,
+          "model_s": 39.19819,
+          "other_s": 1.19,
+          "dollars": 0.00027
+        },
+        {
+          "id": "pol-14-sacroiliac-four-weeks",
+          "f1": 1.0,
+          "input_tokens": 7521,
+          "output_tokens": 661,
+          "model_s": 52.46468,
+          "other_s": 1.16,
+          "dollars": 0.00035
+        },
+        {
+          "id": "pol-15-spinal-infection-dialysis",
+          "f1": 1.0,
+          "input_tokens": 5927,
+          "output_tokens": 469,
+          "model_s": 39.08847,
+          "other_s": 1.47,
+          "dollars": 0.00027
+        },
+        {
+          "id": "pol-16-radicular-pain-seven",
+          "f1": 0.25,
+          "input_tokens": 8905,
+          "output_tokens": 606,
+          "model_s": 54.43931,
+          "other_s": 1.43,
+          "dollars": 0.0004
+        },
+        {
+          "id": "pol-17-compression-fracture",
+          "f1": 1.0,
+          "input_tokens": 4530,
+          "output_tokens": 311,
+          "model_s": 27.81196,
+          "other_s": 1.43,
+          "dollars": 0.0002
+        },
+        {
+          "id": "pol-18-suspected-syrinx",
+          "f1": 1.0,
+          "input_tokens": 3980,
+          "output_tokens": 308,
+          "model_s": 25.94651,
+          "other_s": 1.25,
+          "dollars": 0.00018
+        },
+        {
+          "id": "pol-19-narcolepsy-causes-not-excluded",
+          "f1": 1.0,
+          "input_tokens": 3398,
+          "output_tokens": 337,
+          "model_s": 25.37142,
+          "other_s": 0.91,
+          "dollars": 0.00016
+        },
+        {
+          "id": "pol-20-insomnia-sleep-study",
+          "f1": 1.0,
+          "input_tokens": 3331,
+          "output_tokens": 295,
+          "model_s": 23.33397,
+          "other_s": 1.01,
+          "dollars": 0.00015
+        }
+      ]
+    }
+  }
+}

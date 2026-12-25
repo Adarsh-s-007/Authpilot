@@ -160,6 +160,17 @@ class CriterionResult(BaseModel):
     evidence: list[str] = Field(description="FHIR references, such as 'Condition/abc'")
 
 
+class ModelCall(BaseModel):
+    """What one call used. `model` is the one that answered, which a fallback can change."""
+
+    task: str
+    model: str
+    input_tokens: int
+    output_tokens: int
+    seconds: float
+    cached: bool = False
+
+
 class CheckResult(BaseModel):
     """The answer shown to staff. It informs a human and never decides or submits anything."""
 
@@ -174,4 +185,10 @@ class CheckResult(BaseModel):
     model: str
     input_tokens: int = 0
     output_tokens: int = 0
+    calls: list[ModelCall] = Field(
+        default_factory=list, description="Every model call: the task, model, tokens and time"
+    )
+    from_cache: bool = Field(
+        default=False, description="The same question was answered before, under the same policies"
+    )
     human_review_required: bool = True

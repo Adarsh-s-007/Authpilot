@@ -46,6 +46,22 @@ def test_changed_dates_are_stored_without_embedding(index):
     assert index.search("72148", limit=5, scope=Scope("uhc", in_force_on=date(2027, 1, 1))) == []
 
 
+def test_the_fingerprint_changes_with_the_text_of_the_policies_in_scope_only(index):
+    december = Scope("uhc", in_force_on=date(2026, 12, 22))
+    before = index.fingerprint(december)
+    assert before == index.fingerprint(december)
+    assert before != index.fingerprint(Scope("uhc", in_force_on=date(2026, 11, 30)))
+
+    other_payer = make_policy("4", doc_id="cms/other", payer="cms")
+    index.upsert(chunk_pages(other_payer, [Page(locator="p. 1", number=1, text="New CMS text")]))
+    assert index.fingerprint(december) == before
+
+    # The same document and version, parsed again with another result.
+    page = Page(locator="p. 1", number=1, text="Lumbar MRI 72148 no longer needs authorization")
+    index.upsert(chunk_pages(make_policy("v2"), [page]))
+    assert index.fingerprint(december) != before
+
+
 def test_chunks_removed_from_the_corpus_are_deleted(index):
     [keep] = index.find(Scope(code="72148"))
     assert index.delete_except({keep.chunk_id}) == 2

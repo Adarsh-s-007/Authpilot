@@ -1,16 +1,14 @@
-"""Chat model access through any OpenAI-compatible endpoint.
+"""Chat model access through any OpenAI-compatible endpoint: the gateway or a model server."""
 
-The LiteLLM gateway planned for a later phase speaks the same protocol, so adding it only changes
-the base URL.
-"""
-
+import time
 from dataclasses import dataclass
 from typing import Generic, Protocol, TypeVar
 
-from openai import APIConnectionError, InternalServerError, OpenAI
+from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitError
 from pydantic import BaseModel, ValidationError
 
 from authpilot.config import Settings
+from authpilot.schemas import ModelCall
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -31,10 +29,13 @@ class LLMOutputError(RuntimeError):
 class Usage:
     input_tokens: int = 0
     output_tokens: int = 0
+    calls: tuple[ModelCall, ...] = ()
 
     def __add__(self, other: "Usage") -> "Usage":
         return Usage(
-            self.input_tokens + other.input_tokens, self.output_tokens + other.output_tokens
+            self.input_tokens + other.input_tokens,
+            self.output_tokens + other.output_tokens,
+            self.calls + other.calls,
         )
 
 
@@ -50,8 +51,10 @@ class ChatModel(Protocol):
 
 
 class OpenAICompatibleModel:
-    def __init__(self, settings: Settings):
-        if not settings.llm_base_url or not settings.llm_model:
+    def __init__(self, settings: Settings, name: str | None = None):
+        """`name` replaces the configured model."""
+        self._name = name or settings.llm_model
+        if not settings.llm_base_url or not self._name:
             raise LLMNotConfiguredError(
                 "Set AUTHPILOT_LLM_BASE_URL and AUTHPILOT_LLM_MODEL to an OpenAI-compatible "
                 "endpoint. See .env.example."
@@ -68,12 +71,16 @@ class OpenAICompatibleModel:
         # Sent only when set: some current hosted models reject sampling parameters.
         temperature = self._settings.llm_temperature
         extra = {} if temperature is None else {"temperature": temperature}
+        started = time.perf_counter()
         try:
-            response = self._create(system, user, schema, extra)
-        except (APIConnectionError, InternalServerError) as error:  # timeouts are the first kind
+            reply = self._create(system, user, schema, extra)
+        # A timeout is an APIConnectionError. The gateway's own limits give a RateLimitError.
+        except (APIConnectionError, InternalServerError, RateLimitError) as error:
             raise LLMUnavailableError(
                 f"The model at {self._settings.llm_base_url} did not answer: {error}"
             ) from error
+        seconds = round(time.perf_counter() - started, 3)
+        response = reply.parse()
         choice = response.choices[0]
         if choice.finish_reason != "stop" or not choice.message.content:
             raise LLMOutputError(f"model stopped with finish_reason={choice.finish_reason!r}")
@@ -82,12 +89,22 @@ class OpenAICompatibleModel:
         except ValidationError as error:
             raise LLMOutputError(f"output does not match {schema.__name__}: {error}") from error
         usage = response.usage
-        used = Usage(usage.prompt_tokens, usage.completion_tokens) if usage else Usage()
-        return LLMResult(output=output, model=response.model, usage=used)
+        tokens = (usage.prompt_tokens, usage.completion_tokens) if usage else (0, 0)
+        # The gateway says in its headers which model answered, and if the answer was in its cache.
+        model = reply.headers.get("x-litellm-model-name", response.model).removeprefix("openai/")
+        call = ModelCall(
+            task=schema.__name__,
+            model=model,
+            input_tokens=tokens[0],
+            output_tokens=tokens[1],
+            seconds=seconds,
+            cached="x-litellm-cache-key" in reply.headers,
+        )
+        return LLMResult(output=output, model=model, usage=Usage(*tokens, (call,)))
 
     def _create(self, system: str, user: str, schema: type[BaseModel], extra: dict):
-        return self._client.chat.completions.create(
-            model=self._settings.llm_model,
+        return self._client.chat.completions.with_raw_response.create(
+            model=self._name,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             max_tokens=self._settings.llm_max_tokens,
             response_format={

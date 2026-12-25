@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     lock_path: Path = Path("configs/corpus.lock.json")
     glossary_path: Path = Path("configs/glossary.yaml")
     payers_path: Path = Path("configs/payers.yaml")
+    routing_path: Path = Path("configs/routing.yaml")
+    costs_path: Path = Path("configs/costs.yaml")
     # Public domain names of HCPCS Level II codes. CMS publishes a new file every quarter.
     hcpcs_url: str = "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
 
@@ -32,10 +34,17 @@ class Settings(BaseSettings):
     top_k: int = 6
 
     fhir_base_url: str | None = None
+    # Keeps answers to questions without a patient for a day. Without it every question is new.
+    redis_url: str | None = None
 
     llm_base_url: str | None = None
     llm_model: str | None = None
+    # Does the tasks that configs/routing.yaml gives to `large`. Without it one model does them all.
+    llm_large_model: str | None = None
     llm_api_key: str | None = None
+    # The names under which `authpilot bench` finds each model on the model server.
+    bench_small_model: str = "qwen3.5-4b"
+    bench_large_model: str = "qwen3.5-9b"
     llm_temperature: float | None = None
     llm_max_tokens: int = 4096
     llm_timeout_s: float = 120.0

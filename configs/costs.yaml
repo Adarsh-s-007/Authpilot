@@ -1,0 +1,13 @@
+# What `authpilot bench` assumes about each model. Nothing here is spent: both run on a laptop.
+#
+# Prices are US dollars per million tokens. The 9B price is the one listed for the hosted model on
+# openrouter.ai on 2026-12-24. Nobody lists the 4B model, so its price is the same rate per
+# parameter (4.66 of 9.65 billion). That is an estimate, and so is every saving based on it.
+#
+# Speeds are tokens per second on an RTX 3050 laptop card at its full 85 W: the mean of six runs per
+# model, taken in turn on 2026-12-24 and 25. The 9B model does not fit the 6 GB card, so 28 of its
+# layers ran there and the rest on the processor. The laptop often holds the card at 25 W instead.
+# Then the 4B model reads 200.5 and writes 4.75 tokens per second, and the 9B model 113.7 and 3.02.
+models:
+  qwen3.5-4b: {input_price: 0.041, output_price: 0.060, input_speed: 317, output_speed: 23.0}
+  qwen3.5-9b: {input_price: 0.085, output_price: 0.125, input_speed: 281, output_speed: 13.9}
