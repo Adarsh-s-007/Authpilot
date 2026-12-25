@@ -33,6 +33,8 @@ from authpilot.codes import UnknownProcedureError
 from authpilot.drafting import RequestDraft
 from authpilot.fhir.record import PatientNotFoundError, PatientRecord, reference_of
 from authpilot.guardrails.injection import WARNING, was_screened
+from authpilot.ops import metrics
+from authpilot.ops.tracing import traced
 from authpilot.payers import Payer, PayerDirectory
 from authpilot.rag.llm import ChatModel, Usage
 from authpilot.schemas import (
@@ -116,8 +118,11 @@ class PriorAuthAgent:
         else:
             start = {"request": request}
         question = self._cacheable(**start) if self.cache else None
-        if question and (answer := await asyncio.to_thread(self.cache.find, question)):
-            return AgentResult(check=answer)
+        if question:
+            answer = await asyncio.to_thread(self.cache.find, question)
+            metrics.ANSWER_CACHE.labels("hit" if answer else "miss").inc()
+            if answer:
+                return AgentResult(check=answer)
         state = await self._graph.ainvoke(start)
         if back := state.get("question"):
             return AgentResult(question=back)
@@ -165,7 +170,7 @@ class PriorAuthAgent:
             ("check_criterion", self._check_criterion),
             ("draft_request", self._draft_request),
         ):
-            graph.add_node(name, step)
+            graph.add_node(name, traced(name, step))
         graph.add_conditional_edges(
             START,
             lambda state: "read_request" if "text" in state else "resolve_code",

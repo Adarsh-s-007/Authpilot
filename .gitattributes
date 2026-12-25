@@ -1,0 +1,3 @@
+# These run inside Linux containers or Bash, which cannot read Windows line endings.
+*.sh text eol=lf
+deploy/kind/vllm text eol=lf

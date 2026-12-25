@@ -14,7 +14,11 @@ spec:
   scaleTargetRef: {name: {{ $name }}}
   minReplicaCount: {{ $model.replicas }}
   maxReplicaCount: {{ $.Values.autoscaling.maxReplicas }}
-  cooldownPeriod: {{ $.Values.autoscaling.cooldownSeconds }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        # KEDA's own `cooldownPeriod` only applies to the last server, which is never stopped here.
+        scaleDown: {stabilizationWindowSeconds: {{ $.Values.autoscaling.cooldownSeconds }}}
   triggers:
     - type: prometheus
       metadata:

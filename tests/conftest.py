@@ -22,7 +22,7 @@ from authpilot.retrieval.embed import SparseVector
 from authpilot.retrieval.retriever import Retriever
 from authpilot.retrieval.rewrite import Glossary
 from authpilot.retrieval.store import PolicyIndex
-from authpilot.schemas import DocKind, LineOfBusiness, Page, PolicyVersion
+from authpilot.schemas import DocKind, LineOfBusiness, ModelCall, Page, PolicyVersion
 from authpilot.tools.client import Toolbox
 from authpilot.tools.servers import (
     code_lookup_server,
@@ -101,7 +101,10 @@ class ScriptedModel:
         self.calls.append((schema.__name__, user))
         answer = self.answers[schema.__name__]
         output = schema.model_validate(answer(user) if callable(answer) else answer)
-        return LLMResult(output, "fake", Usage(10, 5))
+        call = ModelCall(
+            task=schema.__name__, model="fake", input_tokens=10, output_tokens=5, seconds=0.1
+        )
+        return LLMResult(output, "fake", Usage(10, 5, (call,)))
 
 
 def make_policy(version="v2", start=date(2026, 12, 1), end=None, **changes) -> PolicyVersion:

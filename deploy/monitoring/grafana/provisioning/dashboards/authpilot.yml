@@ -1,0 +1,5 @@
+apiVersion: 1
+providers:
+  - name: authpilot
+    type: file
+    options: {path: /etc/grafana/dashboards}

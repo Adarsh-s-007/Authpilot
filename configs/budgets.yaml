@@ -1,0 +1,6 @@
+# Model tokens that each team may use per day (UTC). A full check takes about 6,200.
+# Answers from a cache are free. Leave a number out for no limit.
+
+default: 1000000
+teams: {}
+  # radiology: 300000

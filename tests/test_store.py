@@ -33,16 +33,40 @@ def test_only_changed_chunks_are_embedded_again(index, embedder):
         embedder.embedded.clear()
         return index.upsert(chunk_pages(policy or make_policy("v9", doc_id="uhc/other"), pages))
 
-    assert store("first page", "second page") == 2
-    assert store("first page", "second page") == 0
-    assert store("first page", "revised page") == 1
+    assert store("first page", "second page") == (2, 0)
+    assert store("first page", "second page") == (0, 0)
+    assert store("first page", "revised page") == (1, 0)
     assert embedder.embedded == ["revised page"]
+
+
+def test_a_new_version_embeds_only_the_text_that_no_version_has(index, embedder):
+    def store(version, *texts):
+        pages = [Page(locator=f"p. {n}", number=n, text=t) for n, t in enumerate(texts, start=1)]
+        policy = make_policy(version, doc_id="uhc/other", start=START[version], end=END[version])
+        embedder.embedded.clear()
+        return index.upsert(chunk_pages(policy, pages))
+
+    START = {"v1": date(2026, 11, 1), "v2": date(2026, 12, 1)}
+    END = {"v1": date(2026, 11, 30), "v2": None}
+    assert store("v1", "six weeks of therapy", "no fever") == (2, 0)
+    # The new version moves one page, repeats it, and changes the other.
+    assert store("v2", "no fever", "eight weeks of therapy", "no fever") == (1, 2)
+    assert embedder.embedded == ["eight weeks of therapy"]
+
+    def closest(query, day):
+        scope = Scope("uhc", in_force_on=day, doc_ids=("uhc/other",))
+        found = index.search(query, limit=1, scope=scope, hybrid=True)[0].chunk
+        return found.policy.version, found.text
+
+    assert closest("fever", date(2026, 12, 5)) == ("v2", "no fever")
+    assert closest("weeks of therapy", date(2026, 12, 5)) == ("v2", "eight weeks of therapy")
+    assert closest("weeks of therapy", date(2026, 11, 5)) == ("v1", "six weeks of therapy")
 
 
 def test_changed_dates_are_stored_without_embedding(index):
     closed = make_policy("v2", end=date(2026, 12, 31))
     page = Page(locator="p. 1", number=1, text="Lumbar MRI 72148 prior authorization required")
-    assert index.upsert(chunk_pages(closed, [page])) == 0
+    assert index.upsert(chunk_pages(closed, [page])) == (0, 0)
     assert index.search("72148", limit=5, scope=Scope("uhc", in_force_on=date(2027, 1, 1))) == []
 
 

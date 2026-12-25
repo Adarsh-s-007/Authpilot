@@ -21,6 +21,7 @@ spec:
   template:
     metadata:
       labels: {{- include "authpilot.labels" $labels | nindent 8 }}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8000"}
     spec:
       automountServiceAccountToken: false
       securityContext: {runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000}
@@ -40,6 +41,14 @@ spec:
             - {name: AUTHPILOT_LLM_TIMEOUT_S, value: "900"}
             - name: AUTHPILOT_LLM_API_KEY
               valueFrom: {secretKeyRef: {name: {{ .Values.secretName }}, key: gateway-key}}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.secretName }}, key: db-password}}
+            - name: AUTHPILOT_DATABASE_URL
+              value: postgresql+psycopg://authpilot:$(DB_PASSWORD)@{{ .Release.Name }}-postgres/authpilot
+            - {name: AUTHPILOT_REQUIRE_KEY, value: {{ .Values.api.requireKey | quote }}}
+            {{- with .Values.api.otlpEndpoint }}
+            - {name: AUTHPILOT_OTLP_ENDPOINT, value: {{ . | quote }}}
+            {{- end }}
           ports: [{name: http, containerPort: 8000}]
           startupProbe:
             httpGet: {path: /health, port: http}

@@ -1,4 +1,7 @@
-# Full stack: API, model gateway, answer cache, vector store and FHIR server.
+# Full stack: API, model gateway, answer cache, vector store, FHIR server and operations database.
+#
+# With dashboards, alerts and traces:
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
 services:
   api:
     build: .
@@ -11,6 +14,10 @@ services:
       AUTHPILOT_FHIR_BASE_URL: http://fhir:8080/fhir
       AUTHPILOT_DATA_DIR: /app/data
       AUTHPILOT_REDIS_URL: redis://redis:6379
+      # The audit log and the access keys. Create a key with
+      # `docker compose exec api authpilot users add <name> --team <team>`.
+      AUTHPILOT_DATABASE_URL: postgresql+psycopg://authpilot:${AUTHPILOT_DB_PASSWORD:?Set AUTHPILOT_DB_PASSWORD in .env. See .env.example.}@postgres/authpilot
+      AUTHPILOT_REQUIRE_KEY: ${AUTHPILOT_REQUIRE_KEY:-true}
       # Models are only reached through the gateway. It decides which server answers to a name.
       AUTHPILOT_LLM_BASE_URL: http://gateway:4000/v1
       AUTHPILOT_LLM_API_KEY: ${AUTHPILOT_GATEWAY_KEY:?Set AUTHPILOT_GATEWAY_KEY in .env. See .env.example.}
@@ -22,7 +29,12 @@ services:
       - app_data:/app/data
       # The image has no PDF layout model. `authpilot parse` on the host writes these files.
       - ./data/parsed:/app/data/parsed:ro
-    depends_on: [qdrant, fhir, gateway, redis]
+    depends_on:
+      qdrant: {condition: service_started}
+      fhir: {condition: service_started}
+      gateway: {condition: service_started}
+      redis: {condition: service_started}
+      postgres: {condition: service_healthy}
     # The API starts before Qdrant accepts connections, so let it retry.
     restart: on-failure
 
@@ -38,6 +50,7 @@ services:
     ports: ["127.0.0.1:${AUTHPILOT_FHIR_PORT:-8090}:8080"]
     environment:
       hapi.fhir.fhir_version: R4
+      JAVA_TOOL_OPTIONS: -Xmx768m
 
   # Version 1.108.33. The project's releases were tampered with twice in 2026, so the image is pinned
   # to a digest whose signature was checked (see docs/decisions.md). Never use a moving tag here.
@@ -66,6 +79,19 @@ services:
     command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     ports: ["127.0.0.1:6379:6379"]
 
+  # Holds who asked what. Not reachable from outside: use `docker compose exec`.
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: authpilot
+      POSTGRES_PASSWORD: ${AUTHPILOT_DB_PASSWORD:?Set AUTHPILOT_DB_PASSWORD in .env. See .env.example.}
+    volumes: ["postgres_data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "authpilot"]
+      interval: 3s
+      retries: 20
+
 volumes:
   app_data:
+  postgres_data:
   qdrant_data:

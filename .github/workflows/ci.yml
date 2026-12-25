@@ -11,6 +11,12 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env: {POSTGRES_PASSWORD: test}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,5 +27,11 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: helm lint deploy/helm/authpilot --strict
-      # Offline. The test that needs the downloaded policies skips itself here.
+      - name: Check the alert rules
+        run: >
+          docker run --rm -v "$PWD/deploy/monitoring:/w:ro" -w /w --entrypoint promtool
+          prom/prometheus:v3.17.0 test rules alerts.test.yml
+      # The test that needs the downloaded policies skips itself here.
       - run: pytest
+        env:
+          AUTHPILOT_TEST_DATABASE_URL: postgresql+psycopg://postgres:test@localhost:5432/postgres

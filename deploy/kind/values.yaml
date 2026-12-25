@@ -1,0 +1,24 @@
+# The chart on a laptop: stand-in model servers that need no GPU, and little memory.
+api:
+  image: autopilot-api:test
+  resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 1536Mi}}
+gateway:
+  resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 1Gi}}
+qdrant:
+  resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 512Mi}}
+fhir:
+  resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 1Gi}}
+vllm:
+  image: fake-vllm:test
+  storageAccessMode: ReadWriteMany
+autoscaling:
+  enabled: true
+  prometheusUrl: http://prometheus.monitoring:9090
+  queueLength: 2
+  maxReplicas: 3
+  cooldownSeconds: 30
+models:
+  small: &tiny
+    storage: 10Mi
+    resources: {requests: {cpu: 20m, memory: 32Mi}, limits: {memory: 128Mi}}
+  large: *tiny

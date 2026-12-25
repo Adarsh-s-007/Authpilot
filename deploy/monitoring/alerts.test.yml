@@ -1,0 +1,79 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+
+tests:
+  - name: nothing fires while all is well
+    interval: 1m
+    input_series:
+      - {series: 'authpilot_request_seconds_bucket{kind="lookup",le="1"}', values: "0+10x60"}
+      - {series: 'authpilot_request_seconds_bucket{kind="lookup",le="+Inf"}', values: "0+10x60"}
+      - {series: 'authpilot_requests_total{outcome="answered"}', values: "0+10x60"}
+      - {series: 'authpilot_requests_total{outcome="PatientNotFoundError"}', values: "0+10x60"}
+      - {series: authpilot_index_run_failed, values: "0x60"}
+      - {series: 'authpilot_store_up{store="index"}', values: "1x60"}
+      - {series: 'up{job="api"}', values: "1x60"}
+    alert_rule_test:
+      - {eval_time: 40m, alertname: LookupsAreSlow}
+      - {eval_time: 40m, alertname: RequestsFail}
+      - {eval_time: 40m, alertname: AnswersCannotBeLogged}
+      - {eval_time: 40m, alertname: IndexRunFailed}
+      - {eval_time: 40m, alertname: StoreIsDown}
+      - {eval_time: 40m, alertname: ApiIsDown}
+
+  - name: slow answers
+    interval: 1m
+    input_series:
+      - {series: 'authpilot_request_seconds_bucket{kind="lookup",le="2"}', values: "0+5x60"}
+      - {series: 'authpilot_request_seconds_bucket{kind="lookup",le="3"}', values: "0+10x60"}
+      - {series: 'authpilot_request_seconds_bucket{kind="lookup",le="+Inf"}', values: "0+10x60"}
+      - {series: 'authpilot_request_seconds_bucket{kind="full_check",le="30"}', values: "0x60"}
+      - {series: 'authpilot_request_seconds_bucket{kind="full_check",le="45"}', values: "0+10x60"}
+      - {series: 'authpilot_request_seconds_bucket{kind="full_check",le="+Inf"}', values: "0+10x60"}
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: LookupsAreSlow
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "p95 of a requirement lookup is 2.9 s. The target is 2 s."}
+      - eval_time: 40m
+        alertname: FullChecksAreSlow
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "p95 of a full check is 44.25 s. The target is 15 s."}
+
+  - name: failures
+    interval: 1m
+    input_series:
+      - {series: 'authpilot_requests_total{outcome="answered"}', values: "0+9x60"}
+      - {series: 'authpilot_requests_total{outcome="AuditError"}', values: "0+1x60"}
+      - {series: authpilot_index_run_failed, values: "1x60"}
+      - {series: 'authpilot_store_up{store="index"}', values: "0x60"}
+      - {series: 'up{job="api",instance="api:8000"}', values: "0x60"}
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: RequestsFail
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "10% of requests fail."}
+      - eval_time: 40m
+        alertname: AnswersCannotBeLogged
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "The audit database does not work, so answers are held back."
+      - eval_time: 40m
+        alertname: IndexRunFailed
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "The last update of the policy index failed. Answers may cite an old policy."
+      - eval_time: 40m
+        alertname: StoreIsDown
+        exp_alerts:
+          - exp_labels: {severity: critical, store: index}
+            exp_annotations: {summary: "The API cannot use its index store."}
+      - eval_time: 40m
+        alertname: ApiIsDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: api, instance: "api:8000"}
+            exp_annotations: {summary: "The API does not answer."}

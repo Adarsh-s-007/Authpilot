@@ -2,7 +2,8 @@
 
 Phase 1 (corpus, labels, baseline) comes first, then [Phase 2](#phase-2-retrieval-quality)
 (retrieval), [Phase 3](#phase-3-agent-and-tools) (agent and tools),
-[Phase 4](#phase-4-gateway-and-serving) (gateway and serving), and the [open points](#open-points).
+[Phase 4](#phase-4-gateway-and-serving) (gateway and serving),
+[Phase 5](#phase-5-operations) (operations), and the [open points](#open-points).
 
 # Phase 1: foundations
 
@@ -425,14 +426,15 @@ cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.
 ```
 
 The gateway needs a key, listens on this computer only, keeps prompts out of its logs, and has hard
-limits on calls and tokens per minute. **Budgets per team are not set up.** LiteLLM keeps those in a
-Postgres database, which nothing else here needs yet. The audit log of Phase 5 will need one.
+limits on calls and tokens per minute. Budgets per team are in the API, because LiteLLM needs a
+database of its own for them (see [Phase 5](#no-record-no-answer)).
 
 ## Two caches, for two kinds of question
 
 **The gateway's cache is exact.** The key is the whole prompt, and the prompt holds the policy text
 and the chart. A change in either is a new key. The saved answers are about patients, without their
-identifiers. They stay in Redis for a day at most, in memory only.
+identifiers. They stay in Redis for a day at most, in memory only. The gateway also keeps some in its
+own memory, so emptying Redis does not remove every answer. Restart the gateway as well.
 
 **The app's cache is semantic, and only for questions without a patient.** Two charts can differ in
 "40 days" and "42 days" and need opposite verdicts, and an embedding hardly sees that. So nothing
@@ -508,15 +510,162 @@ The gateway was tested with two fake model servers. When one failed or was slow,
 and that answer was not cached under the wrong model. Above the limit, calls went to the other model
 and then got a 429, which the API reports as a 503.
 
-## Kubernetes: written and validated, not run
+## Kubernetes: one chart for the whole stack
 
 `deploy/helm/authpilot` installs the whole stack: the API, the gateway, Redis, Qdrant, the FHIR
 server, and one vLLM server per model with prefix caching. With `autoscaling.enabled`, KEDA adds vLLM
 servers by the length of vLLM's queue. The chart passes `helm lint` and a strict check against the
 schemas of Kubernetes 1.34 and KEDA.
 
-**It has never run on a cluster.** vLLM needs a bigger GPU than this laptop has, and renting one costs
-money. Expect to adjust memory sizes and probes on the first installation.
+**It has never run with real vLLM servers.** They need a bigger GPU than this laptop has, and renting
+one costs money. Expect to adjust their memory sizes and probes on the first installation.
+[Phase 5](#autoscaling-on-a-real-cluster) tested the rest on a small cluster.
+
+# Phase 5: operations
+
+## The dashboard and the traces come with one more file
+
+`docker-compose.monitoring.yml` adds Prometheus, Grafana and Phoenix to the stack, and with
+`--profile gpu` the readings of an NVIDIA card. Grafana opens on the dashboard: latency against the
+targets, what came of the requests, the queue, which model answered, tokens, estimated price, the
+graphics card, verdicts and firing alerts. Everything runs on this computer, is free, and has its
+calls to the internet switched off.
+
+**Phoenix instead of Langfuse.** Langfuse needs Postgres, ClickHouse, Redis and an object store, more
+than this laptop has left. The spans are plain OpenTelemetry with the OpenInference names, so another
+collector only needs another address in `AUTHPILOT_OTLP_ENDPOINT`.
+
+A trace shows each step of the agent, each tool call, the chunks and policy versions that a search
+returned, and each model call with its tokens and price.
+
+- **Prompts and answers are left out**, because they hold facts from charts.
+  `AUTHPILOT_TRACE_CONTENT=true` adds them. Use that with synthetic patients only.
+- **Only AuthPilot's own spans are sent.** FastAPI and the MCP library also write spans when they find
+  a collector, and nobody here decides what is in those.
+- **Metrics name no user, team or patient.** Prometheus keeps no secrets, and anyone who can reach the
+  API can read `/metrics`.
+
+Two mistakes that the first test showed:
+
+- Prometheus cannot see the first event of a counter that did not exist before. The alert for an
+  answer that could not be logged would have missed the first one. Every counter now starts at zero.
+- `/metrics` failed as a whole when Qdrant was down, exactly when it is needed. A store that is down
+  is now a metric of its own.
+
+The alerts in `deploy/monitoring/alerts.yml` cover slow answers, failures, a failed index run, and a
+store or the API being down. They have their own tests, which CI runs. They show up in Grafana, and
+**nothing sends them to a person yet**: that needs Alertmanager and an address.
+
+## No record, no answer
+
+Every request to the API leaves a row: who asked, for which patient and code, what the answer and the
+verdicts were, which version of which policy each one cites, and the ID of the trace. Failed requests
+leave one too, because they may have opened a chart.
+
+```
+authpilot audit --policy uhc/spine-imaging --version V6.0.2026
+```
+
+lists every answer that rests on that version.
+
+- **If the row cannot be written, the answer is not given.** The caller gets a 503.
+- **The database refuses to change or delete rows.** A trigger does this, in Postgres and in SQLite.
+  The owner of the database can still remove the trigger, so give that role to someone else than the
+  API before real use.
+- **It holds patient numbers and verdicts**, but no names, no chart text and no messages. Protect it
+  like the charts.
+
+"Who" needs a name, so the API now has access keys: `authpilot users add <name> --team <team>`. Only a
+hash is stored. Docker and Kubernetes refuse callers without a key. `authpilot serve` on one computer
+lets them in and logs them as `anonymous`.
+
+**Teams have a daily token budget** in `configs/budgets.yaml`. Phase 4 left this open, because the
+gateway needs a database of its own for it. The audit log already knows the tokens of every answer, so
+the API adds them up and answers 429 above the limit. Tokens of a check that fails are not counted.
+
+## A new policy version embeds only what changed
+
+UHC publishes a new file for every version, so nothing in it had the ID of an old chunk, and all of it
+was embedded again. A chunk now takes its vectors from any stored chunk with the same text.
+
+Measured on this laptop with three real updates at once: the December list of codes, and new versions
+of the spine imaging guideline and the spinal fusion policy.
+
+| Step | Time |
+|---|---:|
+| `authpilot fetch`: download 3 files | 14 s |
+| `authpilot parse`: read them with Docling | 183 s |
+| `authpilot index`: 136 chunks embedded, 71 reused | 14 s |
+| **From the new entries in the manifest to searchable** | **3.5 min** (target 10 min) |
+
+- **How much is reused depends on the document.** Of the guideline's 87 chunks, 70 were unchanged. The
+  code list was reworded in almost every row ("required" became "required for all members"), so only 1
+  of 108 was.
+- **Reading the PDFs takes most of the time**, not embedding them. It needs the `ingest` extra and
+  happens once per file.
+- Old versions stay in the index, because a request can be about a past date of service.
+- A failed run is recorded and raises an alert, because answers would go on citing the old policy.
+- Someone still has to notice the new version and add it to `configs/corpus.yaml`. The project plan
+  also has a queue with a worker for bulk loads. For three files a month it would do nothing useful.
+
+## Load
+
+`loadtest/run.sh` steps through a number of callers who each wait for an answer and ask again at once.
+That is more load than the same number of people would make. The caches are emptied before every step.
+
+**Lookups**, in Docker, with codes whose rule needs no patient and no model (15 s per step):
+
+| Callers | Answers per minute | p50 | p95 (target 2 s) |
+|---:|---:|---:|---:|
+| 1 | 48 | 1.3 s | **1.5 s** |
+| 2 | 72 | 1.7 s | 2.4 s |
+| 4 | 83 | 2.9 s | 3.6 s |
+| 8 | 86 | 5.6 s | 6.8 s |
+
+**Full checks**, 8 per step, with the 4B model and the GPU at 82 to 85 W:
+
+| Callers | Answers per minute | p50 | p95 (target 15 s) |
+|---:|---:|---:|---:|
+| 1 | 3.0 | 18 s | 27 s |
+| 2 | 3.4 | 34 s | 39 s |
+| 4 | 3.5 | 64 s | 85 s |
+
+- **This laptop serves one person at a time.** More callers hardly get more answers per minute. They
+  only wait longer: for the processor in a lookup, which reranks, and for the model in a full check.
+- Nothing failed at any step. Calls wait in line instead of getting errors.
+- With 8 answers per step, p95 is close to the slowest single answer. Read it as a rough value.
+- **The full checks ran without Docker.** The model and the whole stack together leave Windows less
+  than 1 GB of memory. The step with one caller gave the same times in Docker (19 s and 27 s).
+- **Heat changes the result.** In one run the firmware cut the hot GPU from 80 to 30 W after a few
+  minutes, and checks took about twice as long. That run is not in the table.
+- The first run showed four callers faster than one. The gateway keeps answers in its own memory, not
+  only in Redis, and gave them again. The script now restarts it, and an answer from a cache counts as
+  failed.
+
+## Autoscaling on a real cluster
+
+`deploy/kind/test.sh` starts a throwaway Kubernetes cluster inside Docker, installs the whole chart, and
+sends load. vLLM needs a bigger GPU, so **stand-ins take its place**: they have vLLM's arguments, health
+check and queue metric, and answer one call at a time in three seconds. The test covers the chart, the
+probes and the scaling, and says nothing about vLLM's memory, speed or answers.
+
+| Time | Event | Servers |
+|---:|---|---:|
+| 0 s | 12 callers start | 1 |
+| 19 s | KEDA has added servers, and they answer | 3 |
+| 109 s | The callers have stopped | 3 |
+| 128 s | The extra servers are gone | 1 |
+
+A real model server takes minutes to load its weights, so more servers help against a busy hour and
+not against a short peak. For the same reason the chart waits ten minutes before it removes one (30
+seconds in this test).
+
+- All eight parts of the chart started, and the API refused a caller without a key.
+- A pod from outside the stack could not reach the model servers. Prompts hold patient data.
+- The chart set KEDA's `cooldownPeriod`, which only applies to the last server. The delay is now in
+  the settings of the autoscaler itself.
+- The two halves of the script, installing and scaling, passed in separate runs, because the laptop
+  ran short of memory between them.
 
 # Open points
 
@@ -534,7 +683,9 @@ money. Expect to adjust memory sizes and probes on the first installation.
   With both recorded, `authpilot bench --split heldout` scores them. Do not pick the routing by it.
 - **Some names stay in charts.** A person who is not the patient is hidden only after a cue such as
   "Dr." or "daughter".
-- **Budgets per team are not set up**, and the Kubernetes chart has never run on a cluster.
+- **The Kubernetes chart has never run with real vLLM servers**, only with stand-ins.
+- **Alerts reach nobody by themselves.** They show in Grafana. Sending them needs Alertmanager and an
+  address.
 - **Exclusions tied to a study are missed.** Medicare covers vagus nerve stimulation for depression
   only within an approved trial, and the agent does not report that (`pol-09`).
 - **Citation faithfulness is only partly measured.** The quotes and references cannot be invented,

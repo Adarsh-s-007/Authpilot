@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     payers_path: Path = Path("configs/payers.yaml")
     routing_path: Path = Path("configs/routing.yaml")
     costs_path: Path = Path("configs/costs.yaml")
+    budgets_path: Path = Path("configs/budgets.yaml")
     # Public domain names of HCPCS Level II codes. CMS publishes a new file every quarter.
     hcpcs_url: str = "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
 
@@ -37,6 +38,16 @@ class Settings(BaseSettings):
     # Keeps answers to questions without a patient for a day. Without it every question is new.
     redis_url: str | None = None
 
+    # The audit log and the access keys. Without it they are kept in a file in the data folder.
+    database_url: str | None = None
+    # Refuse callers without an access key. Without it they are logged as `anonymous`.
+    require_key: bool = False
+
+    # Where to send traces, such as http://127.0.0.1:6006/v1/traces. Without it there are none.
+    otlp_endpoint: str | None = None
+    # Adds prompts and model answers to the traces. They hold facts from patient charts.
+    trace_content: bool = False
+
     llm_base_url: str | None = None
     llm_model: str | None = None
     # Does the tasks that configs/routing.yaml gives to `large`. Without it one model does them all.
@@ -48,6 +59,10 @@ class Settings(BaseSettings):
     llm_temperature: float | None = None
     llm_max_tokens: int = 4096
     llm_timeout_s: float = 120.0
+
+    @property
+    def audit_url(self) -> str:
+        return self.database_url or f"sqlite:///{(self.data_dir / 'authpilot.db').as_posix()}"
 
     @property
     def raw_dir(self) -> Path:

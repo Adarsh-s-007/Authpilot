@@ -1,4 +1,4 @@
-"""Parse, chunk and index the corpus. Unchanged chunks are not embedded again."""
+"""Parse, chunk and index the corpus. Text that is already in the index is not embedded again."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -17,6 +17,7 @@ class IndexReport:
     documents: int = 0
     chunks: int = 0
     embedded: int = 0
+    reused: int = 0
     deleted: int = 0
 
 
@@ -47,12 +48,16 @@ def index_corpus(
     live_ids: set[str] = set()
     for doc in manifest.documents:
         chunks = build_chunks(doc, settings, chunking)
-        embedded = index.upsert(chunks)
+        stored = index.upsert(chunks)
         live_ids.update(chunk.chunk_id for chunk in chunks)
         report.documents += 1
         report.chunks += len(chunks)
-        report.embedded += embedded
-        log(f"index  {doc.key}: {len(chunks)} chunks, {embedded} embedded")
+        report.embedded += stored.embedded
+        report.reused += stored.reused
+        log(
+            f"index  {doc.key}: {len(chunks)} chunks, {stored.embedded} embedded, "
+            f"{stored.reused} reused"
+        )
     report.deleted = index.delete_except(live_ids)
     return report
 

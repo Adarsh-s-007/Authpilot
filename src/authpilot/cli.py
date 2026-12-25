@@ -14,7 +14,9 @@ from authpilot.schemas import LineOfBusiness, PARequest
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 patients_app = typer.Typer(no_args_is_help=True, help="Create and load synthetic patients.")
+users_app = typer.Typer(no_args_is_help=True, help="Give people access keys for the API.")
 app.add_typer(patients_app, name="patients")
+app.add_typer(users_app, name="users")
 
 GOLDEN_CASES = {
     "dev": Path("evals/golden/cases.yaml"),
@@ -94,21 +96,39 @@ def index(
     ] = Chunking.SECTIONS,
 ):
     """Chunk, embed and store the policies, parsing any that are new."""
+    import time
+    from datetime import UTC, datetime
+
     from authpilot.ingest.manifest import load_manifest
     from authpilot.ingest.pipeline import index_corpus
+    from authpilot.ops.audit import AuditLog, IndexRun
+    from authpilot.ops.database import open_database
     from authpilot.retrieval.factory import open_index
 
     settings = get_settings()
-    report = index_corpus(
-        load_manifest(settings.manifest_path),
-        settings,
-        open_index(settings, chunking),
-        chunking,
-        typer.echo,
-    )
+    log = AuditLog(open_database(settings.audit_url))
+    started = time.perf_counter()
+
+    def finish(**outcome) -> float:
+        seconds = round(time.perf_counter() - started, 1)
+        log.record_index_run(IndexRun(at=datetime.now(UTC), seconds=seconds, **outcome))
+        return seconds
+
+    try:
+        report = index_corpus(
+            load_manifest(settings.manifest_path),
+            settings,
+            open_index(settings, chunking),
+            chunking,
+            typer.echo,
+        )
+    except Exception as error:
+        finish(error=f"{type(error).__name__}: {error}")  # raises an alert
+        raise
+    seconds = finish(**vars(report))
     typer.echo(
-        f"{report.documents} documents, {report.chunks} chunks: "
-        f"{report.embedded} embedded, {report.deleted} removed"
+        f"{report.documents} documents, {report.chunks} chunks in {seconds} s: "
+        f"{report.embedded} embedded, {report.reused} reused, {report.deleted} removed"
     )
 
 
@@ -338,7 +358,8 @@ def bench(
 
     Run it with one model loaded, swap the model, and run it again until no case is waiting.
     """
-    from authpilot.evals.bench import NotRecordedError, Recorder, load_costs, record, score
+    from authpilot.costs import load_costs
+    from authpilot.evals.bench import NotRecordedError, Recorder, record, score
     from authpilot.evals.dataset import load_anchors
     from authpilot.evals.run import write_report
     from authpilot.rag.llm import LLMUnavailableError, OpenAICompatibleModel
@@ -442,6 +463,73 @@ def serve(host: str = "127.0.0.1", port: int = 8000):
     import uvicorn
 
     uvicorn.run("authpilot.api:create_app", factory=True, host=host, port=port)
+
+
+@app.command("audit")
+def show_audit(
+    patient: Annotated[str | None, typer.Option(help="Patient number")] = None,
+    user: Annotated[str | None, typer.Option(help="Who asked")] = None,
+    policy: Annotated[
+        str | None, typer.Option(help='An answer cites this policy, such as "uhc/spine-imaging"')
+    ] = None,
+    version: Annotated[str | None, typer.Option(help="And this version of it")] = None,
+    since: Annotated[datetime | None, typer.Option(formats=["%Y-%m-%d"])] = None,
+    limit: int = 20,
+):
+    """Show who asked what, which policy versions were cited, and what the answer was."""
+    from authpilot.ops.audit import AuditLog
+    from authpilot.ops.database import open_database
+
+    log = AuditLog(open_database(get_settings().audit_url))
+    found = log.find(
+        patient_id=patient,
+        user=user,
+        doc_id=policy,
+        version=version,
+        since=since.date() if since else None,
+        limit=limit,
+    )
+    for row in found:
+        verdicts = ", ".join(item["verdict"] for item in row["criteria"])
+        typer.echo(
+            f"#{row['id']} {row['at']:%Y-%m-%d %H:%M} {row['user']} ({row['team']}) "
+            f"{row['route']}: {row['outcome']}, {row['seconds']} s"
+        )
+        if row["code"]:
+            typer.echo(
+                f"   {row['payer']} {row['code']} on {row['date_of_service']}, "
+                f"patient {row['patient_id'] or 'none'}: {row['requirement'] or 'no answer'}"
+                + (f" [{verdicts}]" if verdicts else "")
+            )
+        for doc_id, cited in dict.fromkeys((c.doc_id, c.version) for c in row["cited"]):
+            typer.echo(f"   cites {doc_id} {cited}")
+
+
+@users_app.command("add")
+def add_user(name: str, team: Annotated[str, typer.Option(help="Its budget applies")]):
+    """Create an access key and show it once."""
+    from authpilot.ops.access import AccessKeys, DuplicateUserError
+    from authpilot.ops.database import open_database
+
+    try:
+        key = AccessKeys(open_database(get_settings().audit_url)).add(name, team)
+    except DuplicateUserError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+    typer.echo(f"The key of {name} is below. It is not stored, so save it now.")
+    typer.echo(key)
+
+
+@users_app.command("block")
+def block_user(name: str):
+    """Stop a key from working. The name stays in the audit log."""
+    from authpilot.ops.access import AccessKeys
+    from authpilot.ops.database import open_database
+
+    if not AccessKeys(open_database(get_settings().audit_url)).block(name):
+        typer.echo(f"There is no active user called {name!r}.", err=True)
+        raise typer.Exit(1)
+    typer.echo(f"The key of {name} no longer works.")
 
 
 @patients_app.command("build")

@@ -1,17 +1,29 @@
-"""HTTP API."""
+"""HTTP API. Every request is logged, and an answer that cannot be logged is not given."""
 
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+import asyncio
+import time
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import asynccontextmanager, contextmanager
+from typing import Annotated
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
+from sqlalchemy import Engine
 
 from authpilot import __version__
 from authpilot.agent.graph import AgentResult, PriorAuthAgent
+from authpilot.agent.intake import patient_numbers
 from authpilot.codes import UnknownProcedureError
 from authpilot.config import get_settings
 from authpilot.fhir.record import PatientNotFoundError
+from authpilot.ops import metrics
+from authpilot.ops.access import NOBODY, AccessKeys, Budgets, Caller
+from authpilot.ops.audit import AuditError, AuditLog, Entry
+from authpilot.ops.database import open_database
+from authpilot.ops.tracing import describe, span, start_tracing, trace_id
 from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError, LLMUnavailableError
 from authpilot.rag.pipeline import RAGPipeline
 from authpilot.schemas import CheckResult, PARequest, Retrieval
@@ -25,15 +37,42 @@ class RequestText(BaseModel):
     )
 
 
-def create_app(rag: RAGPipeline | None = None, agent: PriorAuthAgent | None = None) -> FastAPI:
+class OverBudgetError(RuntimeError):
+    pass
+
+
+# What each failure means to the caller. The text of the error is the message.
+STATUS = {
+    UnknownProcedureError: 422,
+    OverBudgetError: 429,
+    LLMOutputError: 502,
+    AuditError: 503,
+    LLMNotConfiguredError: 503,
+    LLMUnavailableError: 503,
+}
+
+
+def create_app(
+    rag: RAGPipeline | None = None,
+    agent: PriorAuthAgent | None = None,
+    database: Engine | None = None,
+) -> FastAPI:
+    settings = get_settings()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        settings = get_settings()
+        tracing = start_tracing(settings)
+        engine = database or open_database(settings.audit_url)
+        app.state.log = AuditLog(engine)
+        app.state.keys = AccessKeys(engine)
+        app.state.budgets = Budgets.load(settings.budgets_path)
         app.state.rag = rag or build_rag(settings)
         app.state.agent = agent or build_agent(settings, app.state.rag.retriever)
         if not agent:
             app.state.agent.cache = build_cache(settings, app.state.rag.retriever.index)
         yield
+        if tracing:
+            tracing.shutdown()  # sends what is still waiting
 
     app = FastAPI(
         title="AuthPilot",
@@ -42,10 +81,28 @@ def create_app(rag: RAGPipeline | None = None, agent: PriorAuthAgent | None = No
         lifespan=lifespan,
     )
 
+    def find_caller(
+        request: Request,
+        given: Annotated[
+            HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
+        ],
+    ) -> Caller:
+        caller = request.app.state.keys.find(given.credentials) if given else NOBODY
+        if caller is None or (caller is NOBODY and settings.require_key):
+            metrics.REQUESTS.labels(request.url.path.rsplit("/", 1)[-1], "refused").inc()
+            raise HTTPException(401, "Send your access key as a bearer token")
+        return caller
+
     @app.get("/health")
     def health(request: Request) -> dict:
         chunks = request.app.state.rag.retriever.index.count()
         return {"status": "ok" if chunks else "empty_index", "chunks": chunks}
+
+    @app.get("/metrics", include_in_schema=False)
+    def read_metrics(request: Request) -> Response:
+        state = request.app.state
+        metrics.look_at_stores(state.rag.retriever.index.count, state.log.last_index_run)
+        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     @app.exception_handler(PatientNotFoundError)
     def no_patient(_: Request, error: PatientNotFoundError) -> JSONResponse:
@@ -53,36 +110,109 @@ def create_app(rag: RAGPipeline | None = None, agent: PriorAuthAgent | None = No
             {"detail": f"No patient, or more than one, has the number {error}"}, 404
         )
 
-    @app.exception_handler(UnknownProcedureError)
-    def no_code(_: Request, error: UnknownProcedureError) -> JSONResponse:
-        return JSONResponse({"detail": str(error)}, 422)
+    for kind, status in STATUS.items():
+        app.add_exception_handler(kind, _failure(status))
 
-    @app.exception_handler(LLMNotConfiguredError)
-    @app.exception_handler(LLMUnavailableError)
-    def no_model(_: Request, error: Exception) -> JSONResponse:
-        return JSONResponse({"detail": str(error)}, 503)
-
-    @app.exception_handler(LLMOutputError)
-    def unusable_answer(_: Request, error: LLMOutputError) -> JSONResponse:
-        return JSONResponse({"detail": f"The model gave an unusable answer: {error}"}, 502)
-
-    # A plain function, so FastAPI runs it in a thread and a slow search blocks nobody.
+    # Plain functions, so FastAPI runs each in a thread and a slow search or database blocks nobody.
     @app.post("/v1/search")
-    def search(body: PARequest, request: Request) -> Retrieval:
-        return request.app.state.rag.retrieve(body)
+    def search(
+        body: PARequest, request: Request, caller: Annotated[Caller, Depends(find_caller)]
+    ) -> Retrieval:
+        with _logged(request, caller, "search") as entry:
+            entry.about(body)
+            found = request.app.state.rag.retrieve(body)
+            entry.searched(body, found)
+        return found
 
     @app.post("/v1/check")
-    async def check(body: PARequest, request: Request) -> CheckResult:
+    def check(
+        body: PARequest, request: Request, caller: Annotated[Caller, Depends(find_caller)]
+    ) -> CheckResult:
         """Check a structured request."""
-        return (await request.app.state.agent.run(body)).check
+        return _run(request, caller, "check", body).check
 
     @app.post("/v1/requests")
-    async def draft(body: RequestText, request: Request) -> AgentResult:
+    def draft(
+        body: RequestText, request: Request, caller: Annotated[Caller, Depends(find_caller)]
+    ) -> AgentResult:
         """Check a request written as a sentence, and draft it for a person to review.
 
         Nothing is submitted. If the text leaves out the payer or the procedure, the answer is a
         question.
         """
-        return await request.app.state.agent.run(body.text)
+        return _run(request, caller, "requests", body.text)
 
     return app
+
+
+def _failure(status: int) -> Callable[[Request, Exception], JSONResponse]:
+    def answer(_: Request, error: Exception) -> JSONResponse:
+        unusable = "The model gave an unusable answer: " if status == 502 else ""
+        return JSONResponse({"detail": f"{unusable}{error}"}, status)
+
+    return answer
+
+
+def _run(request: Request, caller: Caller, route: str, question: PARequest | str) -> AgentResult:
+    state = request.app.state
+    with _logged(request, caller, route) as entry:
+        if isinstance(question, PARequest):
+            entry.about(question)
+        elif len(numbers := patient_numbers(question)) == 1:
+            [entry.patient_id] = numbers
+        limit = state.budgets.of(caller.team)
+        if limit is not None and state.log.tokens_today(caller.team) >= limit:
+            raise OverBudgetError(
+                f"The team {caller.team!r} has used its {limit:,} model tokens for today (UTC)."
+            )
+        result = asyncio.run(state.agent.run(question))
+        if result.check:
+            entry.answer(result.check)
+        else:
+            entry.outcome = "question"
+    if result.check:
+        metrics.checked(result.check)
+    return result
+
+
+@contextmanager
+def _logged(request: Request, caller: Caller, route: str) -> Iterator[Entry]:
+    """Time, trace, count and log a request, also if it fails."""
+    entry = Entry(caller.user, caller.team, route)
+    started = time.perf_counter()
+    with metrics.IN_PROGRESS.track_inprogress(), span(f"POST /v1/{route}") as current:
+        entry.trace_id = trace_id()
+        try:
+            yield entry
+        except Exception as error:
+            entry.outcome = type(error).__name__
+            raise
+        finally:
+            entry.seconds = round(time.perf_counter() - started, 3)
+            try:
+                request.app.state.log.record(entry)
+            except AuditError:
+                entry.outcome = AuditError.__name__
+                raise
+            finally:
+                metrics.REQUESTS.labels(route, entry.outcome).inc()
+                describe(
+                    current,
+                    team=entry.team,
+                    payer=entry.payer,
+                    code=entry.code,
+                    outcome=entry.outcome,
+                    requirement=entry.requirement,
+                    from_cache=entry.from_cache,
+                )
+    metrics.REQUEST_SECONDS.labels(_kind(entry)).observe(entry.seconds)
+
+
+def _kind(entry: Entry) -> str:
+    if entry.route == "search":
+        return "search"
+    if entry.outcome == "question":
+        return "question"
+    if entry.from_cache:
+        return "cached"
+    return "full_check" if entry.patient_id else "lookup"

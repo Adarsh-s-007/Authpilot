@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Stands in for vLLM on a cluster without a GPU. It answers one request at a time, slowly.
+
+It takes the arguments of `vllm serve` and has the same health check and queue metric, so the Helm
+chart runs unchanged. The answers mean nothing.
+"""
+
+import argparse
+import json
+import os
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+parser = argparse.ArgumentParser()
+parser.add_argument("command", choices=["serve"])
+parser.add_argument("model")
+parser.add_argument("--served-model-name", required=True)
+options, _ = parser.parse_known_args()
+seconds = float(os.environ.get("FAKE_SECONDS", "3"))
+one_at_a_time, counting = threading.Lock(), threading.Lock()
+requests = {"running": 0, "waiting": 0}
+
+
+def count(state: str, change: int) -> None:
+    with counting:
+        requests[state] += change
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        name = f'{{model_name="{options.served_model_name}"}}'
+        lines = [f"vllm:num_requests_{state}{name} {n}\n" for state, n in requests.items()]
+        self.reply("".join(lines) if self.path == "/metrics" else "ok", "text/plain")
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        count("waiting", 1)
+        with one_at_a_time:
+            count("waiting", -1)
+            count("running", 1)
+            time.sleep(seconds)
+            count("running", -1)
+        message = {"role": "assistant", "content": "{}"}
+        choice = {"index": 0, "finish_reason": "stop", "message": message}
+        usage = {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+        about = {"id": "fake", "object": "chat.completion", "created": 0}
+        about |= {"model": options.served_model_name, "choices": [choice], "usage": usage}
+        self.reply(json.dumps(about), "application/json")
+
+    def reply(self, text: str, kind: str) -> None:
+        body = text.encode()
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_):
+        pass
+
+
+ThreadingHTTPServer(("", 8000), Handler).serve_forever()

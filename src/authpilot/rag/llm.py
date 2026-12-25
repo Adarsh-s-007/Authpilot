@@ -8,6 +8,8 @@ from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitErr
 from pydantic import BaseModel, ValidationError
 
 from authpilot.config import Settings
+from authpilot.costs import load_costs
+from authpilot.ops import metrics, tracing
 from authpilot.schemas import ModelCall
 
 T = TypeVar("T", bound=BaseModel)
@@ -66,8 +68,25 @@ class OpenAICompatibleModel:
             api_key=settings.llm_api_key or "not-needed",
             timeout=settings.llm_timeout_s,
         )
+        self._costs = load_costs(settings.costs_path)
 
     def generate(self, system: str, user: str, schema: type[T]) -> LLMResult[T]:
+        with tracing.span(schema.__name__, tracing.Kind.LLM) as span:
+            try:
+                result, answer = self._generate(system, user, schema)
+            except RuntimeError as error:
+                metrics.MODEL_FAILURES.labels(self._name, type(error).__name__).inc()
+                raise
+            [call] = result.usage.calls
+            costs = self._costs.get(call.model)
+            dollars = costs.dollars(call) if costs and not call.cached else None
+            metrics.model_answered(call, self._name, dollars)
+            tracing.describe_call(span, call, self._name, dollars)
+            if self._settings.trace_content:
+                tracing.add_content(span, system, user, answer)
+            return result
+
+    def _generate(self, system: str, user: str, schema: type[T]) -> tuple[LLMResult[T], str]:
         # Sent only when set: some current hosted models reject sampling parameters.
         temperature = self._settings.llm_temperature
         extra = {} if temperature is None else {"temperature": temperature}
@@ -100,7 +119,8 @@ class OpenAICompatibleModel:
             seconds=seconds,
             cached="x-litellm-cache-key" in reply.headers,
         )
-        return LLMResult(output=output, model=model, usage=Usage(*tokens, (call,)))
+        result = LLMResult(output=output, model=model, usage=Usage(*tokens, (call,)))
+        return result, choice.message.content
 
     def _create(self, system: str, user: str, schema: type[BaseModel], extra: dict):
         return self._client.chat.completions.with_raw_response.create(

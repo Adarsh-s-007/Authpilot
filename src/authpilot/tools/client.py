@@ -9,6 +9,8 @@ from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel
 
 from authpilot.guardrails.injection import screen
+from authpilot.ops import tracing
+from authpilot.schemas import Retrieval
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -25,12 +27,16 @@ class Toolbox:
 
     async def call(self, server: str, tool: str, returns: type[T], **arguments: Any) -> T:
         plain = {name: _to_json(value) for name, value in arguments.items()}
-        async with Client(self.servers[server]) as client:
-            result = await client.call_tool(tool, plain)
-        if result.is_error:
-            message = " ".join(getattr(part, "text", "") for part in result.content)
-            raise ToolCallError(f"{server}/{tool}: {message}")
-        return returns.model_validate(screen(result.structured_content))
+        with tracing.span(f"{server}/{tool}", tracing.Kind.TOOL) as span:
+            async with Client(self.servers[server]) as client:
+                result = await client.call_tool(tool, plain)
+            if result.is_error:
+                message = " ".join(getattr(part, "text", "") for part in result.content)
+                raise ToolCallError(f"{server}/{tool}: {message}")
+            found = returns.model_validate(screen(result.structured_content))
+            if isinstance(found, Retrieval):
+                tracing.describe_search(span, found)
+            return found
 
 
 def _to_json(value: Any) -> Any:

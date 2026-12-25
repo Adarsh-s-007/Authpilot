@@ -1,5 +1,7 @@
-{{- /* Qdrant keeps the policy index on disk. Redis and the FHIR server hold data that can be
-rebuilt. None of the three has a password, so the network policy lets in only AuthPilot's pods. */}}
+{{- /* Qdrant keeps the policy index on disk, and Postgres the audit log. Redis and the FHIR server
+hold data that can be rebuilt. Only Postgres has a password, so the network policy lets in only
+AuthPilot's pods. */}}
+{{- $postgres := dict "root" . "component" "postgres" }}
 {{- $qdrant := dict "root" . "component" "qdrant" }}
 {{- $redis := dict "root" . "component" "redis" }}
 {{- $fhir := dict "root" . "component" "fhir" }}
@@ -111,6 +113,51 @@ metadata:
 spec:
   selector: {{- include "authpilot.labels" $fhir | nindent 4 }}
   ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-postgres
+  labels: {{- include "authpilot.labels" $postgres | nindent 4 }}
+spec:
+  serviceName: {{ .Release.Name }}-postgres
+  replicas: 1
+  selector:
+    matchLabels: {{- include "authpilot.labels" $postgres | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "authpilot.labels" $postgres | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      # The user `postgres` of the image. As that user it needs none of root's rights.
+      securityContext: {runAsNonRoot: true, runAsUser: 70, runAsGroup: 70, fsGroup: 70}
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          env:
+            - {name: POSTGRES_USER, value: authpilot}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.secretName }}, key: db-password}}
+          ports: [{name: postgres, containerPort: 5432}]
+          readinessProbe:
+            exec: {command: [pg_isready, -U, authpilot]}
+          resources: {{- toYaml .Values.postgres.resources | nindent 12 }}
+          {{- include "authpilot.container" . | nindent 10 }}
+          volumeMounts: [{name: storage, mountPath: /var/lib/postgresql}]
+  volumeClaimTemplates:
+    - metadata: {name: storage}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: {{ .Values.postgres.storage }}}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-postgres
+  labels: {{- include "authpilot.labels" $postgres | nindent 4 }}
+spec:
+  selector: {{- include "authpilot.labels" $postgres | nindent 4 }}
+  ports: [{name: postgres, port: 5432, targetPort: postgres}]
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

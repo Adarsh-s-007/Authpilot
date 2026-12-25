@@ -1,0 +1,60 @@
+# The limits are the targets of the project. Check a change with:
+#   promtool test rules deploy/monitoring/alerts.test.yml
+#
+# Evaluation regressions are not here. They are caught before a change ships, in CI.
+groups:
+  - name: authpilot
+    rules:
+      - alert: LookupsAreSlow
+        expr: >
+          histogram_quantile(0.95, sum by (le) (
+            rate(authpilot_request_seconds_bucket{kind="lookup"}[15m]))) > 2
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 of a requirement lookup is {{ $value | humanize }} s. The target is 2 s."
+
+      - alert: FullChecksAreSlow
+        expr: >
+          histogram_quantile(0.95, sum by (le) (
+            rate(authpilot_request_seconds_bucket{kind="full_check"}[15m]))) > 15
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 of a full check is {{ $value | humanize }} s. The target is 15 s."
+
+      # Questions, unknown patients or codes, used-up budgets and wrong keys are not our failures.
+      - alert: RequestsFail
+        expr: >
+          sum(rate(authpilot_requests_total{outcome!~"answered|question|refused|PatientNotFoundError|UnknownProcedureError|OverBudgetError"}[10m]))
+          / sum(rate(authpilot_requests_total[10m])) > 0.05
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of requests fail."
+
+      - alert: AnswersCannotBeLogged
+        expr: sum(increase(authpilot_requests_total{outcome="AuditError"}[5m])) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "The audit database does not work, so answers are held back."
+
+      - alert: IndexRunFailed
+        expr: authpilot_index_run_failed == 1
+        labels: {severity: critical}
+        annotations:
+          summary: "The last update of the policy index failed. Answers may cite an old policy."
+
+      - alert: StoreIsDown
+        expr: authpilot_store_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "The API cannot use its {{ $labels.store }} store."
+
+      - alert: ApiIsDown
+        expr: up{job="api"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "The API does not answer."

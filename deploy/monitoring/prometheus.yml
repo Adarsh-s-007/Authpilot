@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files: [alerts.yml]
+
+scrape_configs:
+  - job_name: api
+    static_configs: [{targets: ["api:8000"]}]
+  # The model servers on this computer. Start llama.cpp with `--metrics`. vLLM needs no option.
+  - job_name: models
+    static_configs:
+      - {targets: ["host.docker.internal:8081"], labels: {tier: small}}
+      - {targets: ["host.docker.internal:8082"], labels: {tier: large}}
+  - job_name: gpu
+    static_configs: [{targets: ["gpu:9835"]}]

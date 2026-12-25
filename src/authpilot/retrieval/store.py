@@ -4,6 +4,7 @@ import hashlib
 import uuid
 from dataclasses import dataclass
 from datetime import date
+from typing import NamedTuple
 
 from qdrant_client import QdrantClient, models
 
@@ -28,6 +29,13 @@ def open_client(settings: Settings) -> QdrantClient:
         return QdrantClient(url=settings.qdrant_url)
     settings.qdrant_path.mkdir(parents=True, exist_ok=True)
     return QdrantClient(path=str(settings.qdrant_path))
+
+
+class Stored(NamedTuple):
+    """How many chunks were embedded, and how many took the vectors of a chunk with their text."""
+
+    embedded: int = 0
+    reused: int = 0
 
 
 class PolicyIndex:
@@ -59,41 +67,63 @@ class PolicyIndex:
     def count(self) -> int:
         return self.client.count(self._collection).count
 
-    def upsert(self, chunks: list[Chunk]) -> int:
-        """Store chunks and return how many had to be embedded."""
+    def upsert(self, chunks: list[Chunk]) -> "Stored":
+        """Store chunks. Only text that no stored chunk has, in any version, is embedded."""
         if not chunks:
-            return 0
+            return Stored()
         ids = [_point_id(chunk.chunk_id) for chunk in chunks]
         existing = {
             str(point.id): point.payload
             for point in self.client.retrieve(self._collection, ids=ids, with_payload=True)
         }
-        to_embed = []
+        changed = []
         for point_id, chunk in zip(ids, chunks, strict=True):
             stored = existing.get(point_id)
             if stored is None or stored["chunk"]["content_hash"] != chunk.content_hash:
-                to_embed.append((point_id, chunk))
+                changed.append((point_id, chunk))
             elif stored != (payload := _payload(chunk)):
                 # Same text, but dates or metadata changed.
                 self.client.overwrite_payload(self._collection, payload=payload, points=[point_id])
-        if to_embed:
-            texts = [chunk.search_text for _, chunk in to_embed]
+        if not changed:
+            return Stored()
+        vectors = self._vectors_of({chunk.content_hash for _, chunk in changed})
+        new = {c.content_hash: c.search_text for _, c in changed if c.content_hash not in vectors}
+        if new:
+            texts = list(new.values())
             dense = self.embedder.embed_documents(texts)
             sparse = self._sparse_encoder.encode_documents(texts)
-            self.client.upsert(
+            for content_hash, vector, terms in zip(new, dense, sparse, strict=True):
+                vectors[content_hash] = {DENSE: vector, BM25: _sparse_vector(terms)}
+        self.client.upsert(
+            self._collection,
+            points=[
+                models.PointStruct(
+                    id=point_id, vector=vectors[chunk.content_hash], payload=_payload(chunk)
+                )
+                for point_id, chunk in changed
+            ],
+        )
+        return Stored(embedded=len(new), reused=len(changed) - len(new))
+
+    def _vectors_of(self, hashes: set[str]) -> dict[str, dict]:
+        """Vectors of stored chunks with the same text, usually from an earlier policy version."""
+        same_text = models.FieldCondition(
+            key="chunk.content_hash", match=models.MatchAny(any=sorted(hashes))
+        )
+        found: dict[str, dict] = {}
+        offset = None
+        while True:
+            points, offset = self.client.scroll(
                 self._collection,
-                points=[
-                    models.PointStruct(
-                        id=point_id,
-                        vector={DENSE: vector, BM25: _sparse_vector(terms)},
-                        payload=_payload(chunk),
-                    )
-                    for (point_id, chunk), vector, terms in zip(
-                        to_embed, dense, sparse, strict=True
-                    )
-                ],
+                scroll_filter=models.Filter(must=[same_text]),
+                limit=1000,
+                offset=offset,
+                with_payload=["chunk.content_hash"],
+                with_vectors=True,
             )
-        return len(to_embed)
+            found |= {point.payload["chunk"]["content_hash"]: point.vector for point in points}
+            if offset is None:
+                return found
 
     def delete_except(self, chunk_ids: set[str]) -> int:
         """Remove chunks that are no longer in the corpus."""

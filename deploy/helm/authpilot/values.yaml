@@ -1,5 +1,7 @@
-# The Secret that holds the gateway's access key under `gateway-key`. Create it before installing:
-#   kubectl create secret generic authpilot --from-literal=gateway-key=sk-$(openssl rand -hex 32)
+# The Secret that holds the gateway's access key and the database password. Create it before
+# installing:
+#   kubectl create secret generic authpilot --from-literal=gateway-key=sk-$(openssl rand -hex 32) \
+#     --from-literal=db-password=$(openssl rand -hex 24)
 secretName: authpilot
 
 api:
@@ -7,6 +9,10 @@ api:
   image: authpilot:0.1.0
   replicas: 1 # the data volume is mounted by one node at a time
   storage: 5Gi
+  # Callers need an access key: `authpilot users add <name> --team <team>` in the API pod.
+  requireKey: true
+  # An OTLP collector for traces, such as http://phoenix.monitoring:6006/v1/traces. Empty: none.
+  otlpEndpoint: ""
   resources:
     requests: {cpu: "1", memory: 1Gi}
     limits: {memory: 2Gi}
@@ -25,6 +31,14 @@ redis:
   resources:
     requests: {cpu: 100m, memory: 128Mi}
     limits: {memory: 384Mi}
+
+# The audit log and the access keys. Back up its volume.
+postgres:
+  image: postgres:18.7-alpine
+  storage: 10Gi
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 512Mi}
 
 qdrant:
   image: qdrant/qdrant:v1.21.0
@@ -60,7 +74,8 @@ autoscaling:
   # Waiting requests per server that call for another server.
   queueLength: 5
   maxReplicas: 3
-  cooldownSeconds: 600 # loading a model takes minutes, so do not stop a server too soon
+  # Loading a model takes minutes, so a server stops only after the queue was short for this long.
+  cooldownSeconds: 600
 
 # One vLLM server per tier. `revision` is a commit, so the weights cannot change by themselves.
 models:

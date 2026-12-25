@@ -5,3 +5,6 @@ Then load the policies. Parse them on a workstation first, because the image has
   kubectl cp data/parsed <api pod>:/app/data/parsed
   kubectl exec deploy/{{ .Release.Name }}-api -- authpilot fetch
   kubectl exec deploy/{{ .Release.Name }}-api -- authpilot index
+
+Give each caller a key. It is shown once:
+  kubectl exec deploy/{{ .Release.Name }}-api -- authpilot users add <name> --team <team>

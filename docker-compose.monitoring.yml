@@ -1,0 +1,63 @@
+# Dashboards, alerts and traces, on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+#
+#   http://127.0.0.1:3000  Grafana: the dashboard and the alerts
+#   http://127.0.0.1:6006  Phoenix: the trace of every request
+#   http://127.0.0.1:9090  Prometheus
+#
+# None of them has a login, so they are reachable from this computer only.
+services:
+  api:
+    environment:
+      AUTHPILOT_OTLP_ENDPOINT: http://phoenix:6006/v1/traces
+      # `true` adds prompts and model answers to the traces. They hold facts from patient charts.
+      AUTHPILOT_TRACE_CONTENT: ${AUTHPILOT_TRACE_CONTENT:-false}
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  grafana:
+    # Not the `-slim` image. It downloads the Prometheus plugin at every start.
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true" # can look, but not change anything
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/authpilot.json
+    volumes:
+      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on: [prometheus]
+
+  phoenix:
+    image: arizephoenix/phoenix:version-23.3.0-nonroot
+    ports: ["127.0.0.1:6006:6006"]
+    environment:
+      PHOENIX_ENABLE_AUTH: "false"
+      PHOENIX_ALLOW_EXTERNAL_RESOURCES: "false" # no telemetry and no other calls to the internet
+      PHOENIX_TELEMETRY_ENABLED: "false"
+      PHOENIX_DISABLE_AGENT_ASSISTANT: "true"
+      PHOENIX_DEFAULT_RETENTION_POLICY_DAYS: "15"
+    volumes: ["phoenix_data:/home/nonroot"]
+
+  # Needs an NVIDIA card. Start it with `--profile gpu`.
+  gpu:
+    image: utkuozdemir/nvidia_gpu_exporter:2.2.0
+    profiles: [gpu]
+    gpus: all
+
+volumes:
+  phoenix_data:
+  prometheus_data:
