@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Latency against load, on the running Compose stack.
 #
-#   KEY=<access key> loadtest/run.sh lookup 1 2 4 8   # codes whose rule needs no patient and no model
-#   KEY=<access key> loadtest/run.sh check 1 2 4      # full checks, which wait for the model
+#   KEY=<access key> bash loadtest/run.sh lookup 1 2 4 8   # codes whose rule needs no patient and no model
+#   KEY=<access key> bash loadtest/run.sh check 1 2 4      # full checks, which wait for the model
 #
 # The numbers are how many callers ask at the same time. Every step asks the same questions, so the
 # caches are emptied before it. The gateway also keeps answers in its own memory, so it restarts.

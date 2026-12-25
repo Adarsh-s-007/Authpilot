@@ -2,11 +2,11 @@
 
 import math
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
-from authpilot.evals.dataset import GoldCriterion, Source
-from authpilot.schemas import Chunk, CriterionResult, RequirementStatus, Verdict
+from authpilot.evals.dataset import Expected, GoldCriterion, Source, states
+from authpilot.schemas import CheckResult, Chunk, CriterionResult, RequirementStatus, Verdict
 
 NEEDS_AUTHORIZATION = {RequirementStatus.REQUIRED, RequirementStatus.CONDITIONAL}
 
@@ -66,17 +66,13 @@ class CriterionCounts:
         return 2 * self.true_positive / total if total else 1.0
 
 
-def score_criteria(
+def pair_criteria(
     gold: Sequence[GoldCriterion],
     predicted: Sequence[CriterionResult],
     similarity: Callable[[str, str], float],
     threshold: float,
-) -> CriterionCounts:
-    """Pair criteria one to one by wording, best match first, then compare verdicts.
-
-    A pair counts only if the verdicts agree. Optional gold criteria are never scored, whether or
-    not the model reported them.
-    """
+) -> dict[int, int]:
+    """Positions of the labels and of the reported criteria that say the same, best match first."""
     pairs = sorted(
         (
             (similarity(g.text, p.criterion), gi, pi)
@@ -85,19 +81,29 @@ def score_criteria(
         ),
         reverse=True,
     )
-    matched_gold: dict[int, int] = {}
-    matched_predicted: set[int] = set()
+    matched: dict[int, int] = {}
     for score, gi, pi in pairs:
-        if score >= threshold and gi not in matched_gold and pi not in matched_predicted:
-            matched_gold[gi] = pi
-            matched_predicted.add(pi)
+        if score >= threshold and gi not in matched and pi not in matched.values():
+            matched[gi] = pi
+    return matched
 
-    counts = CriterionCounts(false_positive=len(predicted) - len(matched_predicted))
+
+def score_criteria(
+    gold: Sequence[GoldCriterion],
+    predicted: Sequence[CriterionResult],
+    pairs: Mapping[int, int],
+) -> CriterionCounts:
+    """Compare the verdicts of paired criteria.
+
+    A pair counts only if the verdicts agree. Optional gold criteria are never scored, whether or
+    not the model reported them.
+    """
+    counts = CriterionCounts(false_positive=len(predicted) - len(pairs))
     for gi, criterion in enumerate(gold):
         if criterion.optional:
             continue
         counts.expected += 1
-        pi = matched_gold.get(gi)
+        pi = pairs.get(gi)
         if pi is None:
             counts.false_negative += 1
             continue
@@ -113,6 +119,42 @@ def score_criteria(
             counts.false_negative += 1
             counts.wrongly_met += answer.verdict is Verdict.MET
     return counts
+
+
+def supported_claims(
+    expected: Expected,
+    result: CheckResult,
+    pairs: Mapping[int, int],
+    chunks: Mapping[str, Chunk],
+) -> tuple[int, int]:
+    """How many claims of an answer rest on what they cite, and how many claims it makes.
+
+    The answer about authorization needs a source that the label names. A criterion must stand in
+    the section that it cites. A verdict that says what the chart shows needs a chart entry, and one
+    that the label names, if there is a label. Whether the explanation in words follows from its
+    source is not checked: that takes a person or a judge model.
+    """
+    sections: dict[str, str] = {}
+    for chunk in chunks.values():
+        sections[chunk.section_id] = f"{sections.get(chunk.section_id, '')}\n{chunk.text}"
+
+    def cited(citations) -> list[Chunk]:
+        return [chunks[c.chunk_id] for c in citations if c.chunk_id in chunks]
+
+    claims = []
+    if result.requirement.status is not RequirementStatus.NOT_FOUND:
+        found = cited(result.requirement.citations)
+        claims.append(any(source.matches(chunk) for source in expected.sources for chunk in found))
+    labels = {pi: (expected.criteria or [])[gi] for gi, pi in pairs.items()}
+    for number, criterion in enumerate(result.criteria):
+        texts = [sections[chunk.section_id] for chunk in cited(criterion.citations)]
+        holds = any(states(text, criterion.criterion) for text in texts)
+        if criterion.verdict is not Verdict.MISSING_EVIDENCE:
+            holds &= bool(criterion.evidence)
+            if number in labels and labels[number].evidence:
+                holds &= bool(set(labels[number].evidence) & set(criterion.evidence))
+        claims.append(holds)
+    return sum(claims), len(claims)
 
 
 def mean(values: Sequence[float]) -> float:

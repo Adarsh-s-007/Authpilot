@@ -24,7 +24,7 @@ from authpilot.evals.dataset import GoldenCase
 from authpilot.evals.run import Checker, run_answers
 from authpilot.rag.llm import ChatModel, LLMOutputError, LLMResult, T, Usage
 from authpilot.retrieval.embed import Embedder
-from authpilot.schemas import ModelCall
+from authpilot.schemas import Chunk, ModelCall
 
 
 class NotRecordedError(RuntimeError):
@@ -40,6 +40,7 @@ class Recorder:
     """Every model call so far, on disk, by model, prompt and answer format."""
 
     path: Path
+    asked: int = 0  # how many answers were not saved yet
     _calls: dict[str, dict] = field(default_factory=dict)
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
@@ -61,6 +62,7 @@ class Recorder:
             if key not in self._calls:
                 if live is None:
                     raise NotRecordedError(name)
+                self.asked += 1
                 self._calls[key] = row = {"key": key, **_ask(live, system, user, schema)}
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 with self.path.open("a", encoding="utf-8") as file:
@@ -115,11 +117,14 @@ def score(
     plans: Mapping[str, Checker],
     embedder: Embedder,
     anchors: dict[str, list[str]],
+    chunks: Mapping[str, Chunk],
     costs: Mapping[str, ModelCosts],
 ) -> dict:
     """Quality, time and cost of each plan. Needs a complete recording."""
     return {
-        name: _score_plan(run_answers(cases, checker, embedder, anchors, log=lambda _: None), costs)
+        name: _score_plan(
+            run_answers(cases, checker, embedder, anchors, chunks, log=lambda _: None), costs
+        )
         for name, checker in plans.items()
     }
 

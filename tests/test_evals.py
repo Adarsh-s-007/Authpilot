@@ -73,6 +73,10 @@ def test_critical_error(expected, predicted, critical):
     assert result is critical
 
 
+def pair_equal(gold, answers):
+    return metrics.pair_criteria(gold, answers, lambda x, y: float(x == y), threshold=0.5)
+
+
 def test_criteria_are_paired_once_and_need_the_same_verdict():
     def predicted(name, verdict):
         return CriterionResult(
@@ -92,7 +96,7 @@ def test_criteria_are_paired_once_and_need_the_same_verdict():
         predicted("a", "met"),
         predicted("z", "met"),
     ]
-    counts = metrics.score_criteria(gold, answers, lambda x, y: float(x == y), threshold=0.5)
+    counts = metrics.score_criteria(gold, answers, pair_equal(gold, answers))
     # a is right, b has the wrong verdict, c is missing, d is optional, second a and z are extra.
     assert (counts.true_positive, counts.false_positive, counts.false_negative) == (1, 3, 2)
     assert counts.f1 == pytest.approx(2 / 7)
@@ -107,7 +111,7 @@ def test_a_right_verdict_still_needs_the_right_chart_entry():
 
     gold = [GoldCriterion(text="a", verdict="met", evidence=["Procedure/1", "Procedure/2"])]
     for given, right in ((answer("Procedure/2"), 1), (answer("Condition/1"), 0)):
-        counts = metrics.score_criteria(gold, [given], lambda x, y: float(x == y), threshold=0.5)
+        counts = metrics.score_criteria(gold, [given], pair_equal(gold, [given]))
         assert (counts.true_positive, counts.evidence_right) == (1, right)
 
 
@@ -119,7 +123,7 @@ def test_a_quoted_criterion_is_matched_by_its_phrase_and_others_by_meaning(embed
 
 
 def test_reporting_no_criteria_is_right_when_none_are_published():
-    assert metrics.score_criteria([], [], lambda x, y: 0.0, threshold=0.5).f1 == 1.0
+    assert metrics.score_criteria([], [], {}).f1 == 1.0
 
 
 def test_bootstrap_interval_is_repeatable_and_contains_the_mean():
@@ -193,7 +197,11 @@ def test_saved_baselines_contain_no_generated_text():
         "id": "a",
         "predicted": "required",
         "warnings": [quote],
-        "result": {"criteria": [{"criterion": quote}], "retrieved": ["uhc/x@v1#1.0"]},
+        "result": {
+            "criteria": [{"criterion": quote}],
+            "retrieved": ["uhc/x@v1#1.0"],
+            "calls": [{"task": "Judgement"}],
+        },
     }
     report = {
         "answer": {
@@ -208,9 +216,10 @@ def test_saved_baselines_contain_no_generated_text():
         {
             "id": "a",
             "predicted": "required",
+            "calls": [{"task": "Judgement"}],
             "warnings": 1,
             "criteria_reported": 1,
             "retrieved": ["uhc/x@v1#1.0"],
         },
-        {"id": "b", "failed": True},
+        {"id": "b", "failed": True, "calls": []},
     ]

@@ -4,7 +4,7 @@
 #
 # Needs docker, kind, kubectl and helm, 6 GB of memory and 8 GB of disk, but no GPU. The model
 # servers are stand-ins (see `vllm`), so this tests the chart and not the answers.
-#   docker compose build api && deploy/kind/test.sh
+#   docker compose build api && bash deploy/kind/test.sh
 #   kind delete cluster --name authpilot
 set -euo pipefail
 cd "$(dirname "$0")/../.."

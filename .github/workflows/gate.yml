@@ -1,0 +1,252 @@
+name: Evaluation gate
+
+# Scores the golden cases before and after a change, and blocks the change if the answers get worse.
+# "Phase 6" in docs/decisions.md explains it. configs/gate.yaml has the limits.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # GitHub deletes a cache that nobody used for a week. Without the saved policies and model
+    # calls, the next pull request would wait an hour.
+    - cron: "17 3 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scope:
+    name: Find what changed
+    runs-on: ubuntu-24.04
+    outputs:
+      relevant: ${{ steps.look.outputs.relevant }}
+      before: ${{ steps.look.outputs.before }}
+      sides: ${{ steps.look.outputs.sides }}
+      before_policies: ${{ steps.look.outputs.before_policies }}
+      after_policies: ${{ steps.look.outputs.after_policies }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0}
+      - id: look
+        env:
+          EVENT: ${{ github.event_name }}
+          PUSHED_ONTO: ${{ github.event.before }}
+        run: |
+          # For a pull request, HEAD is the merge and its first parent is the target branch.
+          before=$(git rev-parse HEAD^1)
+          if [ "$EVENT" = push ] && git cat-file -e "$PUSHED_ONTO^{commit}" 2>/dev/null; then
+            before=$PUSHED_ONTO
+          fi
+          after=$(git rev-parse HEAD)
+          git diff --name-only "$before" "$after" | tee changed.txt
+          relevant='^(src/|configs/|evals/golden/|pyproject\.toml|\.github/(workflows/gate\.yml|scripts/gate\.sh))'
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ] ||
+            grep -qE "$relevant" changed.txt; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          fi
+          # The parsed and embedded policies can be reused until one of these files changes.
+          policies() {
+            git ls-tree -r "$1" -- configs/corpus.yaml configs/corpus.lock.json \
+              src/authpilot/ingest src/authpilot/retrieval | sha256sum | cut -c1-16
+          }
+          side() { echo "{\"name\": \"$1\", \"commit\": \"$2\", \"policies\": \"$(policies "$2")\"}"; }
+          sides=$(side after "$after")
+          if git cat-file -e "$before:configs/gate.yaml" 2>/dev/null; then
+            sides="$(side before "$before"), $sides"
+            echo "before=$before" >> "$GITHUB_OUTPUT"
+            echo "before_policies=$(policies "$before")" >> "$GITHUB_OUTPUT"
+          fi
+          echo "after_policies=$(policies "$after")" >> "$GITHUB_OUTPUT"
+          echo "sides=[$sides]" >> "$GITHUB_OUTPUT"
+
+  policies:
+    name: Policies (${{ matrix.side.name }})
+    needs: scope
+    if: needs.scope.outputs.relevant == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        side: ${{ fromJSON(needs.scope.outputs.sides) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.side.commit }}
+      # The policies are copyrighted. A cache is private to this repository's workflows, but anyone
+      # can download an artifact, so they must never be in one.
+      - id: saved
+        uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: policies-${{ matrix.side.policies }}
+          restore-keys: policies- # older ones save most of the work
+      - if: steps.saved.outputs.cache-hit != 'true'
+        uses: actions/setup-python@v7
+        with: {python-version: "3.11"}
+      - name: Download, parse and embed the policies
+        if: steps.saved.outputs.cache-hit != 'true'
+        run: |
+          pip install -q uv==0.14.0
+          uv pip install --system -q .
+          authpilot fetch
+          # Docling and PyTorch are large, and only new policies need them.
+          authpilot parse || {
+            uv pip install --system -q --torch-backend cpu ".[ingest]"
+            authpilot parse
+          }
+          authpilot index
+          authpilot check "Lumbar spine MRI" --search-only > /dev/null # downloads the reranker
+      - if: steps.saved.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: data
+          key: policies-${{ matrix.side.policies }}
+
+  score:
+    name: Score part ${{ matrix.part }}
+    needs: [scope, policies]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: after}
+      - if: needs.scope.outputs.before
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.scope.outputs.before }}
+          path: before
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.11"}
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: policies-${{ needs.scope.outputs.after_policies }}
+          fail-on-cache-miss: true
+      - run: mv data after/data
+      - if: needs.scope.outputs.before
+        uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: policies-${{ needs.scope.outputs.before_policies }}
+          fail-on-cache-miss: true
+      - name: Install both versions
+        run: |
+          if [ -d before ]; then
+            mv data before/data
+            # Both versions answer the same questions, also if the change adds some.
+            rm -r before/evals/golden
+            cp -r after/evals/golden before/evals/golden
+          fi
+          pip install -q uv==0.14.0
+          for side in before after; do
+            [ -d $side ] || continue
+            uv venv -q $side/.venv
+            uv pip install -q -p $side/.venv ./$side
+          done
+          bash after/.github/scripts/gate.sh prepare
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: calls.jsonl
+          key: calls-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: calls-${{ matrix.part }}-
+      - name: Score with saved model calls
+        id: replay
+        run: |
+          bash after/.github/scripts/gate.sh replay ${{ matrix.part }}/8 || {
+            code=$?
+            [ $code -eq 3 ] || exit $code
+            echo "ask=true" >> "$GITHUB_OUTPUT"
+            echo "model=$(sed -n 's/^  sha256: //p' after/configs/gate.yaml)" >> "$GITHUB_OUTPUT"
+          }
+      - if: steps.replay.outputs.ask
+        uses: actions/cache@v6
+        with:
+          path: model.gguf
+          key: model-${{ steps.replay.outputs.model }}
+      - name: Ask the model what is new
+        if: steps.replay.outputs.ask
+        run: bash after/.github/scripts/gate.sh ask ${{ matrix.part }}/8
+      - if: always() && steps.replay.outputs.ask
+        uses: actions/cache/save@v6
+        with:
+          path: calls.jsonl
+          key: calls-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
+      # Scores and IDs only. The text of policies and answers stays out of the reports.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ matrix.part }}
+          path: reports
+          if-no-files-found: error
+
+  gate:
+    # Make this check required in the repository's settings. Then a blocked change cannot be merged.
+    name: Evaluation gate
+    needs: [scope, policies, score]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write # for the report
+    steps:
+      - name: Check that every step worked
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+          RELEVANT: ${{ needs.scope.outputs.relevant }}
+        run: |
+          case "$RESULTS" in
+            "success success success") ;;
+            "success skipped skipped")
+              [ -z "$RELEVANT" ]
+              echo "This change touches no prompts, retrieval or models." | tee "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) echo "::error::The cases could not be scored: $RESULTS" && exit 1 ;;
+          esac
+      - if: needs.scope.outputs.relevant
+        uses: actions/checkout@v7
+        with: {fetch-depth: 0}
+      - if: needs.scope.outputs.relevant
+        uses: actions/setup-python@v7
+        with: {python-version: "3.11"}
+      - if: needs.scope.outputs.relevant
+        uses: actions/download-artifact@v8
+        with:
+          pattern: reports-*
+          path: reports
+          merge-multiple: true
+      - name: Compare
+        if: needs.scope.outputs.relevant
+        env:
+          BEFORE: ${{ needs.scope.outputs.before }}
+          PULL_REQUEST: ${{ github.event.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q uv==0.14.0
+          uv pip install --system -q .
+          options=()
+          if [ -n "$BEFORE" ]; then
+            git show "$BEFORE:configs/gate.yaml" > limits.yaml
+            git diff --name-only "$BEFORE" HEAD -- configs/gate.yaml evals/golden \
+              src/authpilot/evals .github/workflows/gate.yml .github/scripts/gate.sh > touched.txt
+            options=(--before reports/before --limits limits.yaml --touched touched.txt)
+          fi
+          blocked=0
+          authpilot gate compare --after reports/after "${options[@]}" --report report.md || blocked=1
+          [ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PULL_REQUEST" ] && [ -f report.md ]; then
+            # A pull request from a fork may not write. Its report is in the summary of the run.
+            gh pr comment "$PULL_REQUEST" --edit-last --create-if-none --body-file report.md ||
+              echo "::notice::The report is in the summary of this run."
+          fi
+          exit $blocked

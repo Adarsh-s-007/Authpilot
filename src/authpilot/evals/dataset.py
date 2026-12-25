@@ -80,6 +80,12 @@ def states_criterion(text: str, anchors: list[str]) -> bool:
     return any(_normalize(anchor) in _normalize(text) for anchor in anchors)
 
 
+def states(text: str, criterion: str) -> bool:
+    """Whether a policy text has every line of a criterion. Bullets do not count."""
+    lines = (line.strip().removeprefix("- ") for line in criterion.splitlines())
+    return all(_normalize(line) in _normalize(text) for line in lines)
+
+
 def find_label_errors(
     cases: list[GoldenCase],
     chunks: list[Chunk],

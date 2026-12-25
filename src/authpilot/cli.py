@@ -15,7 +15,9 @@ from authpilot.schemas import LineOfBusiness, PARequest
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 patients_app = typer.Typer(no_args_is_help=True, help="Create and load synthetic patients.")
 users_app = typer.Typer(no_args_is_help=True, help="Give people access keys for the API.")
+gate_app = typer.Typer(no_args_is_help=True, help="Check that a change makes no answer worse.")
 app.add_typer(patients_app, name="patients")
+app.add_typer(gate_app, name="gate")
 app.add_typer(users_app, name="users")
 
 GOLDEN_CASES = {
@@ -276,7 +278,7 @@ def evaluate(
     from authpilot.services import build_agent
 
     settings = get_settings()
-    cases, rag = _open_eval(split)
+    cases, rag, chunks = _open_eval(split)
     config = _eval_config(settings, split)
     name = f"{layer}-{split}"
     if layer is Layer.ANSWER:
@@ -285,7 +287,7 @@ def evaluate(
         config |= {"llm": settings.llm_model, "pipeline": pipeline.value}
         name += f"-{pipeline}"
         try:
-            section = run_answers(cases, checker, embedder, load_anchors(), typer.echo)
+            section = run_answers(cases, checker, embedder, load_anchors(), chunks, typer.echo)
         except (LLMNotConfiguredError, LLMUnavailableError) as error:
             typer.echo(str(error), err=True)
             raise typer.Exit(1) from error
@@ -321,7 +323,7 @@ def ablate(
     from authpilot.retrieval.factory import open_index
 
     settings = get_settings()
-    cases, rag = _open_eval(split)
+    cases, rag, _ = _open_eval(split)
     sections = rag.retriever.index
     # The embedded Qdrant allows one client at a time, so both indexes share it.
     windows = open_index(settings, Chunking.WINDOWS, sections.client)
@@ -371,7 +373,7 @@ def bench(
     names = {Tier.SMALL: settings.bench_small_model, Tier.LARGE: settings.bench_large_model}
     if loaded and loaded not in names.values():
         raise typer.BadParameter(f"choose one of: {', '.join(names.values())}")
-    cases, rag = _open_eval(split)
+    cases, rag, chunks = _open_eval(split)
     cases = [case for case in cases if case.expected.criteria]
     recorder = Recorder(calls)
     models = {
@@ -398,7 +400,7 @@ def bench(
     embedder = FastEmbedEmbedder(settings.embedding_model, settings.model_cache_dir)
     costs = load_costs(settings.costs_path)
     try:
-        plan_scores = score(cases, plans, embedder, load_anchors(), costs)
+        plan_scores = score(cases, plans, embedder, load_anchors(), chunks, costs)
     except NotRecordedError as error:
         typer.echo(
             f"Some calls are not saved. Load {error.model} and name it with --loaded.", err=True
@@ -419,8 +421,107 @@ def bench(
     typer.echo(f"\nReport: {path}")
 
 
+@gate_app.command("score")
+def score_part(
+    output: Annotated[Path, typer.Option(help="Report path")],
+    calls: Annotated[Path, typer.Option(help="Where model calls are saved")],
+    part: Annotated[str, typer.Option(help="1/8 is the first of eight parts of the cases")] = "1/1",
+    replay: Annotated[
+        bool, typer.Option(help="Use saved calls only. Exit code 3 means that one is missing.")
+    ] = False,
+):
+    """Score development cases with this version of the code."""
+    import json
+
+    from authpilot.evals.bench import NotRecordedError, Recorder
+    from authpilot.evals.dataset import load_anchors
+    from authpilot.evals.gate import CrashesCount, GateConfig, Part
+    from authpilot.evals.run import score_answers, score_retrieval, without_generated_text
+    from authpilot.rag.llm import OpenAICompatibleModel
+    from authpilot.retrieval.embed import FastEmbedEmbedder
+    from authpilot.routing import RoutedModel, Tier, load_routes
+    from authpilot.services import build_agent
+
+    # Without a fixed temperature, two runs of the same code would differ.
+    settings = get_settings().model_copy(update={"llm_temperature": 0})
+    small, large = GateConfig.load(settings.gate_path).model.name, settings.bench_large_model
+    chosen = Part.parse(part)
+    cases, rag, chunks = _open_eval(Split.DEV)
+    cases = chosen.pick(cases)
+    recorder = Recorder(calls)
+    live = None if replay else OpenAICompatibleModel(settings, small)
+    models = {Tier.SMALL: recorder.model(small, live), Tier.LARGE: recorder.model(large)}
+    agent = build_agent(
+        settings, rag.retriever, RoutedModel(models, load_routes(settings.routing_path))
+    )
+    embedder = FastEmbedEmbedder(settings.embedding_model, settings.model_cache_dir)
+    try:
+        answers = score_answers(
+            cases, CrashesCount(agent), embedder, load_anchors(), chunks, typer.echo
+        )
+    except NotRecordedError as error:
+        if error.model == small:
+            typer.echo("A question is new to the model.")
+            raise typer.Exit(3) from error
+        typer.echo(
+            f"configs/routing.yaml sends a task to {large}, which is too big for the gate. "
+            "Compare the models with `authpilot bench` instead.",
+            err=True,
+        )
+        raise typer.Exit(1) from error
+    report = {
+        "part": [chosen.number, chosen.of],
+        "asked": recorder.asked,
+        "retrieval": {"cases": score_retrieval(cases, rag)},
+        "answer": {"cases": answers},
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(without_generated_text(report), indent=1) + "\n", encoding="utf-8")
+    typer.echo(f"Report: {output}, {recorder.asked} new questions")
+
+
+@gate_app.command("compare")
+def compare_sides(
+    after: Annotated[Path, typer.Option(help="Folder with the reports of the new version")],
+    before: Annotated[
+        Path | None, typer.Option(help="The same for the old version. Leave out if it has none.")
+    ] = None,
+    limits: Annotated[Path, typer.Option(help="Whose limits apply")] = Path("configs/gate.yaml"),
+    report: Annotated[Path | None, typer.Option(help="Where to write the report")] = None,
+    touched: Annotated[
+        Path | None, typer.Option(help="A list of changed files that the gate is made of")
+    ] = None,
+):
+    """Compare two versions. The exit code is 1 if the new one may not go in."""
+    from authpilot.costs import load_costs
+    from authpilot.evals.gate import (
+        GateConfig,
+        IncompleteError,
+        Side,
+        compare,
+        is_blocked,
+        to_markdown,
+    )
+
+    try:
+        old, new = Side.read(before) if before else None, Side.read(after)
+        checks = compare(old, new, GateConfig.load(limits).limits)
+    except IncompleteError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+    files = touched.read_text(encoding="utf-8").split() if touched else []
+    text = to_markdown(checks, old, new, load_costs(get_settings().costs_path), files)
+    if report:
+        report.write_text(text, encoding="utf-8")
+    typer.echo(text)
+    if is_blocked(checks):
+        raise typer.Exit(1)
+
+
 def _open_eval(split: Split):
+    """The cases, the pipeline, and every chunk of the index by ID."""
     from authpilot.evals.dataset import load_cases
+    from authpilot.retrieval.store import Scope
     from authpilot.services import build_rag
 
     cases = [case for file in split.files for case in load_cases(file)]
@@ -428,7 +529,7 @@ def _open_eval(split: Split):
     if not rag.retriever.index.count():
         typer.echo("The index is empty. Run `authpilot fetch` and `authpilot index`.", err=True)
         raise typer.Exit(1)
-    return cases, rag
+    return cases, rag, {chunk.chunk_id: chunk for chunk in rag.retriever.index.find(Scope())}
 
 
 def _eval_config(settings: Settings, split: Split) -> dict:

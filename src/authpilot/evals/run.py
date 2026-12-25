@@ -4,7 +4,7 @@ import hashlib
 import json
 import math
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,7 +15,7 @@ from authpilot.evals.dataset import GoldenCase, states_criterion
 from authpilot.rag.llm import LLMOutputError
 from authpilot.rag.pipeline import RAGPipeline
 from authpilot.retrieval.embed import Embedder
-from authpilot.schemas import CheckResult, PARequest, RequirementStatus
+from authpilot.schemas import CheckResult, Chunk, PARequest, RequirementStatus
 
 RETRIEVAL_DEPTH = 10
 
@@ -31,7 +31,12 @@ class Checker(Protocol):
 
 
 def run_retrieval(cases: list[GoldenCase], rag: RAGPipeline) -> dict:
-    """Score retrieval alone. Needs no model."""
+    rows = score_retrieval(cases, rag)
+    return {"summary": summarize_retrieval(rows), "cases": rows}
+
+
+def score_retrieval(cases: list[GoldenCase], rag: RAGPipeline) -> list[dict]:
+    """Score retrieval alone, case by case. Needs no model."""
     deep = replace(rag, retriever=replace(rag.retriever, top_k=RETRIEVAL_DEPTH))
     rows = []
     # The first query also loads the model, so keep it out of the latency figures.
@@ -55,6 +60,10 @@ def run_retrieval(cases: list[GoldenCase], rag: RAGPipeline) -> dict:
                 "top_5": [chunk.chunk_id for chunk in ranked[:5]],
             }
         )
+    return rows
+
+
+def summarize_retrieval(rows: list[dict]) -> dict:
     names = ("recall_at_5", "mrr", "ndcg_at_10", "out_of_force_in_top_5")
     summary = {name: _summarize([row[name] for row in rows]) for name in names}
     for group in ("req", "crit"):
@@ -65,7 +74,7 @@ def run_retrieval(cases: list[GoldenCase], rag: RAGPipeline) -> dict:
         "value": metrics.percentile([row["latency_ms"] for row in rows], 0.95),
         "n": len(rows),
     }
-    return {"summary": summary, "cases": rows}
+    return summary
 
 
 def run_answers(
@@ -73,12 +82,24 @@ def run_answers(
     checker: Checker,
     embedder: Embedder,
     anchors: dict[str, list[str]],
+    chunks: Mapping[str, Chunk],
     log: Callable[[str], None] = print,
 ) -> dict:
-    """Score full answers."""
+    rows = score_answers(cases, checker, embedder, anchors, chunks, log)
+    return {"summary": summarize_answers(rows), "cases": rows}
+
+
+def score_answers(
+    cases: list[GoldenCase],
+    checker: Checker,
+    embedder: Embedder,
+    anchors: dict[str, list[str]],
+    chunks: Mapping[str, Chunk],
+    log: Callable[[str], None] = print,
+) -> list[dict]:
+    """Score full answers, case by case. `chunks` are the texts that an answer can cite, by ID."""
     similarity = criterion_similarity(embedder, anchors)
     rows = []
-    totals = metrics.CriterionCounts()
     for case in cases:
         gold = case.expected
         started = time.perf_counter()
@@ -90,8 +111,15 @@ def run_answers(
             counts = metrics.CriterionCounts(
                 false_negative=sum(not c.optional for c in gold.criteria or [])
             )
-            totals += counts
-            rows.append({"id": case.id, "error": str(error), "requirement_correct": 0.0})
+            rows.append(
+                {
+                    "id": case.id,
+                    "expected": gold.requirement,
+                    "error": str(error),
+                    "requirement_correct": 0.0,
+                    "criteria": vars(counts),
+                }
+            )
             continue
         elapsed_s = time.perf_counter() - started
         predicted = result.requirement.status
@@ -107,23 +135,37 @@ def run_answers(
             "warnings": result.warnings,
             "result": result.model_dump(mode="json", exclude={"request"}),
         }
+        labels = gold.criteria or []
+        pairs = metrics.pair_criteria(labels, result.criteria, similarity, CRITERION_THRESHOLD)
+        row["claims"] = metrics.supported_claims(gold, result, pairs, chunks)
         if gold.criteria is not None:
-            counts = metrics.score_criteria(
-                gold.criteria, result.criteria, similarity, CRITERION_THRESHOLD
-            )
-            totals += counts
+            counts = metrics.score_criteria(labels, result.criteria, pairs)
+            row["criteria"] = vars(counts)
             row["criteria_f1"] = counts.f1
+            row["verdicts"] = {
+                label.text: result.criteria[pairs[i]].verdict if i in pairs else None
+                for i, label in enumerate(labels)
+            }
         rows.append(row)
         log(f"{'ok' if row['requirement_correct'] else 'WRONG':<6} {case.id}: {predicted}")
+    return rows
 
-    answered = [row for row in rows if "error" not in row]
+
+def summarize_answers(rows: list[dict]) -> dict:
+    """Totals from the rows alone, so that rows from several machines can be put together."""
+    totals = metrics.CriterionCounts()
+    for row in rows:
+        totals += metrics.CriterionCounts(**row.get("criteria", {}))
+    answered = [row for row in rows if "predicted" in row]
     at_risk = [r for r in answered if r["expected"] in metrics.NEEDS_AUTHORIZATION]
-    abstain_ids = {c.id for c in cases if c.expected.requirement is RequirementStatus.NOT_FOUND}
     summary = {
         "requirement_accuracy": _proportion([r["requirement_correct"] for r in rows]),
         "critical_error_rate": _proportion([float(r["critical_error"]) for r in at_risk]),
         "abstention_recall": _proportion(
-            [r["requirement_correct"] for r in rows if r["id"] in abstain_ids]
+            [r["requirement_correct"] for r in rows if r["expected"] == RequirementStatus.NOT_FOUND]
+        ),
+        "citation_faithfulness": _share(
+            sum(row["claims"][0] for row in answered), sum(row["claims"][1] for row in answered)
         ),
         "criterion_f1": {"value": round(totals.f1, 4), **vars(totals)},
         "criteria_found": _share(totals.found, totals.expected),
@@ -142,7 +184,7 @@ def run_answers(
                 "value": round(metrics.mean([r[name] for r in answered])),
                 "n": len(answered),
             }
-    return {"summary": summary, "cases": rows}
+    return summary
 
 
 def write_report(
@@ -171,8 +213,9 @@ def without_generated_text(report: dict) -> dict:
     for row in report["answer"]["cases"]:
         kept = {k: v for k, v in row.items() if k not in ("result", "warnings", "error")}
         if "error" in row:
-            kept["failed"] = True
+            kept |= {"failed": True, "calls": []}
         else:
+            kept["calls"] = row["result"]["calls"]
             kept["warnings"] = len(row["warnings"])
             kept["criteria_reported"] = len(row["result"]["criteria"])
             kept["retrieved"] = row["result"]["retrieved"]

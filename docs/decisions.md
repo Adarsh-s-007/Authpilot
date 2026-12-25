@@ -3,7 +3,8 @@
 Phase 1 (corpus, labels, baseline) comes first, then [Phase 2](#phase-2-retrieval-quality)
 (retrieval), [Phase 3](#phase-3-agent-and-tools) (agent and tools),
 [Phase 4](#phase-4-gateway-and-serving) (gateway and serving),
-[Phase 5](#phase-5-operations) (operations), and the [open points](#open-points).
+[Phase 5](#phase-5-operations) (operations),
+[Phase 6](#phase-6-the-evaluation-gate) (the evaluation gate), and the [open points](#open-points).
 
 # Phase 1: foundations
 
@@ -554,7 +555,8 @@ Two mistakes that the first test showed:
 
 The alerts in `deploy/monitoring/alerts.yml` cover slow answers, failures, a failed index run, and a
 store or the API being down. They have their own tests, which CI runs. They show up in Grafana, and
-**nothing sends them to a person yet**: that needs Alertmanager and an address.
+**nothing sends them to a person yet**: that needs Alertmanager and an address. Worse answers after a
+change are not an alert here, but a failed [evaluation gate](#phase-6-the-evaluation-gate).
 
 ## No record, no answer
 
@@ -667,6 +669,92 @@ seconds in this test).
 - The two halves of the script, installing and scaling, passed in separate runs, because the laptop
   ran short of memory between them.
 
+# Phase 6: the evaluation gate
+
+## The gate compares before and after
+
+`.github/workflows/gate.yml` runs on every pull request, and on every push to `main`. If the change
+touches `src/`, `configs/`, `evals/golden/` or `pyproject.toml`, it scores the 89 development cases
+twice: with the code before the change, and with the code after it. The report goes into the pull
+request, and the check named **Evaluation gate** fails if the answers got worse.
+
+Both versions are scored in the same run instead of comparing with saved numbers. A saved number would
+need an update after every change, and the same model answers a little differently on another machine.
+
+The held-out cases stay out of the gate. Every change would be fitted to them a little.
+
+## What blocks a change
+
+`configs/gate.yaml` has the limits. The first two come from the project plan.
+
+| | Allowed |
+|---|---|
+| Critical errors: "not required" when authorization is or may be required | none more |
+| Citation faithfulness | 2 points less |
+| Criteria reported as met that are not | none more |
+| Cases without a usable answer | none more |
+| Right source in the top 5 | 2 points less |
+| Requirement accuracy, and criterion F1 | 3 points less each |
+
+- **An agent that gives up would pass the first two.** It makes no critical error and cites nothing
+  wrong. The accuracy rules are for that.
+- **Criteria wrongly called met got a rule of their own after a test.** A prompt that said "if you are
+  not sure, answer met" made faithfulness go up and F1 fall by only 3.6 points.
+- One case is 1.1 points of accuracy, so a limit of 3 points is two cases.
+- A pull request is judged by the limits of the branch that it goes into. Someone who can change the
+  workflow can still get around the gate, so the report lists every changed file that the gate is made
+  of.
+
+## Faithfulness, as far as code can check it
+
+A claim counts as supported if
+
+- the answer about authorization cites a source that the label names,
+- a criterion stands, word for word, in the section that it cites, and
+- a verdict about the chart cites an entry, and the one that the label names.
+
+Now 188 of 190 claims are. **Whether the explanation in words follows from its source is not checked.**
+That takes a person, or a larger model as a judge.
+
+## The model runs on GitHub's free machines
+
+They have four processor cores and no GPU, so the 4B model would need hours for all cases. Two things
+make it fit:
+
+- **Every model call is saved**, under the model, the prompt and the answer format. The model is only
+  asked what the change made different. A change that leaves the prompts alone asks nothing.
+- **Eight machines share the cases.**
+
+In a container with four cores, one part took 1 min 40 s for both versions when nothing was new. The
+first run on GitHub has to parse all policies and ask everything once, so it takes much longer.
+
+The policies are copyrighted, so they are downloaded from the payer and kept in the workflow's cache,
+which cannot be downloaded. Reports can be, so they hold scores and IDs, and no text from policies or
+answers. A run twice a week keeps GitHub from deleting the caches.
+
+The gate runs the small model only, which does every task now. If `configs/routing.yaml` gives a task
+to the large one, the gate fails and says to use `authpilot bench`.
+
+## It catches bad changes
+
+Three deliberately bad changes, scored before the gate went live. The first ran on all 89 cases, in a
+Linux container with four cores and the script that GitHub runs. The others ran on a quarter of them.
+
+| Change | What the gate saw | |
+|---|---|---|
+| Say "not required" when a condition of the rule is unknown | 7 new critical errors, accuracy 100% → 92.1% | blocked |
+| Add "if you are not sure, answer met" to a prompt | one more criterion wrongly called met, F1 98.2% → 94.5% | blocked |
+| Search without the exact code lookup | right source 95.5% → 57.6%, accuracy 100% → 56.5%, one crash | blocked |
+
+In the first, faithfulness, search and F1 did not move at all. Only the rule about critical errors and
+the accuracy show it. In the second, faithfulness went up.
+
+## What the settings must say
+
+A failed check alone does not stop a merge. In the repository's settings, a ruleset for `main` must
+require the check **Evaluation gate**. On `main` itself a failed run shows that the last push made the
+answers worse, and GitHub sends an email about it.
+
 # Open points
 
 - **The labels need a human reviewer.** Start with `req-02`, `crit-05` and `crit-07`, which depend
@@ -688,9 +776,8 @@ seconds in this test).
   address.
 - **Exclusions tied to a study are missed.** Medicare covers vagus nerve stimulation for depression
   only within an approved trial, and the agent does not report that (`pol-09`).
-- **Citation faithfulness is only partly measured.** The quotes and references cannot be invented,
-  and the evals check that the right chart entry is cited. Whether each explanation follows from its
-  source needs a judge model or a person.
+- **Citation faithfulness is only partly measured.** The gate checks what is cited. Whether each
+  explanation follows from its source needs a judge model or a person.
 - **The November list is incomplete.** It refers to a separate page for radiology codes,
   which is not in the corpus.
 - **No phase includes the staff screen.** The architecture shows a Streamlit page for reviewing

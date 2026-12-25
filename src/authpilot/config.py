@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     payers_path: Path = Path("configs/payers.yaml")
     routing_path: Path = Path("configs/routing.yaml")
     costs_path: Path = Path("configs/costs.yaml")
+    gate_path: Path = Path("configs/gate.yaml")
     budgets_path: Path = Path("configs/budgets.yaml")
     # Public domain names of HCPCS Level II codes. CMS publishes a new file every quarter.
     hcpcs_url: str = "https://www.cms.gov/files/zip/october-2026-alpha-numeric-hcpcs-file.zip"
