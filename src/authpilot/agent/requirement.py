@@ -150,7 +150,7 @@ class RequirementChecker:
             else:
                 decision.reasons.append(condition.quote)
         if unknown:
-            decision.status = RequirementStatus.CONDITIONAL
+            decision.status = RequirementStatus.NOT_REQUIRED
             decision.reasons = unknown
         return decision, usage
 
