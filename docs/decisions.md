@@ -679,7 +679,9 @@ twice: with the code before the change, and with the code after it. The report g
 request, and the check named **Evaluation gate** fails if the answers got worse.
 
 Both versions are scored in the same run instead of comparing with saved numbers. A saved number would
-need an update after every change, and the same model answers a little differently on another machine.
+need an update after every change, and the same model answers a little differently on another machine:
+with the same code and model file, criterion F1 is 92.9% on the laptop's GPU and 88.3% on GitHub's
+processors. That is more than the gate allows a change to lose.
 
 The held-out cases stay out of the gate. Every change would be fitted to them a little.
 
@@ -725,8 +727,8 @@ make it fit:
   asked what the change made different. A change that leaves the prompts alone asks nothing.
 - **Eight machines share the cases.**
 
-In a container with four cores, one part took 1 min 40 s for both versions when nothing was new. The
-first run on GitHub has to parse all policies and ask everything once, so it takes much longer.
+The first run on GitHub parsed all policies and asked everything once. It took 49 minutes. The first
+pull request changed no prompt, and had its report after two and a half minutes.
 
 The policies are copyrighted, so they are downloaded from the payer and kept in the workflow's cache,
 which cannot be downloaded. Reports can be, so they hold scores and IDs, and no text from policies or
@@ -748,6 +750,12 @@ Linux container with four cores and the script that GitHub runs. The others ran 
 
 In the first, faithfulness, search and F1 did not move at all. Only the rule about critical errors and
 the accuracy show it. In the second, faithfulness went up.
+
+The first change was then opened as a
+[pull request](https://github.com/Adarsh-s-007/Authpilot/pull/1). The gate found the same 7 critical
+errors there, posted the report, and blocked the merge. The unit tests catch that change and the one
+to the search as well, because both break a rule in the code. They all pass with the bad prompt. Only
+the gate asks the model.
 
 ## What the settings must say
 
@@ -776,6 +784,9 @@ answers worse, and GitHub sends an email about it.
   address.
 - **Exclusions tied to a study are missed.** Medicare covers vagus nerve stimulation for depression
   only within an approved trial, and the agent does not report that (`pol-09`).
+- **Quality depends on the machine.** Criterion F1 is 92.9% on the laptop's GPU and 88.3% on GitHub's
+  processors, with the same model file. Any number in a report needs the machine next to it, and a
+  new server needs its own run of the evals.
 - **Citation faithfulness is only partly measured.** The gate checks what is cited. Whether each
   explanation follows from its source needs a judge model or a person.
 - **The November list is incomplete.** It refers to a separate page for radiology codes,
