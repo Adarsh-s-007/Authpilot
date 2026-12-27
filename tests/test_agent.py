@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from authpilot import cli, services
 from authpilot.codes import UnknownProcedureError
 from authpilot.fhir.record import PatientNotFoundError
+from authpilot.guardrails.injection import was_screened
 from authpilot.ingest.chunk import chunk_sections
 from authpilot.ingest.sections import Block, Section
 from authpilot.schemas import DocKind, PARequest
@@ -83,6 +84,8 @@ def test_a_sentence_becomes_a_draft_for_review(agent):
     assert (check.input_tokens, check.output_tokens) == (50, 25)  # five calls to the model
     assert draft.missing_documents == ["Documentation that shows: Lumbar x-ray"]
     assert "Draft, not submitted" in draft.packet
+    assert "does not decide" in draft.packet  # our own words are not a hidden instruction
+    assert not was_screened(draft.model_dump())
     assert "> Lumbar x-ray" in draft.packet
     claim = draft.bundle["entry"][0]["resource"]
     assert (claim["resourceType"], claim["use"], claim["status"]) == (

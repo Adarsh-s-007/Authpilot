@@ -1,0 +1,457 @@
+# Each golden request as a message from staff, for `authpilot eval --layer wording`.
+# A local model (Qwen3.5-4B) wrote them from the facts of the case. Code kept only messages that hold
+# every fact, name no other site or state, and do not mention a date of birth. No person has read them all.
+req-01-lumbar-mri: Hi, need PA for Lumbar spine MRI without contrast (CPT 72148) on 2026-12-22 with
+  UnitedHealthcare commercial.
+req-02-lumbar-mri-november: Dear UnitedHealthcare, please process the prior authorization for CPT
+  code 72148, Lumbar spine MRI without contrast, scheduled for the date of service 11/16/2026. Thank
+  you for your prompt attention to this request.
+req-03-brain-mri: 'Request: CPT 70551 Brain MRI without contrast for UnitedHealthcare commercial on
+  December 22, 2026'
+req-04-pet-ct: 'requesting pa for whole-body pet with ct cpt 78815 for unitedhealthcare dos: dec 22,
+  2026'
+req-05-lab-sleep-study-adult: 'Hi, can you please review the request for CPT 95810, Attended sleep
+  study in a laboratory, for patient #1601 with UnitedHealthcare commercial under date of service
+  22 December 2026? Thanks.'
+req-06-lab-sleep-study-child: The procedure being submitted is an attended sleep study in a laboratory
+  with CPT code 95810 for patient number 1204 on 2026-12-22 to the payer UnitedHealthcare.
+req-07-lab-sleep-study-child-november: 'Req for UnitedHealthcare commercial CPT 95810 Attended sleep
+  study in a laboratory #1204 11/17/2026'
+req-08-home-sleep-test: Dear UnitedHealthcare, I am requesting prior authorization for CPT 95806 (Home
+  sleep apnea test) for patient number 1601, scheduled to be performed on December 22, 2026, at the
+  patient's home.
+req-09-gastric-bypass: Requesting Laparoscopic gastric bypass (CPT 43644) with UnitedHealthcare commercial
+  for Dec 22, 2026.
+req-10-vagus-stimulator: request for prior authorization for vagus nerve stimulator implantation (cpt
+  64568) to unitedhealthcare dated 22 december 2026
+req-11-spinal-cord-stimulator: 'Hi, I''m trying to get prior authorization for CPT 63650 (Spinal cord
+  stimulator lead placement) for patient #1601 with UnitedHealthcare commercial, dated 2026-12-22.'
+req-12-bone-growth-stimulator: The date of service for the Spinal bone growth stimulator procedure
+  with HCPCS code E0748 is 12/22/2026, and this request is submitted to UnitedHealthcare.
+req-13-breast-reduction: 'Dear UnitedHealthcare commercial, please authorize CPT 19318 for procedure
+  Breast reduction for patient #1602 dated December 22, 2026.'
+req-14-breast-reduction-cancer: Dear UnitedHealthcare, I am writing to request prior authorization
+  for a breast reduction (CPT 19318) for patient number 1603 scheduled for the date of service Dec
+  22, 2026. Thank you for your time and assistance with this request.
+req-15-cystoscopy-site-unknown: 'UnitedHealthcare commercial, CPT 52000, Diagnostic cystoscopy, patient
+  #1601, 22 December 2026, OH'
+req-16-cystoscopy-asc: prior auth required for diagnostic cystoscopy cpt 52000 for patient number
+  1601 on date of service 2026-12-22 at participating ambulatory surgery center in oh payer unitedhealthcare
+req-17-cystoscopy-hospital: 'Hi, I''m requesting prior authorization for a diagnostic cystoscopy (CPT
+  52000) for patient #1601 at an outpatient hospital in OH on 12/22/2026 with UnitedHealthcare commercial.
+  Can you help me get this approved?'
+req-18-cystoscopy-texas: The payer is UnitedHealthcare. The procedure is diagnostic cystoscopy. The
+  date of service is December 22, 2026. The code is CPT 52000. The state of the clinic is TX. The
+  setting is an outpatient hospital.
+req-19-glucose-monitor-type2: 'Patient #1604, UnitedHealthcare commercial, requires HCPCS E2103 (Continuous
+  glucose monitor receiver) on Dec 22, 2026.'
+req-20-glucose-monitor-no-diagnosis: Dear UnitedHealthcare, I am requesting prior authorization for
+  a Continuous glucose monitor receiver (HCPCS E2103) with a date of service of 22 December 2026.
+req-21-panniculectomy-november: Panniculectomy, CPT 15830, UnitedHealthcare commercial, 2026-11-12
+req-22-panniculectomy-december: hello, i need a prior authorization for panniculectomy (cpt 15830)
+  for unitedhealthcare on 12/22/2026. thanks.
+req-23-office-visit: Hi, I'm trying to get prior authorization for CPT 99213 for an established patient
+  office visit on December 22, 2026 with UnitedHealthcare commercial. Could you send me the message?
+req-24-colonoscopy: The requested diagnostic colonoscopy, identified by CPT code 45378, will be performed
+  on Dec 22, 2026, and is being submitted for UnitedHealthcare.
+req-r01-gastric-revision-starred-code: UnitedHealthcare commercial, CPT 43860, Revision of gastric
+  bypass connection, 22 December 2026
+req-r02-gastric-bypass-long-limb: Please submit the prior authorization request for CPT 43645, Laparoscopic
+  long-limb gastric bypass, for UnitedHealthcare dated 2026-12-22. Thank you for your prompt assistance
+  with this request.
+req-r03-private-nursing-at-home: Request for private duty nursing (HCPCS T1000) at patient's home
+  for UnitedHealthcare commercial on 12/22/2026.
+req-r04-private-nursing-site-unknown: request for prior authorization for private duty nursing (hcpcs
+  t1000) under unitedhealthcare, date of service december 22, 2026
+req-r05-vaginal-hysterectomy-inpatient: Hi, I'm requesting prior authorization for a vaginal hysterectomy
+  (CPT 58267) for inpatient hospital admission with UnitedHealthcare commercial; please let me know
+  if this is approved by Dec 22, 2026.
+req-r06-vaginal-hysterectomy-outpatient: UnitedHealthcare requires authorization for the CPT 58267
+  vaginal hysterectomy scheduled for 22 December 2026 at the outpatient hospital.
+req-r07-testicular-biopsy: UnitedHealthcare commercial, CPT 54500, Testicular biopsy, 2026-12-22
+req-r08-facet-injection-arizona: Dear UnitedHealthcare, I am requesting prior authorization for a
+  second-level cervical facet joint injection (CPT 64491) to be performed at my AZ office on 12/22/2026.
+  Please advise if additional documentation is required. Thank you for your assistance.
+req-r09-facet-injection-ohio: UnitedHealthcare commercial, CPT 64491, December 22, 2026, office, OH,
+  Second-level cervical facet joint injection
+req-r10-epoetin: request prior authorization for epoetin alfa injection (hcpcs j0885) for date of
+  service dec 22, 2026 with payer unitedhealthcare
+req-r11-prosthesis-cost-unknown: Hi, I'm writing a prior authorization request for UnitedHealthcare
+  commercial for a Hip disarticulation prosthesis (HCPCS L5331) with a date of service of 22 December
+  2026; can you help me finalize this?
+req-r12-genetic-test-site-unknown: The requested Chromosomal microarray test, identified by CPT code
+  81228, is scheduled for the UnitedHealthcare payer on the date of service 2026-12-22.
+req-r13-genetic-test-in-office: UnitedHealthcare commercial, CPT 81228, Chromosomal microarray test,
+  12/22/2026, doctor's office
+req-r14-hammertoe-texas: Dear UnitedHealthcare, I am requesting prior authorization for a Hammertoe
+  correction (CPT 28285) scheduled for December 22, 2026, in Texas. Please find the necessary details
+  below to facilitate this request. Thank you.
+req-r15-bevacizumab-breast-cancer: 'Request HCPCS J9035 Bevacizumab infusion for patient #1603 on
+  Dec 22, 2026 at outpatient hospital for UnitedHealthcare commercial'
+req-r16-bevacizumab-no-cancer: preauth bevacizumab injection into the eye hcpcs j9035 patient number
+  1604 date of service 22 december 2026 where office payer unitedhealthcare
+req-r17-genital-surgery-any-diagnosis: Hi, I'm seeking prior authorization from UnitedHealthcare commercial
+  for CPT 55970, Gender-affirming genital surgery, scheduled for 2026-12-22. Does this meet your requirements?
+req-r18-natalizumab-hospital-only: UnitedHealthcare has requested authorization for the HCPCS code
+  J2323, a Natalizumab infusion, which was scheduled to occur at the office on 12/22/2026.
+crit-01-lumbar-mri-demo: 'UNITEDHEALTHCARE COMMERCIAL - PATIENT #1042 - DATE OF SERVICE DECEMBER 22,
+  2026 - REQUEST PRIOR AUTHORIZATION FOR CPT 72148 LUMBAR SPINE MRI WITHOUT CONTRAST'
+crit-02-lumbar-mri-no-reevaluation: Dear UnitedHealthcare, please process the prior authorization
+  for patient number 1043 for a Lumbar spine MRI without contrast (CPT 72148) scheduled for Dec 22,
+  2026. Thank you for your assistance with this request.
+crit-03-lumbar-mri-exactly-six-weeks: 'Requesting CPT 72148 for Lumbar spine MRI without contrast,
+  patient #1044, UnitedHealthcare commercial, date of service 22 December 2026.'
+crit-04-lumbar-mri-two-days-short: lumbar spine mri without contrast cpt 72148 patient 1045 date of
+  service 2026-12-22 unitedhealthcare
+crit-05-lumbar-mri-red-flag: 'Hi, I''m requesting prior authorization for a Lumbar spine MRI without
+  contrast (CPT 72148) for patient #1046 with UnitedHealthcare commercial; the date of service is
+  12/22/2026. Does this meet your requirements?'
+crit-06-lumbar-mri-contradictory: The UnitedHealthcare plan requires authorization for CPT code 72148
+  for a lumbar spine MRI without contrast on patient number 1047 scheduled for December 22, 2026.
+crit-07-lumbar-mri-november-guideline: 'UnitedHealthcare commercial, patient #1048, CPT 72148, Lumbar
+  spine MRI without contrast, date of service Nov 20, 2026.'
+crit-08-epidural-all-met: Dear UnitedHealthcare, please process the prior authorization for CPT code
+  64483, Lumbar transforaminal epidural steroid injection, for patient number 1101 with a date of
+  service of 22 December 2026. Thank you for your prompt attention to this request.
+crit-09-epidural-three-weeks: 'UnitedHealthcare commercial, CPT 64483, Lumbar transforaminal epidural
+  steroid injection, #1102, 2026-12-22'
+crit-10-epidural-no-imaging: umit unitedhealthcare, pt no 1103, cpt 64483, lumbar transforaminal epidural
+  steroid injection, dos 12/22/2026
+crit-11-sleep-study-recent-negative-home-test: 'Hi, can you please process a prior authorization for
+  UnitedHealthcare commercial for CPT 95810, an attended sleep study in a laboratory, for patient
+  #1201 with a date of service of December 22, 2026?'
+crit-12-sleep-study-old-home-test: The procedure code for the attended sleep study in a laboratory
+  is CPT 95810, which will be submitted to UnitedHealthcare for patient number 1202 with a date of
+  service of Dec 22, 2026.
+crit-13-sleep-study-high-bmi: 'Req PA UnitedHealthcare commercial for Attended sleep study in a laboratory
+  CPT 95810 patient #1203 date 22 December 2026.'
+crit-14-bariatric-all-met: Dear UnitedHealthcare, I am requesting prior authorization for a Laparoscopic
+  gastric bypass (CPT 43644) for patient number 1301 scheduled for the date of service 2026-12-22.
+  Thank you for your prompt review of this request.
+crit-15-bariatric-no-psych-evaluation: 'UnitedHealthcare commercial, CPT 43644, Laparoscopic gastric
+  bypass, #1302, 12/22/2026'
+crit-16-bariatric-bmi-too-low: hello, i need prior authorization for laparoscopic gastric bypass (cpt
+  43644) for patient number 1303 on december 22, 2026 with unitedhealthcare.
+crit-17-vagus-all-met: 'Hi, I''m submitting a request for Vagus nerve stimulator implantation (CPT
+  64568) for patient #1401 with UnitedHealthcare commercial for the date of service Dec 22, 2026;
+  could you help me with this?'
+crit-18-vagus-one-drug: The UnitedHealthcare plan for patient number 1402 covers the CPT 64568 procedure
+  of Vagus nerve stimulator implantation scheduled for 22 December 2026.
+crit-19-spinal-fusion-interqual: 'Payer: UnitedHealthcare commercial, Pt #1042, Date: 2026-12-22,
+  Req CPT 22612 Lumbar spinal fusion.'
+crit-20-cpap-moderate-apnea: Dear Original Medicare, I am requesting prior authorization for procedure
+  code HCPCS E0601 (CPAP device for obstructive sleep apnea) for patient number 1205 on the date of
+  service 12/22/2026. Thank you for your prompt review of this request.
+crit-21-cpap-mild-with-hypertension: 'CPAP device for obstructive sleep apnea, HCPCS E0601, Medicare,
+  #1206, December 22, 2026'
+crit-22-cpap-mild-without-symptoms: request for prior authorization for cpap device for obstructive
+  sleep apnea, code hcpcs e0601, patient number 1207, date of service dec 22, 2026, payer original
+  medicare
+crit-23-bariatric-medicare: 'Hi, I''m submitting a prior authorization for patient #1304 for a laparoscopic
+  gastric bypass (CPT 43644) with Medicare on 22 December 2026.'
+crit-24-acupuncture-metastatic: Patient number 1502 is scheduled for CPT 97810 on Original Medicare,
+  and the date of service will be 2026-12-22 for an acupuncture treatment intended to address chronic
+  low back pain.
+crit-25-lumbar-disc-over-60: Medicare PT#1503 CPT 22857 Lumbar artificial disc replacement 12/22/2026
+pol-01-oxygen-blood-gas: Dear Original Medicare, I am requesting prior authorization for procedure
+  HCPCS E1390 (Home oxygen concentrator) for patient number 1701 with a date of service of December
+  22, 2026. Please let me know if any further information is required to process this request.
+pol-02-oxygen-high-hematocrit: 'Medicare Prior Authorization Request for Home oxygen concentrator
+  (HCPCS E1390) for patient #1702 on Dec 22, 2026'
+pol-03-oxygen-not-low-enough: dear original medicare, please authorize home oxygen concentrator (hcpcs
+  e1390) for patient number 1703 with date of service 22 december 2026. thanks.
+pol-04-cochlear-ear-infection: 'Hi, can you please help me get a prior authorization for a cochlear
+  implant (CPT 69930) for patient #1704 with Medicare for the date of service 2026-12-22? Thanks.'
+pol-05-sacral-nerve-neuropathy: Patient number 1705 is scheduled for Sacral nerve stimulator implant
+  on Original Medicare 12/22/2026 with code CPT 64590.
+pol-06-sacral-nerve-no-test: 'Sacral nerve stimulator implant CPT 64590 for patient #1706, December
+  22, 2026, Medicare.'
+pol-07-spinal-cord-stimulator-screening: Dear Original Medicare, please approve the request for a
+  Spinal cord stimulator implant (CPT 63685) for patient number 1707 with a date of service of Dec
+  22, 2026. Thank you for your consideration.
+pol-08-medicare-vagus-seizures: 'Medicare requires Vagus nerve stimulator implant (CPT 64568) for
+  patient #1708 on 22 December 2026.'
+pol-09-medicare-vagus-depression: vag nerve stim implant 64568 original medicare pt 1709 dos 2026-12-22
+pol-10-medicare-mri-aneurysm-clip: 'Hi, I''m requesting a prior authorization for a Lumbar spine MRI
+  (CPT 72148) for patient #1710 under Medicare for the date of service 12/22/2026.'
+pol-11-acupuncture-after-surgery: Patient number 1711 is scheduled for Original Medicare on December
+  22, 2026 to receive Acupuncture for chronic low back pain, which is billed with CPT 97810.
+pol-12-thoracic-mri-left-curve: '#1712, Thoracic spine MRI for scoliosis, CPT 72146, UnitedHealthcare
+  commercial, Dec 22, 2026.'
+pol-13-spondylitis-no-x-ray: Dear UnitedHealthcare, please process the prior authorization for a Pelvis
+  MRI of the sacroiliac joints (CPT 72195) for patient number 1713 scheduled on 22 December 2026.
+pol-14-sacroiliac-four-weeks: 'UnitedHealthcare commercial, CPT 72195, Pelvis MRI for sacroiliac joint
+  pain, patient #1714, 2026-12-22'
+pol-15-spinal-infection-dialysis: lumbar spine mri cpt 72148 unitedhealthcare patient 1715 date 12/22/2026
+pol-16-radicular-pain-seven: 'Hi, can you please review the prior authorization for Lumbar spine MRI
+  (CPT 72148) for patient #1716 under UnitedHealthcare commercial, with a date of service of December
+  22, 2026?'
+pol-17-compression-fracture: 1. The requested procedure is a Lumbar spine MRI. 2. Payer UnitedHealthcare
+  is approving CPT 72148. 3. Patient number 1717 is the subject of this request dated Dec 22, 2026.
+pol-18-suspected-syrinx: 'Hi, requesting prior auth for CPT 72141 Cervical spine MRI for patient #1718
+  under UnitedHealthcare commercial, date of service 22 December 2026. Thanks.'
+pol-19-narcolepsy-causes-not-excluded: Dear UnitedHealthcare, I am requesting prior authorization
+  for CPT code 95805, the Multiple sleep latency test, for patient number 1719 scheduled for the date
+  of service 2026-12-22. Please review our request at your earliest convenience. Thank you for your
+  assistance.
+pol-20-insomnia-sleep-study: 'Attended sleep study in a laboratory, CPT 95810, UnitedHealthcare commercial,
+  #1720, 12/22/2026'
+pol-21-commercial-cochlear-interqual: dear unitedhealthcare, requesting prior authorization for cochlear
+  implant cpt 69930 for patient 1704 on december 22, 2026.
+req-26-knee-replacement: 'Hi, can you please review the prior authorization for CPT 27447 (Total knee
+  replacement) for patient #1601 with UnitedHealthcare commercial, effective date of service Dec 22,
+  2026?'
+req-27-hip-replacement-november: For UnitedHealthcare, the procedure of Total hip replacement with
+  CPT 27130 is scheduled for patient number 1601 on the date of service 18 November 2026.
+req-28-acl-reconstruction-texas: UnitedHealthcare commercial, CPT 29888, ACL reconstruction, date
+  of service 2026-12-22, TX.
+req-29-sleeve-gastrectomy: Please submit the prior authorization request for CPT 43775 (Laparoscopic
+  sleeve gastrectomy) with UnitedHealthcare for the date of service 12/22/2026.
+req-30-bone-stimulator-adult: 'Request noninvasive bone growth stimulation for fracture (CPT 20974)
+  for patient #1601, UnitedHealthcare commercial, date of service December 22, 2026.'
+req-31-bone-stimulator-child: dear unitedhealthcare, please authorize cpt 20974 for patient 1204 on
+  dec 22, 2026 for noninvasive bone growth stimulation for a fracture.
+req-32-breast-implant-removal-cancer: 'Hi, can you please process a prior authorization for a Breast
+  implant removal (CPT 19328) for patient #1603 with UnitedHealthcare commercial, effective for the
+  date of service on 22 December 2026?'
+req-33-pegfilgrastim: We request prior authorization for the UnitedHealthcare payer regarding patient
+  number 1603 who received HCPCS code J2506, Pegfilgrastim injection during outpatient chemotherapy,
+  on date of service 2026-12-22.
+req-34-denosumab-no-diagnosis: Denosumab injection HCPCS J0897 UnitedHealthcare commercial 12/22/2026
+req-35-heart-defect-closure: Dear UnitedHealthcare, I am requesting prior authorization for a catheter
+  closure of an atrial septal defect (CPT 93580) for patient number 1601, scheduled for the date of
+  service December 22, 2026. Please review and approve this request at your earliest convenience.
+req-36-afib-ablation: 'UnitedHealthcare commercial, CPT 93656, Catheter ablation for atrial fibrillation,
+  #1601, Dec 22, 2026'
+req-37-leg-artery-limb-threat: hi, requesting prior authorization for angioplasty of a leg artery
+  (cpt 37254) for patient number 1605 with unitedhealthcare, date of service 22 december 2026
+req-38-cartilage-implant: Hi, can you please authorize CPT 27412 for cartilage cell implantation in
+  the knee with UnitedHealthcare commercial for the date of service 2026-12-22?
+req-39-pembrolizumab: The UnitedHealthcare plan requires authorization for HCPCS J9271 Pembrolizumab
+  infusion for lung cancer on 12/22/2026 for patient 1608.
+req-40-bipap: Requesting prior authorization for BiPAP machine with backup rate (HCPCS E0471) from
+  UnitedHealthcare commercial for date of service December 22, 2026.
+req-41-power-wheelchair: Dear UnitedHealthcare, I am requesting prior authorization for the Power
+  wheelchair (HCPCS K0856) with a date of service of Dec 22, 2026. Thank you for your prompt review
+  of this request.
+req-42-bunion-surgery-wisconsin: 'UnitedHealthcare commercial, CPT 28296, Bunion surgery, #1601, 22
+  December 2026, WI'
+req-43-sinus-surgery: us, pao request for cpt 31267 endoscopic sinus surgery date of service 2026-12-22
+  for unitedhealthcare
+req-44-exome-sequencing: 'Hi, I''m requesting prior authorization for Whole exome sequencing as an
+  outpatient (CPT 81415) for patient #1601 with UnitedHealthcare commercial; the date of service is
+  12/22/2026. Thanks!'
+req-45-brca-test: UnitedHealthcare is the payer for patient number 1603, who is scheduled to have
+  a BRCA gene test as an outpatient on December 22, 2026, using CPT code 81162.
+req-46-vaginal-hysterectomy-outpatient: 'Request PA for Vaginal hysterectomy (CPT 58270) at outpatient
+  hospital. Date of service: Dec 22, 2026. Payer: UnitedHealthcare commercial.'
+req-47-vaginal-hysterectomy-inpatient: Please find the attached request for a vaginal hysterectomy
+  (CPT 58270) scheduled for inpatient hospitalization on 22 December 2026 for UnitedHealthcare. I
+  would appreciate your prompt review of this prior authorization. Thank you for your assistance.
+req-48-vaginal-hysterectomy-site-unknown: UnitedHealthcare commercial, CPT 58270, Vaginal hysterectomy,
+  2026-12-22
+req-49-laparoscopic-hysterectomy: prior auth request for laparoscopic hysterectomy cpt 58571 to unitedhealthcare
+  for date of service 12/22/2026 at outpatient hospital
+req-50-egg-retrieval: Hi, can you please authorize CPT 58970 for Egg retrieval for IVF with UnitedHealthcare
+  commercial, dated December 22, 2026?
+req-51-fibroid-removal-no-diagnosis: The date of service for the Open removal of uterine fibroids
+  is Dec 22, 2026, and we are submitting this to UnitedHealthcare using CPT code 58140.
+req-52-fibroid-removal-infertility: 'Req for CPT 58140 (Open removal of uterine fibroids) for patient
+  #1606 on 22 December 2026 with UnitedHealthcare commercial.'
+req-53-ocrelizumab: Please review HCPCS code J2350 for the Ocrelizumab infusion for multiple sclerosis
+  scheduled for the UnitedHealthcare claim dated 2026-12-22. Thank you for your assistance with this
+  prior authorization request.
+req-54-infliximab: Infliximab infusion for Crohn's disease, HCPCS J1745, UnitedHealthcare commercial,
+  12/22/2026
+req-55-focused-ultrasound-fibroids: dear unitedhealthcare, requesting prior authorization for mr-guided
+  focused ultrasound for fibroids, cpt 0071t, patient 1602, date of service december 22, 2026.
+req-56-air-ambulance-planned: Hi, can you please authorize HCPCS A0430 for a planned non-emergency
+  transfer by airplane with UnitedHealthcare commercial, date of service Dec 22, 2026?
+req-57-air-ambulance-emergency: UnitedHealthcare requires authorization for the Emergency helicopter
+  transport performed on 22 December 2026 under HCPCS A0431.
+req-58-jaw-surgery: UnitedHealthcare commercial, CPT 21196, 2026-12-22, corrective lower jaw surgery.
+req-59-back-brace: Could you please consider approving the Custom lumbar-sacral back brace (HCPCS
+  L0636) for our patient scheduled for a date of service of 12/22/2026? We kindly ask for your review
+  regarding the request submitted to UnitedHealthcare.
+req-60-epidural-second-level: Request Lumbar epidural steroid injection, additional level, CPT 64484
+  for UnitedHealthcare commercial, December 22, 2026
+req-61-facet-injection-arizona: request for lumbar facet joint injection, second level, cpt 64494,
+  do service dec 22, 2026, office, az, unitedhealthcare
+req-62-heart-valve-tavr: 'Hi, can you please process the TAVR procedure (CPT 33361) for patient #1601
+  with UnitedHealthcare commercial for the date of service 22 December 2026?'
+req-63-prostate-lift: The UnitedHealthcare plan requires authorization for CPT code 52441 for a prostate
+  lift for an enlarged prostate scheduled for patient number 1601 on 2026-12-22.
+req-64-proton-beam-child: 'UnitedHealthcare commercial, patient #1204, CPT 77523, Proton beam therapy,
+  12/22/2026.'
+req-65-proton-beam-child-november: Dear UnitedHealthcare, I am requesting prior authorization for
+  Proton beam therapy (CPT 77523) for patient number 1204 with a date of service on November 19, 2026.
+  Please let us know if any additional information is required to process this request.
+req-66-stereotactic-radiation: 'UnitedHealthcare commercial, CPT 77373, SBRT for lung cancer, patient
+  number #1608, date of service Dec 22, 2026'
+req-67-radiation-lung: dear unitedhealthcare, requesting prior authorization for cpt 77402 external
+  beam radiation treatment for patient 1608 on 22 december 2026.
+req-68-radiation-rectal: 'Hi, can you please submit a prior authorization for UnitedHealthcare commercial
+  for CPT 77402, External beam radiation treatment, for patient #1609 with a date of service on 2026-12-22?'
+req-69-head-ct: The requested CT of the head without contrast, identified by CPT 70450, is submitted
+  to UnitedHealthcare for the date of service 12/22/2026.
+req-70-head-ct-november: UNITEDHEALTHCARE COMMERCIAL CPT 70450 November 10, 2026 CT of the head without
+  contrast
+req-71-breast-mri: Dear UnitedHealthcare, I am requesting prior authorization for a Breast MRI of
+  both sides with contrast (CPT 77049) scheduled for Dec 22, 2026. Please confirm if this request
+  meets your coverage requirements.
+req-72-abdomen-pelvis-ct: UnitedHealthcare commercial, CPT 74177, CT of the abdomen and pelvis with
+  contrast, 22 December 2026
+req-73-rhinoplasty: dear unitedhealthcare, please authorize cpt 30410 for rhinoplasty with date of
+  service 2026-12-22.
+req-74-septoplasty-site-unknown: 'Hi, I''m writing a prior authorization for a Deviated septum repair
+  (CPT 30520) for patient #1601 with UnitedHealthcare commercial; could you please help me verify
+  this? The date of service is 12/22/2026 and the patient is in OH. Thanks!'
+req-75-carpal-tunnel-hospital: For UnitedHealthcare, patient number 1601, a CPT 64721 carpal tunnel
+  release will be performed on December 22, 2026, in an outpatient hospital in OH.
+req-76-carpal-tunnel-asc: 'Prior authorization for CPT 64721 (Carpal tunnel release) for patient #1601,
+  scheduled for Dec 22, 2026 at a participating ambulatory surgery center in OH. Payer: UnitedHealthcare
+  commercial.'
+req-77-carpal-tunnel-massachusetts: Please submit the prior authorization for CPT 64721 (Carpal tunnel
+  release) to be performed at the outpatient hospital in MA on 22 December 2026 with UnitedHealthcare.
+req-78-cataract-hospital: 'Requesting prior authorization for CPT 66984 Cataract surgery for patient
+  #1601 on 2026-12-22 at an outpatient hospital in OH under UnitedHealthcare commercial.'
+req-79-tonsillectomy-child: um, prior authorization needed for tonsil removal, cpt 42826, date of
+  service 12/22/2026, outpatient hospital, state oh, patient number 1204, payer unitedhealthcare,
+  thank you.
+req-80-kidney-stone-laser: 'Hi, can you please process a prior authorization for a Laser treatment
+  of a kidney stone with a stent (CPT 52356) for patient #1601 on December 22, 2026, at an outpatient
+  hospital in Ohio for UnitedHealthcare commercial?'
+req-81-uppp-alaska: The date of service is Dec 22, 2026. A UPPP for sleep apnea will be performed
+  in AK. UnitedHealthcare is the payer. CPT 42145 is the code.
+req-82-bladder-stimulator-urge-incontinence: 'PA required for CPT 64590 Bladder nerve stimulator generator
+  placement for pt #1607 on 22 December 2026. Payer: UnitedHealthcare commercial.'
+req-83-car-t: Could you please consider approving the Yescarta CAR-T therapy (HCPCS Q2041) scheduled
+  for 2026-12-22 with UnitedHealthcare?
+req-84-kidney-transplant: 'Prior Authorization Required: Kidney transplant (CPT 50360) for UnitedHealthcare
+  commercial, Date of Service 12/22/2026'
+req-85-office-visit-listed-for-transplant: dear unitedhealthcare, please authorize cpt 99205 for a
+  new patient office visit for back pain, date of service december 22, 2026.
+req-86-vein-ablation: 'Hi, can you please review the request for a Radiofrequency ablation of a varicose
+  vein (CPT 36475) for patient #1601 with UnitedHealthcare commercial for the date of service Dec
+  22, 2026?'
+req-87-lvad: The date of service for the LVAD implantation procedure is 22 December 2026. This procedure
+  requires code CPT 33979 for UnitedHealthcare prior authorization.
+req-88-eyelid-surgery-november: 'Prior authorization request: CPT 15823, upper eyelid lift. Payer:
+  UnitedHealthcare commercial. Date of service: 2026-11-24.'
+req-89-eyelid-surgery-december: Dear UnitedHealthcare, I am requesting prior authorization for a CPT
+  15823 Upper eyelid lift procedure scheduled for the date of service 12/22/2026.
+req-90-physical-therapy: Request Outpatient physical therapy exercises (CPT 97110) for December 22,
+  2026 with UnitedHealthcare commercial.
+req-91-psychotherapy: 'requesting prior authorization for one-hour psychotherapy session (cpt 90837)
+  with unitedhealthcare, date of service: dec 22, 2026'
+req-92-spine-xray: Hi, I'm trying to get a prior authorization from UnitedHealthcare commercial for
+  a CPT 72100 Lumbar spine x-ray scheduled for 22 December 2026; can you help me with that?
+req-93-blood-panel: The Comprehensive metabolic blood panel will be performed on 2026-12-22 under
+  code CPT 80053 for UnitedHealthcare.
+req-95-before-the-corpus: 'PTA: Total knee replacement, CPT 27447, UnitedHealthcare commercial, 10/14/2026.'
+crit-26-cervical-mri-all-met: Dear UnitedHealthcare, please process the prior authorization for CPT
+  code 72141, an MRI of the neck without contrast, for patient number 1049 on December 22, 2026. Thank
+  you for your assistance.
+crit-27-cervical-mri-three-weeks: 'UnitedHealthcare commercial, CPT 72141, MRI of the neck without
+  contrast, patient #1050, Dec 22, 2026'
+crit-28-thoracic-mri-all-met: hello, i need a prior authorization for thoracic spine mri, cpt 72146,
+  patient 1051, date of service 22 december 2026, payer is unitedhealthcare. please approve. thanks
+crit-29-thoracic-mri-no-xray: 'Hi, I''m requesting prior authorization for a Thoracic spine MRI (CPT
+  72146) for patient #1052 with UnitedHealthcare commercial; please advise by 2026-12-22.'
+crit-30-tailbone-mri: The UnitedHealthcare plan requires authorization for CPT code 72195 on patient
+  1053 scheduled for a pelvis MRI for tailbone pain on 12/22/2026.
+crit-31-stenosis-severe-claudication: 'UnitedHealthcare commercial, patient #1054, Lumbar MRI for
+  spinal stenosis, CPT 72148, December 22, 2026.'
+crit-32-cauda-equina: Dear UnitedHealthcare, I am requesting prior authorization for CPT code 72148,
+  an urgent lumbar MRI for cauda equina syndrome, for patient number 1055 scheduled for Dec 22, 2026.
+  Please approve this request at your earliest convenience.
+crit-33-severe-radicular-pain: 'Lumbar MRI for severe radicular pain, CPT 72148, #1056, UnitedHealthcare
+  commercial, 22 December 2026'
+crit-34-radicular-pain-seven-of-ten: 'ref: unitedhealthcare | pt#: 1057 | dos: 2026-12-22 | req: lumbar
+  mri for severe radicular pain | cpt 72148'
+crit-35-cervical-myelopathy: 'Hi, I''m requesting a prior authorization for a CPT 72141 Cervical MRI
+  for suspected myelopathy for patient #1058 with UnitedHealthcare commercial. Please advise by 12/22/2026.'
+crit-36-spinal-infection: The UnitedHealthcare claim for patient number 1059 scheduled for a lumbar
+  MRI without and with contrast for suspected spinal infection is dated December 22, 2026, with procedure
+  code 72158.
+crit-37-compression-fracture: 'UnitedHealthcare commercial, patient #1060, CPT 72148 Lumbar MRI for
+  compression fracture, Dec 22, 2026.'
+crit-38-spondylolisthesis: Dear UnitedHealthcare, please process the prior authorization for CPT code
+  72148 (Lumbar MRI for spondylolisthesis) for patient number 1061 on the date of service 22 December
+  2026. Thank you for your prompt assistance.
+crit-39-sacroiliac-two-weeks: 'UnitedHealthcare commercial, CPT 72195, Pelvis MRI for sacroiliac joint
+  pain, patient #1062, 2026-12-22'
+crit-40-pain-after-fusion: hi, i am requesting prior authorization for lumbar mri 8 months post spinal
+  fusion (cpt 72148) for patient 1064 on 12/22/2026 with unitedhealthcare.
+crit-41-lumbar-trauma-high-risk: 'Hi, can you please submit a prior authorization for Lumbar MRI after
+  a fall (CPT 72148) for patient #1065 with UnitedHealthcare commercial effective December 22, 2026?'
+crit-42-epidural-emg: For UnitedHealthcare, patient number 1104 is scheduled for a Lumbar interlaminar
+  epidural steroid injection on Dec 22, 2026, which will be coded as CPT 62323.
+crit-43-epidural-no-radicular-pain: 'CPT 62323 Lumbar interlaminar epidural steroid injection for
+  pt #1105 on 22 December 2026, UnitedHealthcare commercial.'
+crit-44-epidural-ultrasound-guidance: Dear UnitedHealthcare, please process the prior authorization
+  for patient number 1106 for a Lumbar transforaminal epidural steroid injection (CPT 64483) scheduled
+  for the date of service 2026-12-22. Thank you for your prompt attention to this request.
+crit-45-repeat-epidural: 'UnitedHealthcare commercial, Repeat lumbar epidural steroid injection, CPT
+  64483, #1107, 12/22/2026'
+crit-46-fifth-epidural: request for prior authorization for repeat lumbar epidural steroid injection
+  (cpt 64483) for patient number 1108, date of service december 22, 2026, payer unitedhealthcare
+crit-47-sleep-study-lung-disease: 'Hi, I''m submitting a request for an Overnight sleep study in a
+  lab (CPT 95810) for patient #1208 with UnitedHealthcare commercial; could you please process this
+  prior authorization for the date of service Dec 22, 2026?'
+crit-48-sleep-study-opioids: The overnight sleep study in a lab will be performed under CPT code 95810
+  for patient number 1209 on 22 December 2026 by UnitedHealthcare. CPT 95810 represents the overnight
+  sleep study in a lab scheduled for patient number 1209 under the UnitedHealthcare plan on 22 December
+  2026. On 22 December 2026, patient number 1209 will undergo an overnight sleep study in a lab billed
+  to UnitedHealthcare with CPT code 95810. Patient number 1209 is scheduled for an overnight sleep
+  study in a lab with UnitedHealthcare on 22 December 2026 using CPT code 95810. UnitedHealthcare
+  will cover the overnight sleep study in a lab (CPT 95810) for patient number 1209 on 22 December
+  2026.
+crit-49-home-sleep-test: 'Requesting prior authorization for HSAT (CPT 95806) on 2026-12-22 at home
+  for patient #1211 via UnitedHealthcare commercial.'
+crit-50-repeat-titration-weight-loss: Dear UnitedHealthcare, I am requesting prior authorization for
+  CPT code 95811, a repeat PAP titration study in a lab, for patient number 1212 with a date of service
+  of 12/22/2026. Thank you for your prompt review.
+crit-51-sleeve-sleep-apnea: 'Request for prior authorization for CPT 43775 (Sleeve gastrectomy) for
+  patient #1305 with UnitedHealthcare commercial, date of service December 22, 2026.'
+crit-52-sleeve-asian-descent: Dear unitedhealthcare, please authorize sleeve gastrectomy (cpt 43775)
+  for patient 1306 on dec 22, 2026.
+crit-53-bariatric-adolescent: 'Hi, can you please review the request for CPT 43775, Sleeve gastrectomy
+  for a teenager, with patient number #1307 for UnitedHealthcare commercial, effective date of service
+  22 December 2026?'
+crit-54-bariatric-revision: The UnitedHealthcare plan will review the request for UnitedHealthcare,
+  patient number 1308, regarding CPT 43848 for the Revision of a gastric bypass procedure scheduled
+  for the date of service 2026-12-22.
+crit-55-vagus-depression: 'Claim CPT 64568 for VNS implant for depression. Patient #1403. Date 12/22/2026.
+  UnitedHealthcare commercial.'
+crit-56-vagus-prior-vagotomy: Dear UnitedHealthcare, I am writing to request prior authorization for
+  CPT code 64568, a VNS implant for epilepsy, for patient number 1404. Please process this request
+  with a date of service of December 22, 2026.
+crit-57-cochlear-implant-interqual: 'UnitedHealthcare commercial, CPT 69930, Cochlear implant surgery,
+  patient #1601, Dec 22, 2026'
+crit-58-cochlear-medicare-all-met: request for prior authorization for cochlear implant surgery cpt
+  69930 for patient number 1505 under original Medicare for date of service 22 december 2026
+crit-59-cochlear-medicare-score-too-high: 'Hi, can you please process the prior authorization for
+  patient #1506 for CPT 69930 Cochlear implant surgery with Medicare under date of service 2026-12-22?'
+crit-60-home-oxygen-low-saturation: Original Medicare requires the procedure of Home oxygen concentrator
+  with code HCPCS E1390 for patient number 1507 on date of service 12/22/2026.
+crit-61-home-oxygen-normal-saturation: 'Prior authorization needed for Home oxygen concentrator, code
+  HCPCS E1390, for patient #1508 under Medicare, date of service December 22, 2026.'
+crit-62-home-oxygen-cor-pulmonale: Dear Original Medicare, I am requesting prior authorization for
+  procedure HCPCS E1390 (Home oxygen concentrator) for patient number 1509 with a date of service
+  of Dec 22, 2026. Please let me know if you need any additional information to process this request.
+crit-63-bladder-stimulator-medicare: 'Request CPT 64590 for Permanent sacral nerve stimulator for
+  urge incontinence, Patient #1510, Medicare, Date of Service 22 December 2026.'
+crit-64-bladder-stimulator-failed-test: original medicare preauth for permanent sacral nerve stimulator
+  for urge incontinence pt 1511 cpt 64590 dos 2026-12-22
+crit-65-spinal-cord-stimulator-no-trial: 'Hi, I''m requesting prior authorization for a Permanent
+  spinal cord stimulator (CPT 63685) for patient #1512 under Medicare for the date of service 12/22/2026.'
+crit-66-vagus-medicare-failed-surgery: Original Medicare requires CPT 64568 for patient 1405 on December
+  22, 2026 for a VNS implant for epilepsy.
+crit-67-acupuncture-all-met: 'Medicare PT claim #1513 for CPT 97810 Acupuncture for low back pain
+  on Dec 22, 2026.'
+crit-68-cpap-home-test: Please authorize CPAP machine (HCPCS E0601) for patient number 1213 with a
+  date of service of 22 December 2026 under Original Medicare. Thank you for your prompt attention
+  to this request.
+crit-69-bariatric-medicare-bmi-too-low: 'Dear Medicare, Please authorize CPT 43644 for patient #1309
+  for Gastric bypass performed on 2026-12-22.'

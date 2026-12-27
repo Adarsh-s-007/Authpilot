@@ -52,9 +52,10 @@ def patient_numbers(text: str) -> set[str]:
 
 
 def codes_in(text: str) -> list[str]:
-    """Procedure codes, without a patient number that looks like one."""
+    """Procedure codes, also in lowercase, without a patient number that looks like one."""
     patients = patient_numbers(text)
-    return [code for code in dict.fromkeys(CODE_PATTERN.findall(text)) if code not in patients]
+    found = dict.fromkeys(CODE_PATTERN.findall(text.upper()))
+    return [code for code in found if code not in patients]
 
 
 def read_request(

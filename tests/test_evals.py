@@ -1,9 +1,11 @@
 import math
+from datetime import date
 from pathlib import Path
 
 import pytest
 from conftest import make_policy
 
+from authpilot.agent.intake import Intake
 from authpilot.config import Chunking, get_settings
 from authpilot.evals import metrics
 from authpilot.evals.dataset import (
@@ -14,13 +16,14 @@ from authpilot.evals.dataset import (
     load_cases,
 )
 from authpilot.evals.run import criterion_similarity, without_generated_text
+from authpilot.evals.wording import FACTS, load_messages, misread
 from authpilot.fhir.record import BundleRecordSource
 from authpilot.fhir.scenarios import write_patient_bundles
 from authpilot.ingest.chunk import chunk_pages
 from authpilot.ingest.manifest import load_manifest
 from authpilot.ingest.parse import read_saved
 from authpilot.ingest.pipeline import build_chunks
-from authpilot.schemas import CriterionResult, Page, RequirementStatus
+from authpilot.schemas import CriterionResult, Page, PARequest, RequirementStatus
 
 GOLDEN = Path(__file__).parent.parent / "evals" / "golden"
 
@@ -71,6 +74,33 @@ def test_ndcg_does_not_reward_repeats_or_exceed_one():
 def test_critical_error(expected, predicted, critical):
     result = metrics.is_critical_error(RequirementStatus(expected), RequirementStatus(predicted))
     assert result is critical
+
+
+def test_a_message_must_give_back_the_facts_that_decide_the_answer():
+    asked = PARequest(
+        payer="uhc",
+        lob="commercial",
+        code="52000",
+        procedure="Diagnostic cystoscopy",
+        date_of_service=date(2026, 12, 22),
+        patient_id="1042",
+        site_of_service="outpatient hospital",
+        state="Ohio",
+    )
+    same = {"procedure": "cystoscopy", "site_of_service": "hospital outpatient dept", "state": "OH"}
+    assert misread(asked, Intake(asked.model_copy(update=same))) == []
+    other = {"date_of_service": date(2026, 11, 22), "state": None}
+    assert misread(asked, Intake(asked.model_copy(update=other))) == ["date", "state"]
+    assert misread(asked, Intake(question="Which payer is it?")) == list(FACTS)
+
+
+def test_every_message_belongs_to_a_case():
+    ids = {
+        case.id
+        for name in ("cases.yaml", "cases-heldout.yaml")
+        for case in load_cases(GOLDEN / name)
+    }
+    assert set(load_messages(GOLDEN / "messages.yaml")) <= ids
 
 
 def pair_equal(gold, answers):

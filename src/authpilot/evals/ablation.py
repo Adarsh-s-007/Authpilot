@@ -1,11 +1,11 @@
-"""Measure what each retrieval stage adds, one rung at a time."""
+"""Measure what each step adds, one rung at a time: for the search, and for full answers."""
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from authpilot.config import Chunking
 from authpilot.evals.dataset import GoldenCase
-from authpilot.evals.run import run_retrieval
+from authpilot.evals.run import Checker, run_retrieval
 from authpilot.rag.pipeline import RAGPipeline
 from authpilot.retrieval.retriever import Stages
 from authpilot.retrieval.store import PolicyIndex
@@ -65,6 +65,19 @@ def run_ablation(
         rows.append({"name": rung.name, "chunking": rung.chunking.value, **section})
         log(f"done   {rung.name}: recall@5 {section['summary']['recall_at_5']['value']:.2f}")
     return rows
+
+
+SIMPLE = "Simple RAG"
+
+
+def answer_ladder(rag: RAGPipeline, windows: PolicyIndex, agent: Checker) -> dict[str, Checker]:
+    """From simple RAG to the agent. All use the same model, so a gain is due to the step."""
+    simple = replace(rag.retriever, index=windows, stages=LADDER[1].stages)
+    return {
+        SIMPLE: replace(rag, retriever=simple),
+        "+ better search": rag,
+        "+ agent": agent,
+    }
 
 
 def to_markdown(rows: list[dict]) -> str:

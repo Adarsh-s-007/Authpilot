@@ -1,0 +1,3357 @@
+{
+  "created_at": "2026-12-26T04:02:31+00:00",
+  "config": {
+    "split": "heldout",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "jinaai/jina-reranker-v1-turbo-en",
+    "top_k": 6,
+    "llm": "qwen3.5-4b"
+  },
+  "golden_set_sha256": {
+    "cases-heldout.yaml": "fd6b137486ea5954f869ea8eeb1c402f0d7dc89ee5191d666d3461581fa073a7"
+  },
+  "corpus_lock_sha256": "e61f0067ef86feaf0a6793a01798586070d501de6cff6b45e57b9eec6b1a01c3",
+  "plans": {
+    "Simple RAG": {
+      "summary": {
+        "requirement_accuracy": {
+          "value": 0.5965,
+          "ci95": [
+            0.5047,
+            0.682
+          ],
+          "n": 114
+        },
+        "critical_error_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0494
+          ],
+          "n": 74
+        },
+        "criterion_f1": {
+          "value": 0.4162,
+          "true_positive": 41,
+          "false_positive": 43,
+          "false_negative": 72,
+          "expected": 108,
+          "found": 56,
+          "wrongly_met": 0,
+          "evidence_expected": 41,
+          "evidence_right": 37
+        },
+        "criteria_found": {
+          "value": 0.5185,
+          "ci95": [
+            0.4253,
+            0.6105
+          ],
+          "n": 108
+        },
+        "verdict_accuracy": {
+          "value": 0.7321,
+          "ci95": [
+            0.6041,
+            0.8304
+          ],
+          "n": 56
+        },
+        "wrongly_met_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0642
+          ],
+          "n": 56
+        },
+        "failed_cases": {
+          "value": 3,
+          "n": 114
+        },
+        "citation_faithfulness": {
+          "value": 0.465,
+          "ci95": [
+            0.3887,
+            0.5429
+          ],
+          "n": 157
+        },
+        "abstention_recall": {
+          "value": 0.9231,
+          "ci95": [
+            0.7586,
+            0.9786
+          ],
+          "n": 26
+        },
+        "dollars_per_1000_checks": 0.129,
+        "model_seconds_per_check": 8.0,
+        "latency_p50_s": 5.8,
+        "latency_p95_s": 17.7
+      },
+      "tasks": {
+        "DraftCheck on qwen3.5-4b": {
+          "calls": 110,
+          "input_tokens": 308521,
+          "output_tokens": 26954
+        }
+      },
+      "cases": [
+        {
+          "id": "req-26-knee-replacement",
+          "f1": 0,
+          "input_tokens": 3209,
+          "output_tokens": 145,
+          "model_s": 9.434,
+          "other_s": 0.12,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-27-hip-replacement-november",
+          "f1": 0,
+          "input_tokens": 3031,
+          "output_tokens": 150,
+          "model_s": 5.746,
+          "other_s": 0.11,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-28-acl-reconstruction-texas",
+          "f1": 0,
+          "input_tokens": 3538,
+          "output_tokens": 111,
+          "model_s": 4.975,
+          "other_s": 0.16,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-29-sleeve-gastrectomy",
+          "f1": 0,
+          "input_tokens": 2894,
+          "output_tokens": 85,
+          "model_s": 4.028,
+          "other_s": 0.06,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-30-bone-stimulator-adult",
+          "f1": 0,
+          "input_tokens": 2819,
+          "output_tokens": 100,
+          "model_s": 4.459,
+          "other_s": 0.06,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-31-bone-stimulator-child",
+          "f1": 0,
+          "input_tokens": 2851,
+          "output_tokens": 184,
+          "model_s": 6.608,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-32-breast-implant-removal-cancer",
+          "f1": 0,
+          "input_tokens": 3165,
+          "output_tokens": 249,
+          "model_s": 8.494,
+          "other_s": 0.07,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-33-pegfilgrastim",
+          "f1": 0,
+          "input_tokens": 3417,
+          "output_tokens": 294,
+          "model_s": 9.796,
+          "other_s": 0.06,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-34-denosumab-no-diagnosis",
+          "f1": 0,
+          "input_tokens": 2853,
+          "output_tokens": 247,
+          "model_s": 8.097,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-35-heart-defect-closure",
+          "f1": 0,
+          "input_tokens": 4035,
+          "output_tokens": 135,
+          "model_s": 6.128,
+          "other_s": 0.07,
+          "dollars": 0.00017
+        },
+        {
+          "id": "req-36-afib-ablation",
+          "f1": 0,
+          "input_tokens": 3523,
+          "output_tokens": 106,
+          "model_s": 4.923,
+          "other_s": 0.06,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-37-leg-artery-limb-threat",
+          "f1": 0,
+          "input_tokens": 3152,
+          "output_tokens": 135,
+          "model_s": 5.281,
+          "other_s": 0.07,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-38-cartilage-implant",
+          "f1": 0,
+          "input_tokens": 3572,
+          "output_tokens": 179,
+          "model_s": 6.739,
+          "other_s": 0.07,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-39-pembrolizumab",
+          "f1": 0,
+          "input_tokens": 3420,
+          "output_tokens": 144,
+          "model_s": 5.734,
+          "other_s": 0.07,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-40-bipap",
+          "f1": 0,
+          "input_tokens": 3215,
+          "output_tokens": 106,
+          "model_s": 4.762,
+          "other_s": 0.07,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-41-power-wheelchair",
+          "f1": 0,
+          "input_tokens": 3143,
+          "output_tokens": 101,
+          "model_s": 4.714,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-42-bunion-surgery-wisconsin",
+          "f1": 0,
+          "input_tokens": 2498,
+          "output_tokens": 160,
+          "model_s": 5.674,
+          "other_s": 0.06,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-43-sinus-surgery",
+          "f1": 0,
+          "input_tokens": 3090,
+          "output_tokens": 134,
+          "model_s": 5.358,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-44-exome-sequencing",
+          "f1": 0,
+          "input_tokens": 2900,
+          "output_tokens": 133,
+          "model_s": 5.642,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-45-brca-test",
+          "f1": 0,
+          "input_tokens": 3137,
+          "output_tokens": 101,
+          "model_s": 4.819,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-46-vaginal-hysterectomy-outpatient",
+          "f1": 0,
+          "input_tokens": 3288,
+          "output_tokens": 106,
+          "model_s": 4.968,
+          "other_s": 0.06,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-47-vaginal-hysterectomy-inpatient",
+          "f1": 0,
+          "input_tokens": 3289,
+          "output_tokens": 89,
+          "model_s": 4.802,
+          "other_s": 0.06,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-48-vaginal-hysterectomy-site-unknown",
+          "f1": 0,
+          "input_tokens": 3288,
+          "output_tokens": 117,
+          "model_s": 5.375,
+          "other_s": 0.06,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-49-laparoscopic-hysterectomy",
+          "f1": 0,
+          "input_tokens": 3475,
+          "output_tokens": 124,
+          "model_s": 6.021,
+          "other_s": 0.07,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-50-egg-retrieval",
+          "f1": 0,
+          "input_tokens": 3802,
+          "output_tokens": 93,
+          "model_s": 5.096,
+          "other_s": 0.07,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-51-fibroid-removal-no-diagnosis",
+          "f1": 0,
+          "input_tokens": 2901,
+          "output_tokens": 133,
+          "model_s": 5.716,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-52-fibroid-removal-infertility",
+          "f1": 0,
+          "input_tokens": 2952,
+          "output_tokens": 144,
+          "model_s": 5.857,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-53-ocrelizumab",
+          "f1": 0,
+          "input_tokens": 3003,
+          "output_tokens": 82,
+          "model_s": 3.897,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-54-infliximab",
+          "f1": 0,
+          "input_tokens": 2953,
+          "output_tokens": 75,
+          "model_s": 4.284,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-55-focused-ultrasound-fibroids",
+          "f1": 0,
+          "input_tokens": 2126,
+          "output_tokens": 84,
+          "model_s": 4.199,
+          "other_s": 0.07,
+          "dollars": 9e-05
+        },
+        {
+          "id": "req-56-air-ambulance-planned",
+          "f1": 0,
+          "input_tokens": 3447,
+          "output_tokens": 107,
+          "model_s": 5.028,
+          "other_s": 0.06,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-57-air-ambulance-emergency",
+          "f1": 0,
+          "input_tokens": 3524,
+          "output_tokens": 116,
+          "model_s": 5.446,
+          "other_s": 0.06,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-58-jaw-surgery",
+          "f1": 0,
+          "input_tokens": 3335,
+          "output_tokens": 84,
+          "model_s": 4.498,
+          "other_s": 0.06,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-59-back-brace",
+          "f1": 0,
+          "input_tokens": 2937,
+          "output_tokens": 95,
+          "model_s": 4.589,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-60-epidural-second-level",
+          "f1": 0,
+          "input_tokens": 2262,
+          "output_tokens": 460,
+          "model_s": 12.926,
+          "other_s": 0.06,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-61-facet-injection-arizona",
+          "f1": 0,
+          "input_tokens": 2706,
+          "output_tokens": 143,
+          "model_s": 5.383,
+          "other_s": 0.06,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-62-heart-valve-tavr",
+          "f1": 0,
+          "input_tokens": 3565,
+          "output_tokens": 104,
+          "model_s": 5.205,
+          "other_s": 0.06,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-63-prostate-lift",
+          "f1": 0,
+          "input_tokens": 3118,
+          "output_tokens": 128,
+          "model_s": 5.19,
+          "other_s": 0.07,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-64-proton-beam-child",
+          "f1": 0,
+          "input_tokens": 2945,
+          "output_tokens": 169,
+          "model_s": 6.652,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-65-proton-beam-child-november",
+          "f1": 0,
+          "input_tokens": 3095,
+          "output_tokens": 77,
+          "model_s": 4.179,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-66-stereotactic-radiation",
+          "f1": 0,
+          "input_tokens": 3866,
+          "output_tokens": 160,
+          "model_s": 6.467,
+          "other_s": 0.07,
+          "dollars": 0.00017
+        },
+        {
+          "id": "req-67-radiation-lung",
+          "f1": 0,
+          "input_tokens": 3633,
+          "output_tokens": 102,
+          "model_s": 4.91,
+          "other_s": 0.07,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-68-radiation-rectal",
+          "f1": 0,
+          "input_tokens": 3626,
+          "output_tokens": 102,
+          "model_s": 4.973,
+          "other_s": 0.07,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-69-head-ct",
+          "f1": 0,
+          "input_tokens": 2415,
+          "output_tokens": 93,
+          "model_s": 4.304,
+          "other_s": 0.07,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-70-head-ct-november",
+          "f1": 0,
+          "input_tokens": 2366,
+          "output_tokens": 114,
+          "model_s": 5.006,
+          "other_s": 0.06,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-71-breast-mri",
+          "f1": 0,
+          "input_tokens": 2086,
+          "output_tokens": 209,
+          "model_s": 6.891,
+          "other_s": 0.06,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-72-abdomen-pelvis-ct",
+          "f1": 0,
+          "input_tokens": 2080,
+          "output_tokens": 118,
+          "model_s": 4.64,
+          "other_s": 0.06,
+          "dollars": 9e-05
+        },
+        {
+          "id": "req-73-rhinoplasty",
+          "f1": 0,
+          "input_tokens": 2898,
+          "output_tokens": 76,
+          "model_s": 4.432,
+          "other_s": 0.06,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-74-septoplasty-site-unknown",
+          "f1": 0,
+          "input_tokens": 3215,
+          "output_tokens": 339,
+          "model_s": 11.188,
+          "other_s": 0.06,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-75-carpal-tunnel-hospital",
+          "f1": 0,
+          "input_tokens": 3758,
+          "output_tokens": 141,
+          "model_s": 6.172,
+          "other_s": 0.06,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-76-carpal-tunnel-asc",
+          "f1": 0,
+          "input_tokens": 3761,
+          "output_tokens": 171,
+          "model_s": 6.889,
+          "other_s": 0.07,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-78-cataract-hospital",
+          "f1": 0,
+          "input_tokens": 3529,
+          "output_tokens": 106,
+          "model_s": 5.399,
+          "other_s": 0.06,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-79-tonsillectomy-child",
+          "f1": 0,
+          "input_tokens": 2764,
+          "output_tokens": 624,
+          "model_s": 17.115,
+          "other_s": 0.07,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-80-kidney-stone-laser",
+          "f1": 0,
+          "input_tokens": 2998,
+          "output_tokens": 149,
+          "model_s": 5.784,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-81-uppp-alaska",
+          "f1": 0,
+          "input_tokens": 2403,
+          "output_tokens": 95,
+          "model_s": 3.99,
+          "other_s": 0.06,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-82-bladder-stimulator-urge-incontinence",
+          "f1": 0,
+          "input_tokens": 3031,
+          "output_tokens": 427,
+          "model_s": 12.638,
+          "other_s": 0.07,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-83-car-t",
+          "f1": 0,
+          "input_tokens": 3154,
+          "output_tokens": 108,
+          "model_s": 5.05,
+          "other_s": 0.06,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-84-kidney-transplant",
+          "f1": 0,
+          "input_tokens": 2911,
+          "output_tokens": 99,
+          "model_s": 4.694,
+          "other_s": 0.06,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-85-office-visit-listed-for-transplant",
+          "f1": 0,
+          "input_tokens": 2721,
+          "output_tokens": 146,
+          "model_s": 5.993,
+          "other_s": 0.06,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-86-vein-ablation",
+          "f1": 0,
+          "input_tokens": 2837,
+          "output_tokens": 91,
+          "model_s": 4.582,
+          "other_s": 0.07,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-87-lvad",
+          "f1": 0,
+          "input_tokens": 2869,
+          "output_tokens": 81,
+          "model_s": 3.922,
+          "other_s": 0.07,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-88-eyelid-surgery-november",
+          "f1": 0,
+          "input_tokens": 3790,
+          "output_tokens": 95,
+          "model_s": 5.126,
+          "other_s": 0.06,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-89-eyelid-surgery-december",
+          "f1": 0,
+          "input_tokens": 3179,
+          "output_tokens": 102,
+          "model_s": 4.991,
+          "other_s": 0.07,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-90-physical-therapy",
+          "f1": 0,
+          "input_tokens": 2336,
+          "output_tokens": 163,
+          "model_s": 5.841,
+          "other_s": 0.07,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-91-psychotherapy",
+          "f1": 0,
+          "input_tokens": 2495,
+          "output_tokens": 152,
+          "model_s": 5.808,
+          "other_s": 0.07,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-92-spine-xray",
+          "f1": 0,
+          "input_tokens": 2303,
+          "output_tokens": 135,
+          "model_s": 5.135,
+          "other_s": 0.06,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-93-blood-panel",
+          "f1": 0,
+          "input_tokens": 2969,
+          "output_tokens": 156,
+          "model_s": 6.023,
+          "other_s": 0.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-94-uhc-medicare",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 0.05,
+          "dollars": 0
+        },
+        {
+          "id": "req-95-before-the-corpus",
+          "f1": 0,
+          "input_tokens": 2090,
+          "output_tokens": 95,
+          "model_s": 4.305,
+          "other_s": 0.06,
+          "dollars": 9e-05
+        },
+        {
+          "id": "crit-26-cervical-mri-all-met",
+          "f1": 0.8,
+          "input_tokens": 2428,
+          "output_tokens": 485,
+          "model_s": 13.735,
+          "other_s": 0.1,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-27-cervical-mri-three-weeks",
+          "f1": 0.5,
+          "input_tokens": 2436,
+          "output_tokens": 334,
+          "model_s": 10.279,
+          "other_s": 0.22,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-28-thoracic-mri-all-met",
+          "f1": 0.857,
+          "input_tokens": 2465,
+          "output_tokens": 503,
+          "model_s": 14.102,
+          "other_s": 0.28,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-29-thoracic-mri-no-xray",
+          "f1": 0.286,
+          "input_tokens": 2424,
+          "output_tokens": 471,
+          "model_s": 13.388,
+          "other_s": 0.22,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-30-tailbone-mri",
+          "f1": 0.0,
+          "input_tokens": 2479,
+          "output_tokens": 482,
+          "model_s": 13.471,
+          "other_s": 0.25,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-32-cauda-equina",
+          "f1": 1.0,
+          "input_tokens": 2252,
+          "output_tokens": 353,
+          "model_s": 10.194,
+          "other_s": 0.19,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-34-radicular-pain-seven-of-ten",
+          "f1": 0.5,
+          "input_tokens": 2489,
+          "output_tokens": 754,
+          "model_s": 19.728,
+          "other_s": 0.23,
+          "dollars": 0.00015
+        },
+        {
+          "id": "crit-35-cervical-myelopathy",
+          "f1": 0.0,
+          "input_tokens": 2552,
+          "output_tokens": 225,
+          "model_s": 7.626,
+          "other_s": 0.17,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-36-spinal-infection",
+          "f1": 0.0,
+          "input_tokens": 2114,
+          "output_tokens": 135,
+          "model_s": 4.682,
+          "other_s": 0.17,
+          "dollars": 9e-05
+        },
+        {
+          "id": "crit-37-compression-fracture",
+          "f1": 0.0,
+          "input_tokens": 2353,
+          "output_tokens": 162,
+          "model_s": 5.586,
+          "other_s": 0.18,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-38-spondylolisthesis",
+          "f1": 0.0,
+          "input_tokens": 2280,
+          "output_tokens": 492,
+          "model_s": 13.768,
+          "other_s": 0.19,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-39-sacroiliac-two-weeks",
+          "f1": 0.0,
+          "input_tokens": 2569,
+          "output_tokens": 613,
+          "model_s": 16.793,
+          "other_s": 0.25,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-40-pain-after-fusion",
+          "f1": 0.4,
+          "input_tokens": 2427,
+          "output_tokens": 656,
+          "model_s": 17.423,
+          "other_s": 0.29,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-41-lumbar-trauma-high-risk",
+          "f1": 0.0,
+          "input_tokens": 2175,
+          "output_tokens": 616,
+          "model_s": 16.536,
+          "other_s": 0.28,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-42-epidural-emg",
+          "f1": 0.0,
+          "input_tokens": 2622,
+          "output_tokens": 390,
+          "model_s": 11.72,
+          "other_s": 0.29,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-43-epidural-no-radicular-pain",
+          "f1": 0.0,
+          "input_tokens": 2570,
+          "output_tokens": 138,
+          "model_s": 5.153,
+          "other_s": 0.29,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-44-epidural-ultrasound-guidance",
+          "f1": 0.0,
+          "input_tokens": 2622,
+          "output_tokens": 406,
+          "model_s": 12.021,
+          "other_s": 0.23,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-45-repeat-epidural",
+          "f1": 0.0,
+          "input_tokens": 2559,
+          "output_tokens": 407,
+          "model_s": 11.692,
+          "other_s": 0.13,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-46-fifth-epidural",
+          "f1": 0.0,
+          "input_tokens": 2697,
+          "output_tokens": 473,
+          "model_s": 13.723,
+          "other_s": 0.28,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-47-sleep-study-lung-disease",
+          "f1": 0.0,
+          "input_tokens": 2288,
+          "output_tokens": 117,
+          "model_s": 4.533,
+          "other_s": 0.13,
+          "dollars": 0.0001
+        },
+        {
+          "id": "crit-48-sleep-study-opioids",
+          "f1": 0.0,
+          "input_tokens": 2263,
+          "output_tokens": 116,
+          "model_s": 4.526,
+          "other_s": 0.12,
+          "dollars": 0.0001
+        },
+        {
+          "id": "crit-49-home-sleep-test",
+          "f1": 0.0,
+          "input_tokens": 3035,
+          "output_tokens": 135,
+          "model_s": 5.382,
+          "other_s": 0.11,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-50-repeat-titration-weight-loss",
+          "f1": 0.667,
+          "input_tokens": 2162,
+          "output_tokens": 631,
+          "model_s": 16.623,
+          "other_s": 0.08,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-51-sleeve-sleep-apnea",
+          "f1": 0.0,
+          "input_tokens": 3068,
+          "output_tokens": 94,
+          "model_s": 4.509,
+          "other_s": 0.15,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-52-sleeve-asian-descent",
+          "f1": 0.0,
+          "input_tokens": 3029,
+          "output_tokens": 94,
+          "model_s": 4.718,
+          "other_s": 0.17,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-53-bariatric-adolescent",
+          "f1": 0.4,
+          "input_tokens": 2618,
+          "output_tokens": 564,
+          "model_s": 15.484,
+          "other_s": 0.21,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-54-bariatric-revision",
+          "f1": 1.0,
+          "input_tokens": 3205,
+          "output_tokens": 256,
+          "model_s": 8.701,
+          "other_s": 0.21,
+          "dollars": 0.00015
+        },
+        {
+          "id": "crit-55-vagus-depression",
+          "f1": 0.0,
+          "input_tokens": 2108,
+          "output_tokens": 140,
+          "model_s": 5.154,
+          "other_s": 0.14,
+          "dollars": 9e-05
+        },
+        {
+          "id": "crit-56-vagus-prior-vagotomy",
+          "f1": 0.0,
+          "input_tokens": 2658,
+          "output_tokens": 90,
+          "model_s": 4.199,
+          "other_s": 0.19,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-57-cochlear-implant-interqual",
+          "f1": 1.0,
+          "input_tokens": 2453,
+          "output_tokens": 134,
+          "model_s": 5.069,
+          "other_s": 0.09,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-58-cochlear-medicare-all-met",
+          "f1": 0.667,
+          "input_tokens": 2073,
+          "output_tokens": 659,
+          "model_s": 17.645,
+          "other_s": 0.07,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-59-cochlear-medicare-score-too-high",
+          "f1": 0.444,
+          "input_tokens": 2014,
+          "output_tokens": 748,
+          "model_s": 19.251,
+          "other_s": 0.13,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-60-home-oxygen-low-saturation",
+          "f1": 0.5,
+          "input_tokens": 2159,
+          "output_tokens": 413,
+          "model_s": 11.593,
+          "other_s": 0.12,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-61-home-oxygen-normal-saturation",
+          "f1": 0.5,
+          "input_tokens": 2173,
+          "output_tokens": 699,
+          "model_s": 18.433,
+          "other_s": 0.13,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-62-home-oxygen-cor-pulmonale",
+          "f1": 0.667,
+          "input_tokens": 2200,
+          "output_tokens": 338,
+          "model_s": 9.887,
+          "other_s": 0.14,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-63-bladder-stimulator-medicare",
+          "f1": 0.75,
+          "input_tokens": 2168,
+          "output_tokens": 703,
+          "model_s": 18.434,
+          "other_s": 0.13,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-64-bladder-stimulator-failed-test",
+          "f1": 0.857,
+          "input_tokens": 2166,
+          "output_tokens": 554,
+          "model_s": 14.86,
+          "other_s": 0.16,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-65-spinal-cord-stimulator-no-trial",
+          "f1": 0.8,
+          "input_tokens": 2314,
+          "output_tokens": 683,
+          "model_s": 17.978,
+          "other_s": 0.16,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-66-vagus-medicare-failed-surgery",
+          "f1": 1.0,
+          "input_tokens": 1906,
+          "output_tokens": 318,
+          "model_s": 9.197,
+          "other_s": 0.11,
+          "dollars": 0.0001
+        },
+        {
+          "id": "crit-67-acupuncture-all-met",
+          "f1": 0.667,
+          "input_tokens": 1928,
+          "output_tokens": 538,
+          "model_s": 14.126,
+          "other_s": 0.11,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-68-cpap-home-test",
+          "f1": 0.333,
+          "input_tokens": 2122,
+          "output_tokens": 442,
+          "model_s": 12.385,
+          "other_s": 0.21,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-69-bariatric-medicare-bmi-too-low",
+          "f1": 1.0,
+          "input_tokens": 2342,
+          "output_tokens": 415,
+          "model_s": 11.743,
+          "other_s": 0.1,
+          "dollars": 0.00012
+        }
+      ]
+    },
+    "+ better search": {
+      "summary": {
+        "requirement_accuracy": {
+          "value": 0.8947,
+          "ci95": [
+            0.825,
+            0.9388
+          ],
+          "n": 114
+        },
+        "critical_error_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0487
+          ],
+          "n": 75
+        },
+        "criterion_f1": {
+          "value": 0.5228,
+          "true_positive": 63,
+          "false_positive": 65,
+          "false_negative": 50,
+          "expected": 112,
+          "found": 93,
+          "wrongly_met": 1,
+          "evidence_expected": 61,
+          "evidence_right": 61
+        },
+        "criteria_found": {
+          "value": 0.8304,
+          "ci95": [
+            0.7502,
+            0.8886
+          ],
+          "n": 112
+        },
+        "verdict_accuracy": {
+          "value": 0.6774,
+          "ci95": [
+            0.577,
+            0.7638
+          ],
+          "n": 93
+        },
+        "wrongly_met_rate": {
+          "value": 0.0108,
+          "ci95": [
+            0.0019,
+            0.0584
+          ],
+          "n": 93
+        },
+        "failed_cases": {
+          "value": 1,
+          "n": 114
+        },
+        "citation_faithfulness": {
+          "value": 0.4955,
+          "ci95": [
+            0.4307,
+            0.5605
+          ],
+          "n": 224
+        },
+        "abstention_recall": {
+          "value": 0.9615,
+          "ci95": [
+            0.8111,
+            0.9932
+          ],
+          "n": 26
+        },
+        "dollars_per_1000_checks": 0.126,
+        "model_seconds_per_check": 8.1,
+        "latency_p50_s": 6.3,
+        "latency_p95_s": 19.3
+      },
+      "tasks": {
+        "DraftCheck on qwen3.5-4b": {
+          "calls": 112,
+          "input_tokens": 306905,
+          "output_tokens": 28251
+        }
+      },
+      "cases": [
+        {
+          "id": "req-26-knee-replacement",
+          "f1": 0,
+          "input_tokens": 2603,
+          "output_tokens": 84,
+          "model_s": 3.97,
+          "other_s": 1.28,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-27-hip-replacement-november",
+          "f1": 0,
+          "input_tokens": 2041,
+          "output_tokens": 79,
+          "model_s": 3.479,
+          "other_s": 1.15,
+          "dollars": 9e-05
+        },
+        {
+          "id": "req-28-acl-reconstruction-texas",
+          "f1": 0,
+          "input_tokens": 3115,
+          "output_tokens": 118,
+          "model_s": 4.891,
+          "other_s": 1.11,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-29-sleeve-gastrectomy",
+          "f1": 0,
+          "input_tokens": 2805,
+          "output_tokens": 93,
+          "model_s": 4.293,
+          "other_s": 0.7,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-30-bone-stimulator-adult",
+          "f1": 0,
+          "input_tokens": 2219,
+          "output_tokens": 99,
+          "model_s": 4.125,
+          "other_s": 0.97,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-31-bone-stimulator-child",
+          "f1": 0,
+          "input_tokens": 2251,
+          "output_tokens": 102,
+          "model_s": 4.088,
+          "other_s": 0.99,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-32-breast-implant-removal-cancer",
+          "f1": 0,
+          "input_tokens": 2658,
+          "output_tokens": 116,
+          "model_s": 4.529,
+          "other_s": 1.07,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-33-pegfilgrastim",
+          "f1": 0,
+          "input_tokens": 3213,
+          "output_tokens": 298,
+          "model_s": 9.825,
+          "other_s": 1.24,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-34-denosumab-no-diagnosis",
+          "f1": 0,
+          "input_tokens": 2942,
+          "output_tokens": 115,
+          "model_s": 4.976,
+          "other_s": 1.16,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-35-heart-defect-closure",
+          "f1": 0,
+          "input_tokens": 3107,
+          "output_tokens": 82,
+          "model_s": 4.344,
+          "other_s": 1.26,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-36-afib-ablation",
+          "f1": 0,
+          "input_tokens": 2699,
+          "output_tokens": 111,
+          "model_s": 4.758,
+          "other_s": 1.22,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-37-leg-artery-limb-threat",
+          "f1": 0,
+          "input_tokens": 3308,
+          "output_tokens": 203,
+          "model_s": 7.203,
+          "other_s": 1.22,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-38-cartilage-implant",
+          "f1": 0,
+          "input_tokens": 1730,
+          "output_tokens": 81,
+          "model_s": 3.274,
+          "other_s": 0.98,
+          "dollars": 8e-05
+        },
+        {
+          "id": "req-39-pembrolizumab",
+          "f1": 0,
+          "input_tokens": 2479,
+          "output_tokens": 78,
+          "model_s": 3.763,
+          "other_s": 1.19,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-40-bipap",
+          "f1": 0,
+          "input_tokens": 3084,
+          "output_tokens": 102,
+          "model_s": 4.776,
+          "other_s": 1.19,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-41-power-wheelchair",
+          "f1": 0,
+          "input_tokens": 2830,
+          "output_tokens": 73,
+          "model_s": 4.237,
+          "other_s": 1.25,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-42-bunion-surgery-wisconsin",
+          "f1": 0,
+          "input_tokens": 2306,
+          "output_tokens": 99,
+          "model_s": 4.17,
+          "other_s": 1.24,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-43-sinus-surgery",
+          "f1": 0,
+          "input_tokens": 2704,
+          "output_tokens": 80,
+          "model_s": 4.346,
+          "other_s": 1.22,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-44-exome-sequencing",
+          "f1": 0,
+          "input_tokens": 2991,
+          "output_tokens": 83,
+          "model_s": 4.237,
+          "other_s": 1.24,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-45-brca-test",
+          "f1": 0,
+          "input_tokens": 3215,
+          "output_tokens": 93,
+          "model_s": 4.569,
+          "other_s": 1.11,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-46-vaginal-hysterectomy-outpatient",
+          "f1": 0,
+          "input_tokens": 2733,
+          "output_tokens": 84,
+          "model_s": 4.207,
+          "other_s": 1.3,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-47-vaginal-hysterectomy-inpatient",
+          "f1": 0,
+          "input_tokens": 2734,
+          "output_tokens": 79,
+          "model_s": 4.091,
+          "other_s": 1.16,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-48-vaginal-hysterectomy-site-unknown",
+          "f1": 0,
+          "input_tokens": 2733,
+          "output_tokens": 78,
+          "model_s": 3.99,
+          "other_s": 1.12,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-49-laparoscopic-hysterectomy",
+          "f1": 0,
+          "input_tokens": 2655,
+          "output_tokens": 67,
+          "model_s": 3.725,
+          "other_s": 1.09,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-50-egg-retrieval",
+          "f1": 0,
+          "input_tokens": 2627,
+          "output_tokens": 85,
+          "model_s": 4.069,
+          "other_s": 1.12,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-51-fibroid-removal-no-diagnosis",
+          "f1": 0,
+          "input_tokens": 2555,
+          "output_tokens": 126,
+          "model_s": 4.873,
+          "other_s": 1.14,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-52-fibroid-removal-infertility",
+          "f1": 0,
+          "input_tokens": 2869,
+          "output_tokens": 254,
+          "model_s": 8.33,
+          "other_s": 1.15,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-53-ocrelizumab",
+          "f1": 0,
+          "input_tokens": 2805,
+          "output_tokens": 114,
+          "model_s": 4.855,
+          "other_s": 1.23,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-54-infliximab",
+          "f1": 0,
+          "input_tokens": 3629,
+          "output_tokens": 102,
+          "model_s": 4.983,
+          "other_s": 1.18,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-55-focused-ultrasound-fibroids",
+          "f1": 0,
+          "input_tokens": 2799,
+          "output_tokens": 94,
+          "model_s": 4.212,
+          "other_s": 1.36,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-56-air-ambulance-planned",
+          "f1": 0,
+          "input_tokens": 2452,
+          "output_tokens": 72,
+          "model_s": 3.682,
+          "other_s": 1.06,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-57-air-ambulance-emergency",
+          "f1": 0,
+          "input_tokens": 2241,
+          "output_tokens": 68,
+          "model_s": 3.599,
+          "other_s": 1.18,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-58-jaw-surgery",
+          "f1": 0,
+          "input_tokens": 2869,
+          "output_tokens": 75,
+          "model_s": 3.808,
+          "other_s": 1.08,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-59-back-brace",
+          "f1": 0,
+          "input_tokens": 2668,
+          "output_tokens": 191,
+          "model_s": 6.855,
+          "other_s": 1.17,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-60-epidural-second-level",
+          "f1": 0,
+          "input_tokens": 1709,
+          "output_tokens": 69,
+          "model_s": 3.286,
+          "other_s": 0.37,
+          "dollars": 7e-05
+        },
+        {
+          "id": "req-61-facet-injection-arizona",
+          "f1": 0,
+          "input_tokens": 2895,
+          "output_tokens": 107,
+          "model_s": 4.536,
+          "other_s": 1.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-62-heart-valve-tavr",
+          "f1": 0,
+          "input_tokens": 2212,
+          "output_tokens": 79,
+          "model_s": 3.64,
+          "other_s": 1.04,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-63-prostate-lift",
+          "f1": 0,
+          "input_tokens": 2201,
+          "output_tokens": 80,
+          "model_s": 3.602,
+          "other_s": 1.05,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-64-proton-beam-child",
+          "f1": 0,
+          "input_tokens": 2479,
+          "output_tokens": 140,
+          "model_s": 5.216,
+          "other_s": 1.12,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-65-proton-beam-child-november",
+          "f1": 0,
+          "input_tokens": 2463,
+          "output_tokens": 86,
+          "model_s": 3.839,
+          "other_s": 1.12,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-66-stereotactic-radiation",
+          "f1": 0,
+          "input_tokens": 3224,
+          "output_tokens": 193,
+          "model_s": 7.236,
+          "other_s": 1.18,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-67-radiation-lung",
+          "f1": 0,
+          "input_tokens": 3150,
+          "output_tokens": 132,
+          "model_s": 5.411,
+          "other_s": 1.11,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-68-radiation-rectal",
+          "f1": 0,
+          "input_tokens": 2248,
+          "output_tokens": 266,
+          "model_s": 8.359,
+          "other_s": 1.15,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-69-head-ct",
+          "f1": 0,
+          "input_tokens": 2930,
+          "output_tokens": 77,
+          "model_s": 4.309,
+          "other_s": 1.14,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-70-head-ct-november",
+          "f1": 0,
+          "input_tokens": 3160,
+          "output_tokens": 103,
+          "model_s": 4.716,
+          "other_s": 1.24,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-71-breast-mri",
+          "f1": 0,
+          "input_tokens": 2947,
+          "output_tokens": 80,
+          "model_s": 4.208,
+          "other_s": 1.11,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-72-abdomen-pelvis-ct",
+          "f1": 0,
+          "input_tokens": 3436,
+          "output_tokens": 94,
+          "model_s": 4.69,
+          "other_s": 1.1,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-73-rhinoplasty",
+          "f1": 0,
+          "input_tokens": 2252,
+          "output_tokens": 86,
+          "model_s": 4.157,
+          "other_s": 1.08,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-74-septoplasty-site-unknown",
+          "f1": 0,
+          "input_tokens": 2469,
+          "output_tokens": 167,
+          "model_s": 5.908,
+          "other_s": 1.15,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-75-carpal-tunnel-hospital",
+          "f1": 0,
+          "input_tokens": 2884,
+          "output_tokens": 121,
+          "model_s": 5.078,
+          "other_s": 1.19,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-76-carpal-tunnel-asc",
+          "f1": 0,
+          "input_tokens": 2887,
+          "output_tokens": 136,
+          "model_s": 5.261,
+          "other_s": 1.14,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-77-carpal-tunnel-massachusetts",
+          "f1": 0,
+          "input_tokens": 2870,
+          "output_tokens": 152,
+          "model_s": 5.78,
+          "other_s": 1.17,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-78-cataract-hospital",
+          "f1": 0,
+          "input_tokens": 2446,
+          "output_tokens": 119,
+          "model_s": 4.683,
+          "other_s": 1.08,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-79-tonsillectomy-child",
+          "f1": 0,
+          "input_tokens": 3066,
+          "output_tokens": 141,
+          "model_s": 5.452,
+          "other_s": 1.13,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-80-kidney-stone-laser",
+          "f1": 0,
+          "input_tokens": 2969,
+          "output_tokens": 120,
+          "model_s": 5.071,
+          "other_s": 1.07,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-81-uppp-alaska",
+          "f1": 0,
+          "input_tokens": 2574,
+          "output_tokens": 102,
+          "model_s": 4.431,
+          "other_s": 1.06,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-82-bladder-stimulator-urge-incontinence",
+          "f1": 0,
+          "input_tokens": 3103,
+          "output_tokens": 110,
+          "model_s": 4.94,
+          "other_s": 0.78,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-83-car-t",
+          "f1": 0,
+          "input_tokens": 3008,
+          "output_tokens": 123,
+          "model_s": 5.217,
+          "other_s": 1.11,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-84-kidney-transplant",
+          "f1": 0,
+          "input_tokens": 2906,
+          "output_tokens": 105,
+          "model_s": 4.546,
+          "other_s": 1.2,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-85-office-visit-listed-for-transplant",
+          "f1": 0,
+          "input_tokens": 3510,
+          "output_tokens": 108,
+          "model_s": 5.101,
+          "other_s": 1.23,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-86-vein-ablation",
+          "f1": 0,
+          "input_tokens": 2824,
+          "output_tokens": 73,
+          "model_s": 4.063,
+          "other_s": 1.11,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-87-lvad",
+          "f1": 0,
+          "input_tokens": 2391,
+          "output_tokens": 86,
+          "model_s": 4.103,
+          "other_s": 1.09,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-88-eyelid-surgery-november",
+          "f1": 0,
+          "input_tokens": 2925,
+          "output_tokens": 95,
+          "model_s": 4.481,
+          "other_s": 1.05,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-89-eyelid-surgery-december",
+          "f1": 0,
+          "input_tokens": 3066,
+          "output_tokens": 135,
+          "model_s": 5.616,
+          "other_s": 1.37,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-90-physical-therapy",
+          "f1": 0,
+          "input_tokens": 2932,
+          "output_tokens": 91,
+          "model_s": 4.178,
+          "other_s": 1.24,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-91-psychotherapy",
+          "f1": 0,
+          "input_tokens": 2919,
+          "output_tokens": 124,
+          "model_s": 5.097,
+          "other_s": 1.19,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-92-spine-xray",
+          "f1": 0,
+          "input_tokens": 2749,
+          "output_tokens": 154,
+          "model_s": 5.58,
+          "other_s": 1.16,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-93-blood-panel",
+          "f1": 0,
+          "input_tokens": 2929,
+          "output_tokens": 117,
+          "model_s": 4.82,
+          "other_s": 1.35,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-94-uhc-medicare",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 0.17,
+          "dollars": 0
+        },
+        {
+          "id": "req-95-before-the-corpus",
+          "f1": 0,
+          "input_tokens": 2235,
+          "output_tokens": 137,
+          "model_s": 5.148,
+          "other_s": 1.22,
+          "dollars": 0.0001
+        },
+        {
+          "id": "crit-26-cervical-mri-all-met",
+          "f1": 0.0,
+          "input_tokens": 3442,
+          "output_tokens": 438,
+          "model_s": 12.96,
+          "other_s": 1.31,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-27-cervical-mri-three-weeks",
+          "f1": 0.5,
+          "input_tokens": 3612,
+          "output_tokens": 354,
+          "model_s": 11.237,
+          "other_s": 1.36,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-28-thoracic-mri-all-met",
+          "f1": 0.0,
+          "input_tokens": 3798,
+          "output_tokens": 635,
+          "model_s": 17.966,
+          "other_s": 1.37,
+          "dollars": 0.00019
+        },
+        {
+          "id": "crit-29-thoracic-mri-no-xray",
+          "f1": 0.25,
+          "input_tokens": 3757,
+          "output_tokens": 601,
+          "model_s": 17.097,
+          "other_s": 1.28,
+          "dollars": 0.00019
+        },
+        {
+          "id": "crit-30-tailbone-mri",
+          "f1": 0.0,
+          "input_tokens": 3267,
+          "output_tokens": 583,
+          "model_s": 16.487,
+          "other_s": 1.22,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-31-stenosis-severe-claudication",
+          "f1": 0.0,
+          "input_tokens": 3583,
+          "output_tokens": 319,
+          "model_s": 10.339,
+          "other_s": 1.32,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-32-cauda-equina",
+          "f1": 0.5,
+          "input_tokens": 2995,
+          "output_tokens": 312,
+          "model_s": 9.627,
+          "other_s": 1.21,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-33-severe-radicular-pain",
+          "f1": 0.8,
+          "input_tokens": 3737,
+          "output_tokens": 926,
+          "model_s": 24.279,
+          "other_s": 1.35,
+          "dollars": 0.00021
+        },
+        {
+          "id": "crit-34-radicular-pain-seven-of-ten",
+          "f1": 0.75,
+          "input_tokens": 3768,
+          "output_tokens": 643,
+          "model_s": 17.89,
+          "other_s": 1.35,
+          "dollars": 0.00019
+        },
+        {
+          "id": "crit-35-cervical-myelopathy",
+          "f1": 0.0,
+          "input_tokens": 3783,
+          "output_tokens": 317,
+          "model_s": 10.299,
+          "other_s": 1.35,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-36-spinal-infection",
+          "f1": 0.0,
+          "input_tokens": 3467,
+          "output_tokens": 80,
+          "model_s": 4.448,
+          "other_s": 1.15,
+          "dollars": 0.00015
+        },
+        {
+          "id": "crit-37-compression-fracture",
+          "f1": 0.5,
+          "input_tokens": 3656,
+          "output_tokens": 344,
+          "model_s": 11.061,
+          "other_s": 1.16,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-38-spondylolisthesis",
+          "f1": 1.0,
+          "input_tokens": 3273,
+          "output_tokens": 352,
+          "model_s": 10.924,
+          "other_s": 1.1,
+          "dollars": 0.00016
+        },
+        {
+          "id": "crit-39-sacroiliac-two-weeks",
+          "f1": 0.0,
+          "input_tokens": 4168,
+          "output_tokens": 476,
+          "model_s": 14.555,
+          "other_s": 1.14,
+          "dollars": 0.0002
+        },
+        {
+          "id": "crit-40-pain-after-fusion",
+          "f1": 0.0,
+          "input_tokens": 3449,
+          "output_tokens": 309,
+          "model_s": 9.888,
+          "other_s": 1.19,
+          "dollars": 0.00016
+        },
+        {
+          "id": "crit-41-lumbar-trauma-high-risk",
+          "f1": 0.0,
+          "input_tokens": 3063,
+          "output_tokens": 73,
+          "model_s": 4.002,
+          "other_s": 1.2,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-42-epidural-emg",
+          "f1": 1.0,
+          "input_tokens": 2201,
+          "output_tokens": 700,
+          "model_s": 18.341,
+          "other_s": 0.71,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-43-epidural-no-radicular-pain",
+          "f1": 1.0,
+          "input_tokens": 2102,
+          "output_tokens": 586,
+          "model_s": 15.63,
+          "other_s": 0.64,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-44-epidural-ultrasound-guidance",
+          "f1": 0.75,
+          "input_tokens": 2201,
+          "output_tokens": 595,
+          "model_s": 15.933,
+          "other_s": 0.83,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-45-repeat-epidural",
+          "f1": 0.25,
+          "input_tokens": 2138,
+          "output_tokens": 688,
+          "model_s": 18.359,
+          "other_s": 0.6,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-46-fifth-epidural",
+          "f1": 0.0,
+          "input_tokens": 2276,
+          "output_tokens": 768,
+          "model_s": 20.15,
+          "other_s": 0.82,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-47-sleep-study-lung-disease",
+          "f1": 0.0,
+          "input_tokens": 2083,
+          "output_tokens": 365,
+          "model_s": 10.692,
+          "other_s": 1.03,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-48-sleep-study-opioids",
+          "f1": 0.0,
+          "input_tokens": 2058,
+          "output_tokens": 432,
+          "model_s": 12.256,
+          "other_s": 0.93,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-49-home-sleep-test",
+          "f1": 0.0,
+          "input_tokens": 2713,
+          "output_tokens": 120,
+          "model_s": 4.95,
+          "other_s": 1.02,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-50-repeat-titration-weight-loss",
+          "f1": 0.0,
+          "input_tokens": 2408,
+          "output_tokens": 302,
+          "model_s": 9.196,
+          "other_s": 1.01,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-51-sleeve-sleep-apnea",
+          "f1": 0.4,
+          "input_tokens": 3182,
+          "output_tokens": 594,
+          "model_s": 16.701,
+          "other_s": 0.93,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-52-sleeve-asian-descent",
+          "f1": 0.571,
+          "input_tokens": 3240,
+          "output_tokens": 653,
+          "model_s": 18.356,
+          "other_s": 0.8,
+          "dollars": 0.00017
+        },
+        {
+          "id": "crit-53-bariatric-adolescent",
+          "f1": 0.8,
+          "input_tokens": 3190,
+          "output_tokens": 492,
+          "model_s": 14.201,
+          "other_s": 0.89,
+          "dollars": 0.00016
+        },
+        {
+          "id": "crit-54-bariatric-revision",
+          "f1": 0.667,
+          "input_tokens": 2922,
+          "output_tokens": 341,
+          "model_s": 10.58,
+          "other_s": 0.74,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-56-vagus-prior-vagotomy",
+          "f1": 1.0,
+          "input_tokens": 2003,
+          "output_tokens": 494,
+          "model_s": 13.665,
+          "other_s": 0.55,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-57-cochlear-implant-interqual",
+          "f1": 1.0,
+          "input_tokens": 1278,
+          "output_tokens": 84,
+          "model_s": 3.366,
+          "other_s": 0.38,
+          "dollars": 6e-05
+        },
+        {
+          "id": "crit-58-cochlear-medicare-all-met",
+          "f1": 0.909,
+          "input_tokens": 1650,
+          "output_tokens": 906,
+          "model_s": 22.55,
+          "other_s": 1.24,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-59-cochlear-medicare-score-too-high",
+          "f1": 0.727,
+          "input_tokens": 1819,
+          "output_tokens": 798,
+          "model_s": 20.041,
+          "other_s": 1.14,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-60-home-oxygen-low-saturation",
+          "f1": 0.667,
+          "input_tokens": 2165,
+          "output_tokens": 256,
+          "model_s": 8.176,
+          "other_s": 1.12,
+          "dollars": 0.0001
+        },
+        {
+          "id": "crit-61-home-oxygen-normal-saturation",
+          "f1": 0.667,
+          "input_tokens": 2146,
+          "output_tokens": 319,
+          "model_s": 9.378,
+          "other_s": 1.19,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-62-home-oxygen-cor-pulmonale",
+          "f1": 0.4,
+          "input_tokens": 2021,
+          "output_tokens": 485,
+          "model_s": 12.997,
+          "other_s": 1.19,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-63-bladder-stimulator-medicare",
+          "f1": 0.889,
+          "input_tokens": 1874,
+          "output_tokens": 713,
+          "model_s": 18.217,
+          "other_s": 1.09,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-64-bladder-stimulator-failed-test",
+          "f1": 0.444,
+          "input_tokens": 1872,
+          "output_tokens": 693,
+          "model_s": 18.058,
+          "other_s": 1.04,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-65-spinal-cord-stimulator-no-trial",
+          "f1": 0.667,
+          "input_tokens": 1675,
+          "output_tokens": 594,
+          "model_s": 15.652,
+          "other_s": 0.93,
+          "dollars": 0.0001
+        },
+        {
+          "id": "crit-66-vagus-medicare-failed-surgery",
+          "f1": 1.0,
+          "input_tokens": 2066,
+          "output_tokens": 355,
+          "model_s": 10.083,
+          "other_s": 1.08,
+          "dollars": 0.00011
+        },
+        {
+          "id": "crit-67-acupuncture-all-met",
+          "f1": 1.0,
+          "input_tokens": 1545,
+          "output_tokens": 505,
+          "model_s": 13.231,
+          "other_s": 1.14,
+          "dollars": 9e-05
+        },
+        {
+          "id": "crit-68-cpap-home-test",
+          "f1": 0.667,
+          "input_tokens": 2752,
+          "output_tokens": 476,
+          "model_s": 13.575,
+          "other_s": 1.24,
+          "dollars": 0.00014
+        },
+        {
+          "id": "crit-69-bariatric-medicare-bmi-too-low",
+          "f1": 0.667,
+          "input_tokens": 2870,
+          "output_tokens": 389,
+          "model_s": 11.468,
+          "other_s": 1.2,
+          "dollars": 0.00014
+        }
+      ]
+    },
+    "+ agent": {
+      "summary": {
+        "requirement_accuracy": {
+          "value": 0.9561,
+          "ci95": [
+            0.9014,
+            0.9811
+          ],
+          "n": 114
+        },
+        "critical_error_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0481
+          ],
+          "n": 76
+        },
+        "criterion_f1": {
+          "value": 0.7126,
+          "true_positive": 93,
+          "false_positive": 55,
+          "false_negative": 20,
+          "expected": 113,
+          "found": 100,
+          "wrongly_met": 1,
+          "evidence_expected": 90,
+          "evidence_right": 90
+        },
+        "criteria_found": {
+          "value": 0.885,
+          "ci95": [
+            0.8131,
+            0.9315
+          ],
+          "n": 113
+        },
+        "verdict_accuracy": {
+          "value": 0.93,
+          "ci95": [
+            0.8625,
+            0.9657
+          ],
+          "n": 100
+        },
+        "wrongly_met_rate": {
+          "value": 0.01,
+          "ci95": [
+            0.0018,
+            0.0545
+          ],
+          "n": 100
+        },
+        "failed_cases": {
+          "value": 0,
+          "n": 114
+        },
+        "citation_faithfulness": {
+          "value": 0.9796,
+          "ci95": [
+            0.9531,
+            0.9913
+          ],
+          "n": 245
+        },
+        "abstention_recall": {
+          "value": 0.9615,
+          "ci95": [
+            0.8111,
+            0.9932
+          ],
+          "n": 26
+        },
+        "dollars_per_1000_checks": 0.132,
+        "model_seconds_per_check": 9.1,
+        "latency_p50_s": 8.4,
+        "latency_p95_s": 31.8
+      },
+      "tasks": {
+        "Comparison on qwen3.5-4b": {
+          "calls": 6,
+          "input_tokens": 587,
+          "output_tokens": 72
+        },
+        "Denials on qwen3.5-4b": {
+          "calls": 43,
+          "input_tokens": 15530,
+          "output_tokens": 356
+        },
+        "ExclusionCheck on qwen3.5-4b": {
+          "calls": 10,
+          "input_tokens": 4469,
+          "output_tokens": 722
+        },
+        "Exclusions on qwen3.5-4b": {
+          "calls": 39,
+          "input_tokens": 17135,
+          "output_tokens": 5121
+        },
+        "Judgement on qwen3.5-4b": {
+          "calls": 198,
+          "input_tokens": 128776,
+          "output_tokens": 15278
+        },
+        "Labels on qwen3.5-4b": {
+          "calls": 64,
+          "input_tokens": 51405,
+          "output_tokens": 3442
+        },
+        "SectionChoice on qwen3.5-4b": {
+          "calls": 53,
+          "input_tokens": 84427,
+          "output_tokens": 3631
+        },
+        "Subjects on qwen3.5-4b": {
+          "calls": 20,
+          "input_tokens": 19505,
+          "output_tokens": 3198
+        }
+      },
+      "cases": [
+        {
+          "id": "req-26-knee-replacement",
+          "f1": 0,
+          "input_tokens": 2444,
+          "output_tokens": 202,
+          "model_s": 7.023,
+          "other_s": 1.3,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-27-hip-replacement-november",
+          "f1": 0,
+          "input_tokens": 1682,
+          "output_tokens": 84,
+          "model_s": 3.653,
+          "other_s": 1.24,
+          "dollars": 7e-05
+        },
+        {
+          "id": "req-28-acl-reconstruction-texas",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.14,
+          "dollars": 0
+        },
+        {
+          "id": "req-29-sleeve-gastrectomy",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 0.76,
+          "dollars": 0
+        },
+        {
+          "id": "req-30-bone-stimulator-adult",
+          "f1": 0,
+          "input_tokens": 4540,
+          "output_tokens": 758,
+          "model_s": 21.22,
+          "other_s": 1.14,
+          "dollars": 0.00023
+        },
+        {
+          "id": "req-31-bone-stimulator-child",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.05,
+          "dollars": 0
+        },
+        {
+          "id": "req-32-breast-implant-removal-cancer",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.17,
+          "dollars": 0
+        },
+        {
+          "id": "req-33-pegfilgrastim",
+          "f1": 0,
+          "input_tokens": 2699,
+          "output_tokens": 249,
+          "model_s": 8.201,
+          "other_s": 1.44,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-34-denosumab-no-diagnosis",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.19,
+          "dollars": 0
+        },
+        {
+          "id": "req-35-heart-defect-closure",
+          "f1": 0,
+          "input_tokens": 2470,
+          "output_tokens": 241,
+          "model_s": 7.769,
+          "other_s": 1.4,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-36-afib-ablation",
+          "f1": 0,
+          "input_tokens": 2933,
+          "output_tokens": 282,
+          "model_s": 10.078,
+          "other_s": 1.41,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-37-leg-artery-limb-threat",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.18,
+          "dollars": 0
+        },
+        {
+          "id": "req-38-cartilage-implant",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.02,
+          "dollars": 0
+        },
+        {
+          "id": "req-39-pembrolizumab",
+          "f1": 0,
+          "input_tokens": 2547,
+          "output_tokens": 239,
+          "model_s": 7.759,
+          "other_s": 1.29,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-40-bipap",
+          "f1": 0,
+          "input_tokens": 101,
+          "output_tokens": 12,
+          "model_s": 0.7,
+          "other_s": 1.15,
+          "dollars": 0.0
+        },
+        {
+          "id": "req-41-power-wheelchair",
+          "f1": 0,
+          "input_tokens": 96,
+          "output_tokens": 12,
+          "model_s": 0.528,
+          "other_s": 1.21,
+          "dollars": 0.0
+        },
+        {
+          "id": "req-42-bunion-surgery-wisconsin",
+          "f1": 0,
+          "input_tokens": 1979,
+          "output_tokens": 241,
+          "model_s": 7.953,
+          "other_s": 1.32,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-43-sinus-surgery",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.17,
+          "dollars": 0
+        },
+        {
+          "id": "req-44-exome-sequencing",
+          "f1": 0,
+          "input_tokens": 2956,
+          "output_tokens": 153,
+          "model_s": 6.282,
+          "other_s": 1.4,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-45-brca-test",
+          "f1": 0,
+          "input_tokens": 2328,
+          "output_tokens": 194,
+          "model_s": 6.839,
+          "other_s": 1.2,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-46-vaginal-hysterectomy-outpatient",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.13,
+          "dollars": 0
+        },
+        {
+          "id": "req-47-vaginal-hysterectomy-inpatient",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.26,
+          "dollars": 0
+        },
+        {
+          "id": "req-48-vaginal-hysterectomy-site-unknown",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.13,
+          "dollars": 0
+        },
+        {
+          "id": "req-49-laparoscopic-hysterectomy",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.19,
+          "dollars": 0
+        },
+        {
+          "id": "req-50-egg-retrieval",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.22,
+          "dollars": 0
+        },
+        {
+          "id": "req-51-fibroid-removal-no-diagnosis",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.2,
+          "dollars": 0
+        },
+        {
+          "id": "req-52-fibroid-removal-infertility",
+          "f1": 0,
+          "input_tokens": 2784,
+          "output_tokens": 213,
+          "model_s": 7.136,
+          "other_s": 1.42,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-53-ocrelizumab",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.33,
+          "dollars": 0
+        },
+        {
+          "id": "req-54-infliximab",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.41,
+          "dollars": 0
+        },
+        {
+          "id": "req-55-focused-ultrasound-fibroids",
+          "f1": 0,
+          "input_tokens": 3081,
+          "output_tokens": 198,
+          "model_s": 7.106,
+          "other_s": 1.44,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-56-air-ambulance-planned",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.24,
+          "dollars": 0
+        },
+        {
+          "id": "req-57-air-ambulance-emergency",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.25,
+          "dollars": 0
+        },
+        {
+          "id": "req-58-jaw-surgery",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.1,
+          "dollars": 0
+        },
+        {
+          "id": "req-59-back-brace",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.37,
+          "dollars": 0
+        },
+        {
+          "id": "req-60-epidural-second-level",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 0.64,
+          "dollars": 0
+        },
+        {
+          "id": "req-61-facet-injection-arizona",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.12,
+          "dollars": 0
+        },
+        {
+          "id": "req-62-heart-valve-tavr",
+          "f1": 0,
+          "input_tokens": 3296,
+          "output_tokens": 436,
+          "model_s": 13.701,
+          "other_s": 1.25,
+          "dollars": 0.00016
+        },
+        {
+          "id": "req-63-prostate-lift",
+          "f1": 0,
+          "input_tokens": 2319,
+          "output_tokens": 236,
+          "model_s": 7.687,
+          "other_s": 1.25,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-64-proton-beam-child",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.26,
+          "dollars": 0
+        },
+        {
+          "id": "req-65-proton-beam-child-november",
+          "f1": 0,
+          "input_tokens": 2656,
+          "output_tokens": 245,
+          "model_s": 8.121,
+          "other_s": 1.47,
+          "dollars": 0.00012
+        },
+        {
+          "id": "req-66-stereotactic-radiation",
+          "f1": 0,
+          "input_tokens": 2278,
+          "output_tokens": 223,
+          "model_s": 7.097,
+          "other_s": 1.33,
+          "dollars": 0.00011
+        },
+        {
+          "id": "req-67-radiation-lung",
+          "f1": 0,
+          "input_tokens": 2186,
+          "output_tokens": 215,
+          "model_s": 6.862,
+          "other_s": 1.38,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-68-radiation-rectal",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.15,
+          "dollars": 0
+        },
+        {
+          "id": "req-69-head-ct",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.22,
+          "dollars": 0
+        },
+        {
+          "id": "req-70-head-ct-november",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.24,
+          "dollars": 0
+        },
+        {
+          "id": "req-71-breast-mri",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.16,
+          "dollars": 0
+        },
+        {
+          "id": "req-72-abdomen-pelvis-ct",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.19,
+          "dollars": 0
+        },
+        {
+          "id": "req-73-rhinoplasty",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.14,
+          "dollars": 0
+        },
+        {
+          "id": "req-74-septoplasty-site-unknown",
+          "f1": 0,
+          "input_tokens": 1748,
+          "output_tokens": 232,
+          "model_s": 7.339,
+          "other_s": 1.26,
+          "dollars": 9e-05
+        },
+        {
+          "id": "req-75-carpal-tunnel-hospital",
+          "f1": 0,
+          "input_tokens": 3168,
+          "output_tokens": 342,
+          "model_s": 10.526,
+          "other_s": 1.28,
+          "dollars": 0.00015
+        },
+        {
+          "id": "req-76-carpal-tunnel-asc",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.2,
+          "dollars": 0
+        },
+        {
+          "id": "req-77-carpal-tunnel-massachusetts",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.31,
+          "dollars": 0
+        },
+        {
+          "id": "req-78-cataract-hospital",
+          "f1": 0,
+          "input_tokens": 2079,
+          "output_tokens": 237,
+          "model_s": 7.39,
+          "other_s": 1.29,
+          "dollars": 0.0001
+        },
+        {
+          "id": "req-79-tonsillectomy-child",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.0,
+          "dollars": 0
+        },
+        {
+          "id": "req-80-kidney-stone-laser",
+          "f1": 0,
+          "input_tokens": 2707,
+          "output_tokens": 250,
+          "model_s": 8.055,
+          "other_s": 1.29,
+          "dollars": 0.00013
+        },
+        {
+          "id": "req-81-uppp-alaska",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.07,
+          "dollars": 0
+        },
+        {
+          "id": "req-82-bladder-stimulator-urge-incontinence",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 0.84,
+          "dollars": 0
+        },
+        {
+          "id": "req-83-car-t",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.11,
+          "dollars": 0
+        },
+        {
+          "id": "req-84-kidney-transplant",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.11,
+          "dollars": 0
+        },
+        {
+          "id": "req-85-office-visit-listed-for-transplant",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.18,
+          "dollars": 0
+        },
+        {
+          "id": "req-86-vein-ablation",
+          "f1": 0,
+          "input_tokens": 3015,
+          "output_tokens": 250,
+          "model_s": 8.568,
+          "other_s": 1.35,
+          "dollars": 0.00014
+        },
+        {
+          "id": "req-87-lvad",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.07,
+          "dollars": 0
+        },
+        {
+          "id": "req-88-eyelid-surgery-november",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.15,
+          "dollars": 0
+        },
+        {
+          "id": "req-89-eyelid-surgery-december",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.17,
+          "dollars": 0
+        },
+        {
+          "id": "req-90-physical-therapy",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.38,
+          "dollars": 0
+        },
+        {
+          "id": "req-91-psychotherapy",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.2,
+          "dollars": 0
+        },
+        {
+          "id": "req-92-spine-xray",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.21,
+          "dollars": 0
+        },
+        {
+          "id": "req-93-blood-panel",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.37,
+          "dollars": 0
+        },
+        {
+          "id": "req-94-uhc-medicare",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 0.25,
+          "dollars": 0
+        },
+        {
+          "id": "req-95-before-the-corpus",
+          "f1": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 1.3,
+          "dollars": 0
+        },
+        {
+          "id": "crit-26-cervical-mri-all-met",
+          "f1": 1.0,
+          "input_tokens": 5763,
+          "output_tokens": 479,
+          "model_s": 16.792,
+          "other_s": 1.64,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-27-cervical-mri-three-weeks",
+          "f1": 1.0,
+          "input_tokens": 8435,
+          "output_tokens": 623,
+          "model_s": 21.742,
+          "other_s": 1.6,
+          "dollars": 0.00038
+        },
+        {
+          "id": "crit-28-thoracic-mri-all-met",
+          "f1": 1.0,
+          "input_tokens": 7034,
+          "output_tokens": 585,
+          "model_s": 20.031,
+          "other_s": 1.51,
+          "dollars": 0.00032
+        },
+        {
+          "id": "crit-29-thoracic-mri-no-xray",
+          "f1": 1.0,
+          "input_tokens": 9340,
+          "output_tokens": 707,
+          "model_s": 24.612,
+          "other_s": 1.52,
+          "dollars": 0.00043
+        },
+        {
+          "id": "crit-30-tailbone-mri",
+          "f1": 1.0,
+          "input_tokens": 6459,
+          "output_tokens": 564,
+          "model_s": 19.669,
+          "other_s": 1.28,
+          "dollars": 0.0003
+        },
+        {
+          "id": "crit-31-stenosis-severe-claudication",
+          "f1": 1.0,
+          "input_tokens": 5355,
+          "output_tokens": 450,
+          "model_s": 15.298,
+          "other_s": 1.42,
+          "dollars": 0.00025
+        },
+        {
+          "id": "crit-32-cauda-equina",
+          "f1": 1.0,
+          "input_tokens": 4249,
+          "output_tokens": 463,
+          "model_s": 14.835,
+          "other_s": 1.32,
+          "dollars": 0.0002
+        },
+        {
+          "id": "crit-33-severe-radicular-pain",
+          "f1": 0.889,
+          "input_tokens": 7993,
+          "output_tokens": 691,
+          "model_s": 23.872,
+          "other_s": 1.58,
+          "dollars": 0.00037
+        },
+        {
+          "id": "crit-34-radicular-pain-seven-of-ten",
+          "f1": 0.889,
+          "input_tokens": 8120,
+          "output_tokens": 697,
+          "model_s": 23.449,
+          "other_s": 1.55,
+          "dollars": 0.00037
+        },
+        {
+          "id": "crit-35-cervical-myelopathy",
+          "f1": 0.667,
+          "input_tokens": 6136,
+          "output_tokens": 601,
+          "model_s": 19.182,
+          "other_s": 1.47,
+          "dollars": 0.00029
+        },
+        {
+          "id": "crit-36-spinal-infection",
+          "f1": 0.0,
+          "input_tokens": 7725,
+          "output_tokens": 970,
+          "model_s": 30.124,
+          "other_s": 1.5,
+          "dollars": 0.00037
+        },
+        {
+          "id": "crit-37-compression-fracture",
+          "f1": 0.0,
+          "input_tokens": 4286,
+          "output_tokens": 298,
+          "model_s": 10.638,
+          "other_s": 1.41,
+          "dollars": 0.00019
+        },
+        {
+          "id": "crit-38-spondylolisthesis",
+          "f1": 0.286,
+          "input_tokens": 8755,
+          "output_tokens": 1149,
+          "model_s": 34.497,
+          "other_s": 1.29,
+          "dollars": 0.00043
+        },
+        {
+          "id": "crit-39-sacroiliac-two-weeks",
+          "f1": 1.0,
+          "input_tokens": 7663,
+          "output_tokens": 687,
+          "model_s": 22.817,
+          "other_s": 1.53,
+          "dollars": 0.00036
+        },
+        {
+          "id": "crit-40-pain-after-fusion",
+          "f1": 0.5,
+          "input_tokens": 5126,
+          "output_tokens": 406,
+          "model_s": 14.118,
+          "other_s": 1.22,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-41-lumbar-trauma-high-risk",
+          "f1": 0.4,
+          "input_tokens": 7119,
+          "output_tokens": 542,
+          "model_s": 18.448,
+          "other_s": 1.34,
+          "dollars": 0.00032
+        },
+        {
+          "id": "crit-42-epidural-emg",
+          "f1": 0.6,
+          "input_tokens": 8261,
+          "output_tokens": 1007,
+          "model_s": 32.379,
+          "other_s": 0.76,
+          "dollars": 0.0004
+        },
+        {
+          "id": "crit-43-epidural-no-radicular-pain",
+          "f1": 1.0,
+          "input_tokens": 4846,
+          "output_tokens": 477,
+          "model_s": 15.663,
+          "other_s": 0.83,
+          "dollars": 0.00023
+        },
+        {
+          "id": "crit-44-epidural-ultrasound-guidance",
+          "f1": 1.0,
+          "input_tokens": 5460,
+          "output_tokens": 574,
+          "model_s": 18.718,
+          "other_s": 0.72,
+          "dollars": 0.00026
+        },
+        {
+          "id": "crit-45-repeat-epidural",
+          "f1": 0.444,
+          "input_tokens": 7045,
+          "output_tokens": 903,
+          "model_s": 28.438,
+          "other_s": 0.66,
+          "dollars": 0.00034
+        },
+        {
+          "id": "crit-46-fifth-epidural",
+          "f1": 0.444,
+          "input_tokens": 8685,
+          "output_tokens": 980,
+          "model_s": 30.946,
+          "other_s": 0.83,
+          "dollars": 0.00041
+        },
+        {
+          "id": "crit-47-sleep-study-lung-disease",
+          "f1": 1.0,
+          "input_tokens": 6028,
+          "output_tokens": 535,
+          "model_s": 18.164,
+          "other_s": 1.06,
+          "dollars": 0.00028
+        },
+        {
+          "id": "crit-48-sleep-study-opioids",
+          "f1": 1.0,
+          "input_tokens": 5726,
+          "output_tokens": 531,
+          "model_s": 17.557,
+          "other_s": 1.1,
+          "dollars": 0.00027
+        },
+        {
+          "id": "crit-49-home-sleep-test",
+          "f1": 0.0,
+          "input_tokens": 87,
+          "output_tokens": 12,
+          "model_s": 0.502,
+          "other_s": 1.02,
+          "dollars": 0.0
+        },
+        {
+          "id": "crit-50-repeat-titration-weight-loss",
+          "f1": 0.0,
+          "input_tokens": 2964,
+          "output_tokens": 208,
+          "model_s": 7.619,
+          "other_s": 1.16,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-51-sleeve-sleep-apnea",
+          "f1": 0.5,
+          "input_tokens": 9581,
+          "output_tokens": 1013,
+          "model_s": 32.387,
+          "other_s": 0.92,
+          "dollars": 0.00045
+        },
+        {
+          "id": "crit-52-sleeve-asian-descent",
+          "f1": 0.5,
+          "input_tokens": 4440,
+          "output_tokens": 453,
+          "model_s": 14.118,
+          "other_s": 0.92,
+          "dollars": 0.00021
+        },
+        {
+          "id": "crit-53-bariatric-adolescent",
+          "f1": 1.0,
+          "input_tokens": 2742,
+          "output_tokens": 269,
+          "model_s": 8.526,
+          "other_s": 1.08,
+          "dollars": 0.00013
+        },
+        {
+          "id": "crit-54-bariatric-revision",
+          "f1": 0.167,
+          "input_tokens": 10982,
+          "output_tokens": 1456,
+          "model_s": 43.865,
+          "other_s": 0.92,
+          "dollars": 0.00054
+        },
+        {
+          "id": "crit-55-vagus-depression",
+          "f1": 1.0,
+          "input_tokens": 2459,
+          "output_tokens": 298,
+          "model_s": 9.125,
+          "other_s": 0.79,
+          "dollars": 0.00012
+        },
+        {
+          "id": "crit-56-vagus-prior-vagotomy",
+          "f1": 1.0,
+          "input_tokens": 3268,
+          "output_tokens": 343,
+          "model_s": 10.97,
+          "other_s": 0.79,
+          "dollars": 0.00015
+        },
+        {
+          "id": "crit-57-cochlear-implant-interqual",
+          "f1": 1.0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "model_s": 0,
+          "other_s": 0.47,
+          "dollars": 0
+        },
+        {
+          "id": "crit-58-cochlear-medicare-all-met",
+          "f1": 1.0,
+          "input_tokens": 5515,
+          "output_tokens": 466,
+          "model_s": 15.881,
+          "other_s": 1.29,
+          "dollars": 0.00025
+        },
+        {
+          "id": "crit-59-cochlear-medicare-score-too-high",
+          "f1": 0.8,
+          "input_tokens": 5244,
+          "output_tokens": 422,
+          "model_s": 14.712,
+          "other_s": 1.4,
+          "dollars": 0.00024
+        },
+        {
+          "id": "crit-60-home-oxygen-low-saturation",
+          "f1": 0.0,
+          "input_tokens": 1624,
+          "output_tokens": 143,
+          "model_s": 5.338,
+          "other_s": 1.3,
+          "dollars": 8e-05
+        },
+        {
+          "id": "crit-61-home-oxygen-normal-saturation",
+          "f1": 0.667,
+          "input_tokens": 9353,
+          "output_tokens": 1017,
+          "model_s": 32.418,
+          "other_s": 1.37,
+          "dollars": 0.00044
+        },
+        {
+          "id": "crit-62-home-oxygen-cor-pulmonale",
+          "f1": 0.667,
+          "input_tokens": 8405,
+          "output_tokens": 830,
+          "model_s": 27.17,
+          "other_s": 1.28,
+          "dollars": 0.00039
+        },
+        {
+          "id": "crit-63-bladder-stimulator-medicare",
+          "f1": 0.889,
+          "input_tokens": 6072,
+          "output_tokens": 801,
+          "model_s": 24.571,
+          "other_s": 1.07,
+          "dollars": 0.0003
+        },
+        {
+          "id": "crit-64-bladder-stimulator-failed-test",
+          "f1": 0.889,
+          "input_tokens": 6058,
+          "output_tokens": 759,
+          "model_s": 23.498,
+          "other_s": 1.17,
+          "dollars": 0.00029
+        },
+        {
+          "id": "crit-65-spinal-cord-stimulator-no-trial",
+          "f1": 1.0,
+          "input_tokens": 5493,
+          "output_tokens": 465,
+          "model_s": 16.333,
+          "other_s": 1.11,
+          "dollars": 0.00025
+        },
+        {
+          "id": "crit-66-vagus-medicare-failed-surgery",
+          "f1": 0.667,
+          "input_tokens": 4550,
+          "output_tokens": 532,
+          "model_s": 16.218,
+          "other_s": 1.21,
+          "dollars": 0.00022
+        },
+        {
+          "id": "crit-67-acupuncture-all-met",
+          "f1": 1.0,
+          "input_tokens": 4413,
+          "output_tokens": 451,
+          "model_s": 14.7,
+          "other_s": 1.08,
+          "dollars": 0.00021
+        },
+        {
+          "id": "crit-68-cpap-home-test",
+          "f1": 0.75,
+          "input_tokens": 8974,
+          "output_tokens": 747,
+          "model_s": 25.226,
+          "other_s": 1.2,
+          "dollars": 0.00041
+        },
+        {
+          "id": "crit-69-bariatric-medicare-bmi-too-low",
+          "f1": 0.286,
+          "input_tokens": 5909,
+          "output_tokens": 472,
+          "model_s": 16.555,
+          "other_s": 1.52,
+          "dollars": 0.00027
+        }
+      ]
+    }
+  }
+}

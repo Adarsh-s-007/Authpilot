@@ -1,0 +1,436 @@
+{
+  "created_at": "2026-12-26T03:48:44+00:00",
+  "config": {
+    "split": "dev",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "jinaai/jina-reranker-v1-turbo-en",
+    "top_k": 6,
+    "llm": "qwen3.5-4b"
+  },
+  "golden_set_sha256": {
+    "cases.yaml": "799b4e38dd6f9e1fbea674f6872fb58bdac54d04acd61423dc3ff3384643fcb3"
+  },
+  "corpus_lock_sha256": "e61f0067ef86feaf0a6793a01798586070d501de6cff6b45e57b9eec6b1a01c3",
+  "wording": {
+    "summary": {
+      "read_correctly": {
+        "value": 0.9545,
+        "ci95": [
+          0.8889,
+          0.9822
+        ],
+        "n": 88
+      },
+      "payer_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9582,
+          1.0
+        ],
+        "n": 88
+      },
+      "code_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9582,
+          1.0
+        ],
+        "n": 88
+      },
+      "patient_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9582,
+          1.0
+        ],
+        "n": 88
+      },
+      "date_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9582,
+          1.0
+        ],
+        "n": 88
+      },
+      "site_right": {
+        "value": 0.9545,
+        "ci95": [
+          0.8889,
+          0.9822
+        ],
+        "n": 88
+      },
+      "state_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9582,
+          1.0
+        ],
+        "n": 88
+      }
+    },
+    "cases": [
+      {
+        "id": "req-01-lumbar-mri",
+        "wrong": []
+      },
+      {
+        "id": "req-02-lumbar-mri-november",
+        "wrong": []
+      },
+      {
+        "id": "req-03-brain-mri",
+        "wrong": []
+      },
+      {
+        "id": "req-04-pet-ct",
+        "wrong": []
+      },
+      {
+        "id": "req-05-lab-sleep-study-adult",
+        "wrong": []
+      },
+      {
+        "id": "req-06-lab-sleep-study-child",
+        "wrong": []
+      },
+      {
+        "id": "req-07-lab-sleep-study-child-november",
+        "wrong": []
+      },
+      {
+        "id": "req-08-home-sleep-test",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-09-gastric-bypass",
+        "wrong": []
+      },
+      {
+        "id": "req-10-vagus-stimulator",
+        "wrong": []
+      },
+      {
+        "id": "req-11-spinal-cord-stimulator",
+        "wrong": []
+      },
+      {
+        "id": "req-12-bone-growth-stimulator",
+        "wrong": []
+      },
+      {
+        "id": "req-13-breast-reduction",
+        "wrong": []
+      },
+      {
+        "id": "req-14-breast-reduction-cancer",
+        "wrong": []
+      },
+      {
+        "id": "req-15-cystoscopy-site-unknown",
+        "wrong": []
+      },
+      {
+        "id": "req-16-cystoscopy-asc",
+        "wrong": []
+      },
+      {
+        "id": "req-17-cystoscopy-hospital",
+        "wrong": []
+      },
+      {
+        "id": "req-18-cystoscopy-texas",
+        "wrong": []
+      },
+      {
+        "id": "req-19-glucose-monitor-type2",
+        "wrong": []
+      },
+      {
+        "id": "req-20-glucose-monitor-no-diagnosis",
+        "wrong": []
+      },
+      {
+        "id": "req-21-panniculectomy-november",
+        "wrong": []
+      },
+      {
+        "id": "req-22-panniculectomy-december",
+        "wrong": []
+      },
+      {
+        "id": "req-23-office-visit",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-24-colonoscopy",
+        "wrong": []
+      },
+      {
+        "id": "req-r01-gastric-revision-starred-code",
+        "wrong": []
+      },
+      {
+        "id": "req-r02-gastric-bypass-long-limb",
+        "wrong": []
+      },
+      {
+        "id": "req-r03-private-nursing-at-home",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-r04-private-nursing-site-unknown",
+        "wrong": []
+      },
+      {
+        "id": "req-r05-vaginal-hysterectomy-inpatient",
+        "wrong": []
+      },
+      {
+        "id": "req-r06-vaginal-hysterectomy-outpatient",
+        "wrong": []
+      },
+      {
+        "id": "req-r07-testicular-biopsy",
+        "wrong": []
+      },
+      {
+        "id": "req-r08-facet-injection-arizona",
+        "wrong": []
+      },
+      {
+        "id": "req-r09-facet-injection-ohio",
+        "wrong": []
+      },
+      {
+        "id": "req-r10-epoetin",
+        "wrong": []
+      },
+      {
+        "id": "req-r11-prosthesis-cost-unknown",
+        "wrong": []
+      },
+      {
+        "id": "req-r12-genetic-test-site-unknown",
+        "wrong": []
+      },
+      {
+        "id": "req-r13-genetic-test-in-office",
+        "wrong": []
+      },
+      {
+        "id": "req-r14-hammertoe-texas",
+        "wrong": []
+      },
+      {
+        "id": "req-r15-bevacizumab-breast-cancer",
+        "wrong": []
+      },
+      {
+        "id": "req-r16-bevacizumab-no-cancer",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-r17-genital-surgery-any-diagnosis",
+        "wrong": []
+      },
+      {
+        "id": "req-r18-natalizumab-hospital-only",
+        "wrong": []
+      },
+      {
+        "id": "crit-01-lumbar-mri-demo",
+        "wrong": []
+      },
+      {
+        "id": "crit-02-lumbar-mri-no-reevaluation",
+        "wrong": []
+      },
+      {
+        "id": "crit-03-lumbar-mri-exactly-six-weeks",
+        "wrong": []
+      },
+      {
+        "id": "crit-04-lumbar-mri-two-days-short",
+        "wrong": []
+      },
+      {
+        "id": "crit-05-lumbar-mri-red-flag",
+        "wrong": []
+      },
+      {
+        "id": "crit-06-lumbar-mri-contradictory",
+        "wrong": []
+      },
+      {
+        "id": "crit-07-lumbar-mri-november-guideline",
+        "wrong": []
+      },
+      {
+        "id": "crit-08-epidural-all-met",
+        "wrong": []
+      },
+      {
+        "id": "crit-09-epidural-three-weeks",
+        "wrong": []
+      },
+      {
+        "id": "crit-10-epidural-no-imaging",
+        "wrong": []
+      },
+      {
+        "id": "crit-11-sleep-study-recent-negative-home-test",
+        "wrong": []
+      },
+      {
+        "id": "crit-12-sleep-study-old-home-test",
+        "wrong": []
+      },
+      {
+        "id": "crit-13-sleep-study-high-bmi",
+        "wrong": []
+      },
+      {
+        "id": "crit-14-bariatric-all-met",
+        "wrong": []
+      },
+      {
+        "id": "crit-15-bariatric-no-psych-evaluation",
+        "wrong": []
+      },
+      {
+        "id": "crit-16-bariatric-bmi-too-low",
+        "wrong": []
+      },
+      {
+        "id": "crit-17-vagus-all-met",
+        "wrong": []
+      },
+      {
+        "id": "crit-18-vagus-one-drug",
+        "wrong": []
+      },
+      {
+        "id": "crit-19-spinal-fusion-interqual",
+        "wrong": []
+      },
+      {
+        "id": "crit-20-cpap-moderate-apnea",
+        "wrong": []
+      },
+      {
+        "id": "crit-21-cpap-mild-with-hypertension",
+        "wrong": []
+      },
+      {
+        "id": "crit-22-cpap-mild-without-symptoms",
+        "wrong": []
+      },
+      {
+        "id": "crit-23-bariatric-medicare",
+        "wrong": []
+      },
+      {
+        "id": "crit-24-acupuncture-metastatic",
+        "wrong": []
+      },
+      {
+        "id": "crit-25-lumbar-disc-over-60",
+        "wrong": []
+      },
+      {
+        "id": "pol-01-oxygen-blood-gas",
+        "wrong": []
+      },
+      {
+        "id": "pol-02-oxygen-high-hematocrit",
+        "wrong": []
+      },
+      {
+        "id": "pol-03-oxygen-not-low-enough",
+        "wrong": []
+      },
+      {
+        "id": "pol-04-cochlear-ear-infection",
+        "wrong": []
+      },
+      {
+        "id": "pol-05-sacral-nerve-neuropathy",
+        "wrong": []
+      },
+      {
+        "id": "pol-06-sacral-nerve-no-test",
+        "wrong": []
+      },
+      {
+        "id": "pol-07-spinal-cord-stimulator-screening",
+        "wrong": []
+      },
+      {
+        "id": "pol-08-medicare-vagus-seizures",
+        "wrong": []
+      },
+      {
+        "id": "pol-09-medicare-vagus-depression",
+        "wrong": []
+      },
+      {
+        "id": "pol-10-medicare-mri-aneurysm-clip",
+        "wrong": []
+      },
+      {
+        "id": "pol-11-acupuncture-after-surgery",
+        "wrong": []
+      },
+      {
+        "id": "pol-12-thoracic-mri-left-curve",
+        "wrong": []
+      },
+      {
+        "id": "pol-13-spondylitis-no-x-ray",
+        "wrong": []
+      },
+      {
+        "id": "pol-14-sacroiliac-four-weeks",
+        "wrong": []
+      },
+      {
+        "id": "pol-15-spinal-infection-dialysis",
+        "wrong": []
+      },
+      {
+        "id": "pol-16-radicular-pain-seven",
+        "wrong": []
+      },
+      {
+        "id": "pol-17-compression-fracture",
+        "wrong": []
+      },
+      {
+        "id": "pol-18-suspected-syrinx",
+        "wrong": []
+      },
+      {
+        "id": "pol-19-narcolepsy-causes-not-excluded",
+        "wrong": []
+      },
+      {
+        "id": "pol-20-insomnia-sleep-study",
+        "wrong": []
+      },
+      {
+        "id": "pol-21-commercial-cochlear-interqual",
+        "wrong": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,544 @@
+{
+  "created_at": "2026-12-26T03:52:00+00:00",
+  "config": {
+    "split": "heldout",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "jinaai/jina-reranker-v1-turbo-en",
+    "top_k": 6,
+    "llm": "qwen3.5-4b"
+  },
+  "golden_set_sha256": {
+    "cases-heldout.yaml": "fd6b137486ea5954f869ea8eeb1c402f0d7dc89ee5191d666d3461581fa073a7"
+  },
+  "corpus_lock_sha256": "e61f0067ef86feaf0a6793a01798586070d501de6cff6b45e57b9eec6b1a01c3",
+  "wording": {
+    "summary": {
+      "read_correctly": {
+        "value": 0.9292,
+        "ci95": [
+          0.8665,
+          0.9637
+        ],
+        "n": 113
+      },
+      "payer_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9671,
+          1.0
+        ],
+        "n": 113
+      },
+      "code_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9671,
+          1.0
+        ],
+        "n": 113
+      },
+      "patient_right": {
+        "value": 0.9912,
+        "ci95": [
+          0.9516,
+          0.9984
+        ],
+        "n": 113
+      },
+      "date_right": {
+        "value": 0.9735,
+        "ci95": [
+          0.9248,
+          0.9909
+        ],
+        "n": 113
+      },
+      "site_right": {
+        "value": 0.9646,
+        "ci95": [
+          0.9125,
+          0.9862
+        ],
+        "n": 113
+      },
+      "state_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9671,
+          1.0
+        ],
+        "n": 113
+      }
+    },
+    "cases": [
+      {
+        "id": "req-26-knee-replacement",
+        "wrong": []
+      },
+      {
+        "id": "req-27-hip-replacement-november",
+        "wrong": []
+      },
+      {
+        "id": "req-28-acl-reconstruction-texas",
+        "wrong": []
+      },
+      {
+        "id": "req-29-sleeve-gastrectomy",
+        "wrong": []
+      },
+      {
+        "id": "req-30-bone-stimulator-adult",
+        "wrong": []
+      },
+      {
+        "id": "req-31-bone-stimulator-child",
+        "wrong": []
+      },
+      {
+        "id": "req-32-breast-implant-removal-cancer",
+        "wrong": []
+      },
+      {
+        "id": "req-33-pegfilgrastim",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-34-denosumab-no-diagnosis",
+        "wrong": []
+      },
+      {
+        "id": "req-35-heart-defect-closure",
+        "wrong": []
+      },
+      {
+        "id": "req-36-afib-ablation",
+        "wrong": []
+      },
+      {
+        "id": "req-37-leg-artery-limb-threat",
+        "wrong": []
+      },
+      {
+        "id": "req-38-cartilage-implant",
+        "wrong": []
+      },
+      {
+        "id": "req-39-pembrolizumab",
+        "wrong": []
+      },
+      {
+        "id": "req-40-bipap",
+        "wrong": []
+      },
+      {
+        "id": "req-41-power-wheelchair",
+        "wrong": []
+      },
+      {
+        "id": "req-42-bunion-surgery-wisconsin",
+        "wrong": []
+      },
+      {
+        "id": "req-43-sinus-surgery",
+        "wrong": []
+      },
+      {
+        "id": "req-44-exome-sequencing",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-45-brca-test",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-46-vaginal-hysterectomy-outpatient",
+        "wrong": []
+      },
+      {
+        "id": "req-47-vaginal-hysterectomy-inpatient",
+        "wrong": []
+      },
+      {
+        "id": "req-48-vaginal-hysterectomy-site-unknown",
+        "wrong": []
+      },
+      {
+        "id": "req-49-laparoscopic-hysterectomy",
+        "wrong": []
+      },
+      {
+        "id": "req-50-egg-retrieval",
+        "wrong": []
+      },
+      {
+        "id": "req-51-fibroid-removal-no-diagnosis",
+        "wrong": []
+      },
+      {
+        "id": "req-52-fibroid-removal-infertility",
+        "wrong": []
+      },
+      {
+        "id": "req-53-ocrelizumab",
+        "wrong": []
+      },
+      {
+        "id": "req-54-infliximab",
+        "wrong": []
+      },
+      {
+        "id": "req-55-focused-ultrasound-fibroids",
+        "wrong": []
+      },
+      {
+        "id": "req-56-air-ambulance-planned",
+        "wrong": []
+      },
+      {
+        "id": "req-57-air-ambulance-emergency",
+        "wrong": []
+      },
+      {
+        "id": "req-58-jaw-surgery",
+        "wrong": []
+      },
+      {
+        "id": "req-59-back-brace",
+        "wrong": []
+      },
+      {
+        "id": "req-60-epidural-second-level",
+        "wrong": []
+      },
+      {
+        "id": "req-61-facet-injection-arizona",
+        "wrong": []
+      },
+      {
+        "id": "req-62-heart-valve-tavr",
+        "wrong": []
+      },
+      {
+        "id": "req-63-prostate-lift",
+        "wrong": []
+      },
+      {
+        "id": "req-64-proton-beam-child",
+        "wrong": []
+      },
+      {
+        "id": "req-65-proton-beam-child-november",
+        "wrong": []
+      },
+      {
+        "id": "req-66-stereotactic-radiation",
+        "wrong": []
+      },
+      {
+        "id": "req-67-radiation-lung",
+        "wrong": []
+      },
+      {
+        "id": "req-68-radiation-rectal",
+        "wrong": []
+      },
+      {
+        "id": "req-69-head-ct",
+        "wrong": []
+      },
+      {
+        "id": "req-70-head-ct-november",
+        "wrong": []
+      },
+      {
+        "id": "req-71-breast-mri",
+        "wrong": []
+      },
+      {
+        "id": "req-72-abdomen-pelvis-ct",
+        "wrong": []
+      },
+      {
+        "id": "req-73-rhinoplasty",
+        "wrong": []
+      },
+      {
+        "id": "req-74-septoplasty-site-unknown",
+        "wrong": []
+      },
+      {
+        "id": "req-75-carpal-tunnel-hospital",
+        "wrong": []
+      },
+      {
+        "id": "req-76-carpal-tunnel-asc",
+        "wrong": []
+      },
+      {
+        "id": "req-77-carpal-tunnel-massachusetts",
+        "wrong": []
+      },
+      {
+        "id": "req-78-cataract-hospital",
+        "wrong": []
+      },
+      {
+        "id": "req-79-tonsillectomy-child",
+        "wrong": []
+      },
+      {
+        "id": "req-80-kidney-stone-laser",
+        "wrong": []
+      },
+      {
+        "id": "req-81-uppp-alaska",
+        "wrong": []
+      },
+      {
+        "id": "req-82-bladder-stimulator-urge-incontinence",
+        "wrong": []
+      },
+      {
+        "id": "req-83-car-t",
+        "wrong": []
+      },
+      {
+        "id": "req-84-kidney-transplant",
+        "wrong": []
+      },
+      {
+        "id": "req-85-office-visit-listed-for-transplant",
+        "wrong": []
+      },
+      {
+        "id": "req-86-vein-ablation",
+        "wrong": []
+      },
+      {
+        "id": "req-87-lvad",
+        "wrong": []
+      },
+      {
+        "id": "req-88-eyelid-surgery-november",
+        "wrong": []
+      },
+      {
+        "id": "req-89-eyelid-surgery-december",
+        "wrong": []
+      },
+      {
+        "id": "req-90-physical-therapy",
+        "wrong": [
+          "site"
+        ]
+      },
+      {
+        "id": "req-91-psychotherapy",
+        "wrong": []
+      },
+      {
+        "id": "req-92-spine-xray",
+        "wrong": []
+      },
+      {
+        "id": "req-93-blood-panel",
+        "wrong": []
+      },
+      {
+        "id": "req-95-before-the-corpus",
+        "wrong": []
+      },
+      {
+        "id": "crit-26-cervical-mri-all-met",
+        "wrong": []
+      },
+      {
+        "id": "crit-27-cervical-mri-three-weeks",
+        "wrong": []
+      },
+      {
+        "id": "crit-28-thoracic-mri-all-met",
+        "wrong": []
+      },
+      {
+        "id": "crit-29-thoracic-mri-no-xray",
+        "wrong": [
+          "date"
+        ]
+      },
+      {
+        "id": "crit-30-tailbone-mri",
+        "wrong": []
+      },
+      {
+        "id": "crit-31-stenosis-severe-claudication",
+        "wrong": []
+      },
+      {
+        "id": "crit-32-cauda-equina",
+        "wrong": []
+      },
+      {
+        "id": "crit-33-severe-radicular-pain",
+        "wrong": []
+      },
+      {
+        "id": "crit-34-radicular-pain-seven-of-ten",
+        "wrong": [
+          "patient"
+        ]
+      },
+      {
+        "id": "crit-35-cervical-myelopathy",
+        "wrong": [
+          "date"
+        ]
+      },
+      {
+        "id": "crit-36-spinal-infection",
+        "wrong": []
+      },
+      {
+        "id": "crit-37-compression-fracture",
+        "wrong": []
+      },
+      {
+        "id": "crit-38-spondylolisthesis",
+        "wrong": []
+      },
+      {
+        "id": "crit-39-sacroiliac-two-weeks",
+        "wrong": []
+      },
+      {
+        "id": "crit-40-pain-after-fusion",
+        "wrong": []
+      },
+      {
+        "id": "crit-41-lumbar-trauma-high-risk",
+        "wrong": [
+          "date"
+        ]
+      },
+      {
+        "id": "crit-42-epidural-emg",
+        "wrong": []
+      },
+      {
+        "id": "crit-43-epidural-no-radicular-pain",
+        "wrong": []
+      },
+      {
+        "id": "crit-44-epidural-ultrasound-guidance",
+        "wrong": []
+      },
+      {
+        "id": "crit-45-repeat-epidural",
+        "wrong": []
+      },
+      {
+        "id": "crit-46-fifth-epidural",
+        "wrong": []
+      },
+      {
+        "id": "crit-47-sleep-study-lung-disease",
+        "wrong": []
+      },
+      {
+        "id": "crit-48-sleep-study-opioids",
+        "wrong": []
+      },
+      {
+        "id": "crit-49-home-sleep-test",
+        "wrong": []
+      },
+      {
+        "id": "crit-50-repeat-titration-weight-loss",
+        "wrong": []
+      },
+      {
+        "id": "crit-51-sleeve-sleep-apnea",
+        "wrong": []
+      },
+      {
+        "id": "crit-52-sleeve-asian-descent",
+        "wrong": []
+      },
+      {
+        "id": "crit-53-bariatric-adolescent",
+        "wrong": []
+      },
+      {
+        "id": "crit-54-bariatric-revision",
+        "wrong": []
+      },
+      {
+        "id": "crit-55-vagus-depression",
+        "wrong": []
+      },
+      {
+        "id": "crit-56-vagus-prior-vagotomy",
+        "wrong": []
+      },
+      {
+        "id": "crit-57-cochlear-implant-interqual",
+        "wrong": []
+      },
+      {
+        "id": "crit-58-cochlear-medicare-all-met",
+        "wrong": []
+      },
+      {
+        "id": "crit-59-cochlear-medicare-score-too-high",
+        "wrong": []
+      },
+      {
+        "id": "crit-60-home-oxygen-low-saturation",
+        "wrong": []
+      },
+      {
+        "id": "crit-61-home-oxygen-normal-saturation",
+        "wrong": []
+      },
+      {
+        "id": "crit-62-home-oxygen-cor-pulmonale",
+        "wrong": []
+      },
+      {
+        "id": "crit-63-bladder-stimulator-medicare",
+        "wrong": []
+      },
+      {
+        "id": "crit-64-bladder-stimulator-failed-test",
+        "wrong": []
+      },
+      {
+        "id": "crit-65-spinal-cord-stimulator-no-trial",
+        "wrong": []
+      },
+      {
+        "id": "crit-66-vagus-medicare-failed-surgery",
+        "wrong": []
+      },
+      {
+        "id": "crit-67-acupuncture-all-met",
+        "wrong": []
+      },
+      {
+        "id": "crit-68-cpap-home-test",
+        "wrong": []
+      },
+      {
+        "id": "crit-69-bariatric-medicare-bmi-too-low",
+        "wrong": []
+      }
+    ]
+  }
+}

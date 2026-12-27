@@ -33,6 +33,11 @@ def test_the_demo_sentence(payers):
     ]
 
 
+def test_a_code_in_lowercase_is_a_code(payers):
+    text = "cpap for sleep apnea, hcpcs e0601, patient 1207, original medicare"
+    assert read(text, payers, procedure="cpap").request.code == "E0601"
+
+
 def test_details_come_only_from_the_text(payers):
     text = "UHC, pt 1042: knee surgery (29881) in Ohio on 01/15/2027"
     given = {"procedure": "knee surgery", "state": "Ohio", "date_of_service": "01/15/2027"}

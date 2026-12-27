@@ -1,0 +1,306 @@
+{
+ "request": "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial",
+ "trace_id": "945e16ea7581c248866cdf6cf0f547fa",
+ "started": "2026-12-26T04:05:54.609320+00:00",
+ "spans": [
+  {
+   "depth": 0,
+   "name": "POST /v1/requests",
+   "kind": "CHAIN",
+   "start_s": 0.0,
+   "seconds": 20.49,
+   "attributes": {
+    "authpilot.requirement": "required",
+    "authpilot.outcome": "answered",
+    "authpilot.payer": "uhc",
+    "authpilot.team": "none",
+    "authpilot.code": "72148",
+    "authpilot.from_cache": false
+   }
+  },
+  {
+   "depth": 1,
+   "name": "fhir/hide_identifiers",
+   "kind": "TOOL",
+   "start_s": 0.0,
+   "seconds": 0.03
+  },
+  {
+   "depth": 1,
+   "name": "read_request",
+   "kind": "CHAIN",
+   "start_s": 0.05,
+   "seconds": 1.49
+  },
+  {
+   "depth": 2,
+   "name": "RequestParts",
+   "kind": "LLM",
+   "start_s": 0.05,
+   "seconds": 1.49,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 153,
+    "llm.token_count.completion": 38,
+    "llm.token_count.total": 191,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 8.553000000000001e-06
+   }
+  },
+  {
+   "depth": 1,
+   "name": "resolve_code",
+   "kind": "CHAIN",
+   "start_s": 1.54,
+   "seconds": 0.0
+  },
+  {
+   "depth": 1,
+   "name": "read_chart",
+   "kind": "CHAIN",
+   "start_s": 1.54,
+   "seconds": 0.12
+  },
+  {
+   "depth": 2,
+   "name": "fhir/get_chart",
+   "kind": "TOOL",
+   "start_s": 1.54,
+   "seconds": 0.12
+  },
+  {
+   "depth": 1,
+   "name": "search_policies",
+   "kind": "CHAIN",
+   "start_s": 1.66,
+   "seconds": 1.38
+  },
+  {
+   "depth": 2,
+   "name": "policy-search/search_policy",
+   "kind": "RETRIEVER",
+   "start_s": 1.66,
+   "seconds": 1.38,
+   "attributes": {
+    "retrieval.documents.0.document.score": 1.0,
+    "retrieval.documents.0.document.metadata.policy": "uhc/pa-requirements",
+    "retrieval.documents.0.document.metadata.version": "2026-12-01",
+    "retrieval.documents.0.document.metadata.locator": "pp. 22-23",
+    "retrieval.documents.0.document.id": "uhc/pa-requirements@2026-12-01#s54.1",
+    "retrieval.documents.1.document.score": 0.6846679449081421,
+    "retrieval.documents.1.document.metadata.policy": "uhc/spine-imaging",
+    "retrieval.documents.1.document.metadata.version": "V7.0.2026",
+    "retrieval.documents.1.document.metadata.locator": "p. 2382",
+    "retrieval.documents.1.document.id": "uhc/spine-imaging@V7.0.2026#s42.0",
+    "retrieval.documents.2.document.score": 0.3925400376319885,
+    "retrieval.documents.2.document.metadata.policy": "uhc/spine-imaging",
+    "retrieval.documents.2.document.metadata.version": "V7.0.2026",
+    "retrieval.documents.2.document.metadata.locator": "p. 2383",
+    "retrieval.documents.2.document.id": "uhc/spine-imaging@V7.0.2026#s43.0",
+    "retrieval.documents.3.document.score": 0.3840343952178955,
+    "retrieval.documents.3.document.metadata.policy": "uhc/spine-imaging",
+    "retrieval.documents.3.document.metadata.version": "V7.0.2026",
+    "retrieval.documents.3.document.metadata.locator": "p. 2400",
+    "retrieval.documents.3.document.id": "uhc/spine-imaging@V7.0.2026#s50.0",
+    "retrieval.documents.4.document.score": 0.3418166935443878,
+    "retrieval.documents.4.document.metadata.policy": "uhc/spine-imaging",
+    "retrieval.documents.4.document.metadata.version": "V7.0.2026",
+    "retrieval.documents.4.document.metadata.locator": "p. 2394",
+    "retrieval.documents.4.document.id": "uhc/spine-imaging@V7.0.2026#s46.0",
+    "retrieval.documents.5.document.score": 0.08000312000513077,
+    "retrieval.documents.5.document.metadata.policy": "uhc/spine-imaging",
+    "retrieval.documents.5.document.metadata.version": "V7.0.2026",
+    "retrieval.documents.5.document.metadata.locator": "p. 2351",
+    "retrieval.documents.5.document.id": "uhc/spine-imaging@V7.0.2026#s21.0",
+    "retrieval.documents.6.document.score": 0.04439834505319595,
+    "retrieval.documents.6.document.metadata.policy": "uhc/spine-imaging",
+    "retrieval.documents.6.document.metadata.version": "V7.0.2026",
+    "retrieval.documents.6.document.metadata.locator": "p. 2376",
+    "retrieval.documents.6.document.id": "uhc/spine-imaging@V7.0.2026#s39.0"
+   }
+  },
+  {
+   "depth": 1,
+   "name": "check_requirement",
+   "kind": "CHAIN",
+   "start_s": 3.05,
+   "seconds": 0.0
+  },
+  {
+   "depth": 1,
+   "name": "find_criteria",
+   "kind": "CHAIN",
+   "start_s": 3.05,
+   "seconds": 9.94
+  },
+  {
+   "depth": 2,
+   "name": "SectionChoice",
+   "kind": "LLM",
+   "start_s": 3.05,
+   "seconds": 3.66,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 2503,
+    "llm.token_count.completion": 77,
+    "llm.token_count.total": 2580,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 0.000107243
+   }
+  },
+  {
+   "depth": 2,
+   "name": "policy-search/get_policy",
+   "kind": "TOOL",
+   "start_s": 6.71,
+   "seconds": 0.07
+  },
+  {
+   "depth": 2,
+   "name": "Labels",
+   "kind": "LLM",
+   "start_s": 6.79,
+   "seconds": 1.36,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 730,
+    "llm.token_count.completion": 34,
+    "llm.token_count.total": 764,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 3.197e-05
+   }
+  },
+  {
+   "depth": 2,
+   "name": "Exclusions",
+   "kind": "LLM",
+   "start_s": 8.17,
+   "seconds": 3.96,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 700,
+    "llm.token_count.completion": 152,
+    "llm.token_count.total": 852,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 3.782e-05
+   }
+  },
+  {
+   "depth": 2,
+   "name": "Denials",
+   "kind": "LLM",
+   "start_s": 12.13,
+   "seconds": 0.86,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 549,
+    "llm.token_count.completion": 8,
+    "llm.token_count.total": 557,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 2.2989e-05
+   }
+  },
+  {
+   "depth": 1,
+   "name": "check_criterion",
+   "kind": "CHAIN",
+   "start_s": 13.0,
+   "seconds": 7.46
+  },
+  {
+   "depth": 2,
+   "name": "policy-search/get_section",
+   "kind": "TOOL",
+   "start_s": 13.0,
+   "seconds": 0.12
+  },
+  {
+   "depth": 2,
+   "name": "Judgement",
+   "kind": "LLM",
+   "start_s": 13.12,
+   "seconds": 7.34,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 790,
+    "llm.token_count.completion": 112,
+    "llm.token_count.total": 902,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 3.9109999999999997e-05
+   }
+  },
+  {
+   "depth": 1,
+   "name": "check_criterion",
+   "kind": "CHAIN",
+   "start_s": 13.0,
+   "seconds": 2.6
+  },
+  {
+   "depth": 2,
+   "name": "Judgement",
+   "kind": "LLM",
+   "start_s": 13.01,
+   "seconds": 2.58,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 786,
+    "llm.token_count.completion": 86,
+    "llm.token_count.total": 872,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 3.7386e-05
+   }
+  },
+  {
+   "depth": 1,
+   "name": "check_criterion",
+   "kind": "CHAIN",
+   "start_s": 13.0,
+   "seconds": 4.5
+  },
+  {
+   "depth": 2,
+   "name": "Judgement",
+   "kind": "LLM",
+   "start_s": 13.03,
+   "seconds": 4.47,
+   "attributes": {
+    "authpilot.asked_for": "qwen3.5-4b",
+    "authpilot.cached": false,
+    "llm.token_count.prompt": 785,
+    "llm.token_count.completion": 65,
+    "llm.token_count.total": 850,
+    "llm.model_name": "qwen3.5-4b",
+    "llm.cost.total": 3.6085e-05
+   }
+  },
+  {
+   "depth": 1,
+   "name": "draft_request",
+   "kind": "CHAIN",
+   "start_s": 20.46,
+   "seconds": 0.03
+  },
+  {
+   "depth": 2,
+   "name": "code-lookup/describe_code",
+   "kind": "TOOL",
+   "start_s": 20.46,
+   "seconds": 0.02
+  },
+  {
+   "depth": 2,
+   "name": "request-drafter/draft",
+   "kind": "TOOL",
+   "start_s": 20.47,
+   "seconds": 0.01
+  }
+ ]
+}

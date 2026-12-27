@@ -4,10 +4,12 @@ A laptop GPU holds one of the models at a time. So every model call is saved, an
 call of the model that is not loaded stops there and continues after the models are swapped. When no
 call is missing, the plans are scored from the saved calls.
 
-The recorded seconds of a call are kept but not compared. A laptop changes its GPU's power limit
-from hour to hour, and the models were recorded hours apart. So time is worked out from the tokens
-of each call and the speed of its model. configs/costs.yaml holds the speeds, measured one after the
-other. The latency of a case is the time of its calls, one at a time, and of the rest of the code.
+The recorded seconds of a call are not compared between models. A laptop changes its GPU's power
+limit from hour to hour, and the models were recorded hours apart. So time is worked out from the
+tokens of each call and the speed of its model. configs/costs.yaml holds the speeds, measured one
+after the other. Plans that use the same model take turns on every case, so there the recorded
+seconds are fair. The latency of a case is the time of its calls, one at a time, and of the rest of
+the code.
 """
 
 import hashlib
@@ -99,16 +101,16 @@ def record(
 ) -> Counter[str]:
     """Make every call that the loaded model can make. Returns how many cases wait for a model."""
     waiting: Counter[str] = Counter()
-    for name, checker in plans.items():
-        for number, case in enumerate(cases, 1):
+    for number, case in enumerate(cases, 1):
+        for name, checker in plans.items():
             try:
                 checker.check(case.request)
             except NotRecordedError as error:
                 waiting[error.model] += 1
             except LLMOutputError as error:
-                log(f"{name} {case.id}: {error}")
-            if number % 10 == 0 or number == len(cases):
-                log(f"{name}: {number} of {len(cases)} cases, {waiting.total()} waiting")
+                log(f"{name}: {type(error).__name__} in case {number}")
+        if number % 10 == 0 or number == len(cases):
+            log(f"{number} of {len(cases)} cases, {waiting.total()} checks waiting")
     return waiting
 
 
@@ -119,17 +121,23 @@ def score(
     anchors: dict[str, list[str]],
     chunks: Mapping[str, Chunk],
     costs: Mapping[str, ModelCosts],
+    same_model: bool = False,
 ) -> dict:
-    """Quality, time and cost of each plan. Needs a complete recording."""
+    """Quality, time and cost of each plan. Needs a complete recording.
+
+    With `same_model`, the time of a call is the recorded one.
+    """
     return {
         name: _score_plan(
-            run_answers(cases, checker, embedder, anchors, chunks, log=lambda _: None), costs
+            run_answers(cases, checker, embedder, anchors, chunks, log=lambda _: None),
+            costs,
+            same_model,
         )
         for name, checker in plans.items()
     }
 
 
-def _score_plan(answers: dict, costs: Mapping[str, ModelCosts]) -> dict:
+def _score_plan(answers: dict, costs: Mapping[str, ModelCosts], same_model: bool) -> dict:
     rows = [row for row in answers["cases"] if "error" not in row]
     checks = [
         {
@@ -137,7 +145,9 @@ def _score_plan(answers: dict, costs: Mapping[str, ModelCosts]) -> dict:
             "f1": round(row.get("criteria_f1", 0), 3),
             "input_tokens": sum(call.input_tokens for call in calls),
             "output_tokens": sum(call.output_tokens for call in calls),
-            "model_s": sum(costs[call.model].seconds(call) for call in calls),
+            "model_s": sum(
+                call.seconds if same_model else costs[call.model].seconds(call) for call in calls
+            ),
             "other_s": row["latency_s"],
             "dollars": sum(costs[call.model].dollars(call) for call in calls),
         }
@@ -147,6 +157,7 @@ def _score_plan(answers: dict, costs: Mapping[str, ModelCosts]) -> dict:
     latencies = [check["model_s"] + check["other_s"] for check in checks]
     quality = ("requirement_accuracy", "critical_error_rate", "criterion_f1", "criteria_found")
     quality += ("verdict_accuracy", "wrongly_met_rate", "failed_cases")
+    quality += ("citation_faithfulness", "abstention_recall")
     return {
         "summary": {name: answers["summary"][name] for name in quality}
         | {

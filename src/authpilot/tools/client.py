@@ -14,6 +14,9 @@ from authpilot.schemas import Retrieval
 
 T = TypeVar("T", bound=BaseModel)
 
+# The draft is written by code, from text that was already screened, and no model reads it.
+NOT_SCREENED = {"request-drafter"}
+
 
 class ToolCallError(RuntimeError):
     pass
@@ -33,7 +36,8 @@ class Toolbox:
             if result.is_error:
                 message = " ".join(getattr(part, "text", "") for part in result.content)
                 raise ToolCallError(f"{server}/{tool}: {message}")
-            found = returns.model_validate(screen(result.structured_content))
+            content = result.structured_content
+            found = returns.model_validate(content if server in NOT_SCREENED else screen(content))
             if isinstance(found, Retrieval):
                 tracing.describe_search(span, found)
             return found

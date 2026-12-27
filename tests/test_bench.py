@@ -1,5 +1,7 @@
 """Comparing model plans when only one model can be loaded at a time."""
 
+from types import SimpleNamespace
+
 import pytest
 from pydantic import BaseModel
 
@@ -9,6 +11,7 @@ from authpilot.evals.bench import (
     NotRecordedError,
     Recorder,
     _by_task,
+    record,
 )
 from authpilot.rag.llm import LLMOutputError, LLMResult, Usage
 from authpilot.schemas import ModelCall
@@ -69,6 +72,25 @@ def test_calls_add_up_by_task_and_model():
     found = _by_task([call, call, call.model_copy(update={"model": "b"})])
     assert found["Labels on a"] == {"calls": 2, "input_tokens": 10, "output_tokens": 2}
     assert found["Labels on b"]["calls"] == 1
+
+
+def test_plans_take_turns_so_that_a_hot_gpu_slows_all_of_them():
+    asked = []
+
+    class Plan:
+        def __init__(self, name, error=None):
+            self.name, self.error = name, error
+
+        def check(self, request):
+            asked.append((request, self.name))
+            if self.error:
+                raise self.error
+
+    cases = [SimpleNamespace(id=f"case-{n}", request=n) for n in (1, 2)]
+    plans = {"simple": Plan("simple"), "agent": Plan("agent", NotRecordedError("large"))}
+    waiting = record(cases, plans, log=lambda _: None)
+    assert asked == [(1, "simple"), (1, "agent"), (2, "simple"), (2, "agent")]
+    assert waiting == {"large": 2}
 
 
 def test_time_and_cost_come_from_tokens_and_not_from_the_recorded_seconds():

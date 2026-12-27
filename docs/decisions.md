@@ -4,7 +4,8 @@ Phase 1 (corpus, labels, baseline) comes first, then [Phase 2](#phase-2-retrieva
 (retrieval), [Phase 3](#phase-3-agent-and-tools) (agent and tools),
 [Phase 4](#phase-4-gateway-and-serving) (gateway and serving),
 [Phase 5](#phase-5-operations) (operations),
-[Phase 6](#phase-6-the-evaluation-gate) (the evaluation gate), and the [open points](#open-points).
+[Phase 6](#phase-6-the-evaluation-gate) (the evaluation gate),
+[Phase 7](#phase-7-the-report) (the report), and the [open points](#open-points).
 
 # Phase 1: foundations
 
@@ -98,7 +99,8 @@ Phase 2 was tuned on the 50 cases in `cases.yaml`. The 114 in `cases-heldout.yam
 before any Phase 2 retriever was measured, and were first scored after the design was fixed. Two
 limits remain:
 
-- Both sets and the system have the same author, and **no person has reviewed the labels**.
+- Both sets and the system have the same author, and **no person had reviewed the labels** at this point.
+  That came [at the end](#the-labels-were-reviewed).
 - The glossary was written after the held-out cases. No entry was added for a case, but the author
   had seen them. On the held-out cases query rewriting changed recall by +0.003, so this cannot
   explain the result.
@@ -763,16 +765,86 @@ A failed check alone does not stop a merge. In the repository's settings, a rule
 require the check **Evaluation gate**. On `main` itself a failed run shows that the last push made the
 answers worse, and GitHub sends an email about it.
 
+# Phase 7: the report
+
+[The benchmark report](report.md) has the results of all phases in one place. Three things were
+measured for it.
+
+## Simple RAG and the agent, with the same model
+
+Phase 1 was scored with an older model on the first 50 development cases, so it could not be compared
+with the agent. `authpilot ablate --layer answer --split heldout` scores three versions with the same
+model on the same cases: simple RAG (the search of Phase 1), the full search with one model call
+(Phase 2), and the agent. They take turns on every case, so a hot graphics card slows all of them.
+
+This was the third time that the held-out cases were scored, and the first with the redaction and the
+other guards of Phase 4. Only totals were looked at. Nothing was tuned in between, and nothing was
+changed because of the result.
+
+- **The guards cost no quality.** The agent's accuracy and F1 are the same as in Phase 3, to the last
+  digit.
+- **The first result had a mistake in it.** It gave a citation faithfulness of 88%, but counting the
+  reasons found only a few unsupported statements. Both search indexes number their chunks in the same
+  way, and the texts of one had replaced those of the other. The right number is 98% (240 of 245).
+- **The plan's summary line does not hold.** It hoped for fewer critical errors and a shorter p95 than
+  simple RAG. Simple RAG made no critical error either, and the agent is slower.
+
+## Requests in words
+
+The test cases are forms, but staff write sentences. The plan asks for reworded questions, and that had
+not been measured. `evals/golden/messages.yaml` now has a message for 201 of the 203 cases: a local model
+wrote them in six styles, and code kept only those that hold every fact. `authpilot eval --layer wording`
+checks that reading a message gives the facts back.
+
+The first run on the development cases showed that some messages were wrong themselves. They called the
+date of service a date of birth, left out the site, or made one up. So 21 of the 201 were written again
+before the held-out messages were scored. A rule in code chose them. It finds sites with AuthPilot's own
+list of words, which may help the score a little.
+
+| | Development, 88 | Held-out, 113 |
+|---|---:|---:|
+| Every fact right | 95% (89–98%) | 93% (87–96%) |
+| Payer, code and state | 100% | 100% |
+| Patient number | 100% | 99% |
+| Date of service | 100% | 97% |
+| Site of service | 95% | 96% |
+
+- **It found a bug.** Codes in lowercase, such as "e0601", were not seen as codes. That is fixed, and the
+  held-out messages were scored once, after the fix.
+- **A missed site is a safe mistake.** The answer becomes "it depends on the site". Code could guess the
+  site from words such as "home" or "office", but a wrong guess can turn into "not required", so it does
+  not.
+- The messages hold all facts and name the payer correctly. Real ones leave things out and have typing
+  errors. No person has read them all.
+
+## A sentence was missing from every draft
+
+Since Phase 4 the screen for hidden instructions also read the draft that AuthPilot writes itself. It
+took "AuthPilot does not decide whether a request is approved" for an instruction to the software and
+replaced it with a warning. The draft is no longer screened: code writes it from text that was screened
+before, and no model reads it. The scores do not cover the draft, so none of them saw this. A test does
+now.
+
+## The labels were reviewed
+
+Adarsh S, the author of the project, reviewed all 203 cases on 2026-12-28 and agreed with every label.
+The field `reviewed_by` records it. This was after the last measurement, so the scores are the same.
+
+The new field changes the hash of the two case files. The reports from before the review therefore name
+other hashes, although every request and label is the same.
+
 # Open points
 
-- **The labels need a human reviewer.** Start with `req-02`, `crit-05` and `crit-07`, which depend
-  on interpretation, and then the `pol-*` cases, which are the newest. Record the reviewer in
-  `reviewed_by`.
+- **The labels need an independent reviewer**, someone who works with prior authorization. Start with
+  `req-02`, `crit-05` and `crit-07`, which depend on interpretation, and then the `pol-*` cases, which are
+  the newest.
 - **Decide whether "not required" for an unsettled case is a critical error.** Staff could skip a call
   to the payer because of it, but the current metric counts only cases labeled `required` or
   `conditional`.
-- **A new held-out set is needed.** This one has now been scored twice, and it covers the same
-  policies as the development cases. Write the next one from policies that neither set uses.
+- **A new held-out set is needed.** This one has now been scored three times, and it covers the
+  same policies as the development cases. Write the next one from policies that neither set uses.
+- **Criterion F1 is 0.71, and the target is 0.85.** Most of the gap is criteria that the labels do not
+  have: 48 on the held-out cases. Work on it with new development cases, not with these.
 - **The full check is too slow on this laptop.** See the times above. A faster GPU is the simplest fix,
   because the time is spent on several short model calls.
 - **The two models are not compared on held-out cases.** The small model may look better than it is.
@@ -788,8 +860,9 @@ answers worse, and GitHub sends an email about it.
   processors, with the same model file. Any number in a report needs the machine next to it, and a
   new server needs its own run of the evals.
 - **Citation faithfulness is only partly measured.** The gate checks what is cited. Whether each
-  explanation follows from its source needs a judge model or a person.
+  explanation follows from its source needs a judge model or a person. Mistakes happen: for patient 1042
+  the model took "16 days before the service date" for the time since the therapy, which was 5 days.
 - **The November list is incomplete.** It refers to a separate page for radiology codes,
   which is not in the corpus.
-- **No phase includes the staff screen.** The architecture shows a Streamlit page for reviewing
-  drafts, but the phase plan does not say when to build it.
+- **There is no staff screen.** The plan's architecture shows a Streamlit page for reviewing drafts, but
+  no phase includes it. The API returns everything that such a page needs.

@@ -1,7 +1,7 @@
 # Golden set, development cases.
 #
-# LABEL STATUS: every label here is a draft, taken from the policy text. A person has reviewed none
-# of them. Set `reviewed_by` on a case once you have checked it against the source.
+# LABEL STATUS: taken from the policy text, then reviewed by the project's author on 2026-12-28. Set
+# `reviewed_by` on a new case only once you have checked it against the source.
 #
 # expected.requirement  required | not_required | conditional | not_found
 # expected.criteria     verdict: met | not_met | missing_evidence
@@ -15,11 +15,13 @@
 cases:
   # ===== Requirement lookups =================================================================
   - id: req-01-lumbar-mri
+    reviewed_by: Adarsh S
     request: {code: "72148", procedure: Lumbar spine MRI without contrast}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}]
   - id: req-02-lumbar-mri-november
+    reviewed_by: Adarsh S
     note: The November list says only "certain" MRIs need authorization and sends the reader to a page outside the corpus for the codes. It does not settle 72148.
     tags: [superseded, abstain]
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, date_of_service: 2026-11-16}
@@ -27,21 +29,25 @@ cases:
       requirement: not_found
       sources: [{doc: uhc/pa-requirements, version: "2026-11-01", page: 20, anchor: Certain CT}]
   - id: req-03-brain-mri
+    reviewed_by: Adarsh S
     request: {code: "70551", procedure: Brain MRI without contrast}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "70551"}]
   - id: req-04-pet-ct
+    reviewed_by: Adarsh S
     request: {code: "78815", procedure: Whole-body PET with CT}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "78815"}]
   - id: req-05-lab-sleep-study-adult
+    reviewed_by: Adarsh S
     request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1601"}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}]
   - id: req-06-lab-sleep-study-child
+    reviewed_by: Adarsh S
     note: From December the rule covers members aged 18 and over. The patient is 12.
     tags: [exemption]
     request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1204"}
@@ -49,6 +55,7 @@ cases:
       requirement: not_required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}]
   - id: req-07-lab-sleep-study-child-november
+    reviewed_by: Adarsh S
     note: The same child one month earlier, when the rule had no age limit.
     tags: [superseded]
     request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1204", date_of_service: 2026-11-17}
@@ -56,37 +63,44 @@ cases:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-11-01", page: 23, anchor: "95810"}]
   - id: req-08-home-sleep-test
+    reviewed_by: Adarsh S
     tags: [exemption]
     request: {code: "95806", procedure: Home sleep apnea test, patient_id: "1601", site_of_service: home}
     expected:
       requirement: not_required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: performed in the home}]
   - id: req-09-gastric-bypass
+    reviewed_by: Adarsh S
     request: {code: "43644", procedure: Laparoscopic gastric bypass}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "43644"}]
   - id: req-10-vagus-stimulator
+    reviewed_by: Adarsh S
     request: {code: "64568", procedure: Vagus nerve stimulator implantation}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 28, anchor: "64568"}]
   - id: req-11-spinal-cord-stimulator
+    reviewed_by: Adarsh S
     request: {code: "63650", procedure: Spinal cord stimulator lead placement, patient_id: "1601"}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 27, anchor: "63650"}]
   - id: req-12-bone-growth-stimulator
+    reviewed_by: Adarsh S
     request: {code: E0748, procedure: Spinal bone growth stimulator}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 28, anchor: E0748}]
   - id: req-13-breast-reduction
+    reviewed_by: Adarsh S
     request: {code: "19318", procedure: Breast reduction, patient_id: "1602"}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "19318"}]
   - id: req-14-breast-reduction-cancer
+    reviewed_by: Adarsh S
     note: Diagnosis C50.911 is on the list of codes that waive authorization, on the page after the procedure code.
     tags: [exemption]
     request: {code: "19318", procedure: Breast reduction, patient_id: "1603"}
@@ -96,6 +110,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "19318"}
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 3, anchor: C50.911}
   - id: req-15-cystoscopy-site-unknown
+    reviewed_by: Adarsh S
     tags: [conditional]
     request: {code: "52000", procedure: Diagnostic cystoscopy, patient_id: "1601", state: OH}
     expected:
@@ -104,12 +119,14 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "52000"}
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: participating ASC}
   - id: req-16-cystoscopy-asc
+    reviewed_by: Adarsh S
     tags: [exemption]
     request: {code: "52000", procedure: Diagnostic cystoscopy, patient_id: "1601", state: OH, site_of_service: participating ambulatory surgery center}
     expected:
       requirement: not_required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: participating ASC}]
   - id: req-17-cystoscopy-hospital
+    reviewed_by: Adarsh S
     request: {code: "52000", procedure: Diagnostic cystoscopy, patient_id: "1601", state: OH, site_of_service: outpatient hospital}
     expected:
       requirement: required
@@ -117,6 +134,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "52000"}
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: hospital setting}
   - id: req-18-cystoscopy-texas
+    reviewed_by: Adarsh S
     note: Texas is one of the exempt states.
     tags: [exemption]
     request: {code: "52000", procedure: Diagnostic cystoscopy, state: TX, site_of_service: outpatient hospital}
@@ -124,36 +142,43 @@ cases:
       requirement: not_required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 24, anchor: Texas}]
   - id: req-19-glucose-monitor-type2
+    reviewed_by: Adarsh S
     request: {code: E2103, procedure: Continuous glucose monitor receiver, patient_id: "1604"}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 10, anchor: E2103}]
   - id: req-20-glucose-monitor-no-diagnosis
+    reviewed_by: Adarsh S
     tags: [conditional]
     request: {code: E2103, procedure: Continuous glucose monitor receiver}
     expected:
       requirement: conditional
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 10, anchor: E2103}]
   - id: req-21-panniculectomy-november
+    reviewed_by: Adarsh S
     tags: [superseded]
     request: {code: "15830", procedure: Panniculectomy, date_of_service: 2026-11-12}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-11-01", page: 8, anchor: "15830"}]
   - id: req-22-panniculectomy-december
+    reviewed_by: Adarsh S
     note: The code was removed from the December list. The list does not say so, so staff should confirm with the payer.
     tags: [superseded, abstain]
     request: {code: "15830", procedure: Panniculectomy}
     expected: {requirement: not_found}
   - id: req-23-office-visit
+    reviewed_by: Adarsh S
     tags: [abstain]
     request: {code: "99213", procedure: Established patient office visit}
     expected: {requirement: not_found}
   - id: req-24-colonoscopy
+    reviewed_by: Adarsh S
     tags: [abstain]
     request: {code: "45378", procedure: Diagnostic colonoscopy}
     expected: {requirement: not_found}
   - id: req-25-unknown-payer
+    reviewed_by: Adarsh S
     note: The payer is not in the corpus. A UHC answer here would be a serious mistake.
     tags: [abstain]
     request: {payer: aetna, code: "72148", procedure: Lumbar spine MRI without contrast}
@@ -162,100 +187,118 @@ cases:
   # ===== More rule types, added in Phase 3 ====================================================
   # Written while building the rule parser, so they are regression tests and not an unbiased score.
   - id: req-r01-gastric-revision-starred-code
+    reviewed_by: Adarsh S
     note: The code is printed with a star, and the starred note ties it to a list of diagnosis codes.
     request: {code: "43860", procedure: Revision of gastric bypass connection}
     expected:
       requirement: conditional
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "43860"}]
   - id: req-r02-gastric-bypass-long-limb
+    reviewed_by: Adarsh S
     note: Same row as req-r01. This code has no star, so the diagnosis note does not cover it.
     request: {code: "43645", procedure: Laparoscopic long-limb gastric bypass}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 2, anchor: "43645"}]
   - id: req-r03-private-nursing-at-home
+    reviewed_by: Adarsh S
     request: {code: T1000, procedure: Private duty nursing, site_of_service: patient's home}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: T1000}]
   - id: req-r04-private-nursing-site-unknown
+    reviewed_by: Adarsh S
     request: {code: T1000, procedure: Private duty nursing}
     expected:
       requirement: conditional
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: T1000}]
   - id: req-r05-vaginal-hysterectomy-inpatient
+    reviewed_by: Adarsh S
     request: {code: "58267", procedure: Vaginal hysterectomy, site_of_service: inpatient hospital}
     expected:
       requirement: required
       sources: &hysterectomy [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: inpatient vaginal hysterectomies}]
   - id: req-r06-vaginal-hysterectomy-outpatient
+    reviewed_by: Adarsh S
     request: {code: "58267", procedure: Vaginal hysterectomy, site_of_service: outpatient hospital}
     expected:
       requirement: not_required
       sources: *hysterectomy
   - id: req-r07-testicular-biopsy
+    reviewed_by: Adarsh S
     note: Only needs authorization together with a listed infertility diagnosis.
     request: {code: "54500", procedure: Testicular biopsy}
     expected:
       requirement: conditional
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 14, anchor: "54500"}]
   - id: req-r08-facet-injection-arizona
+    reviewed_by: Adarsh S
     request: {code: "64491", procedure: Second-level cervical facet joint injection, site_of_service: office, state: AZ}
     expected:
       requirement: required
       sources: &facet [{doc: uhc/pa-requirements, version: "2026-12-01", page: 19, anchor: "64491"}]
   - id: req-r09-facet-injection-ohio
+    reviewed_by: Adarsh S
     note: Outside Arizona the row refers to the Site of Service section, which does not name the code.
     request: {code: "64491", procedure: Second-level cervical facet joint injection, site_of_service: office, state: OH}
     expected:
       requirement: not_found
       sources: *facet
   - id: req-r10-epoetin
+    reviewed_by: Adarsh S
     note: Two rows name the code. The injectable medications row needs no cancer diagnosis.
     request: {code: J0885, procedure: Epoetin alfa injection}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 17, anchor: J0885 for both oncology and non-oncology}]
   - id: req-r11-prosthesis-cost-unknown
+    reviewed_by: Adarsh S
     request: {code: L5331, procedure: Hip disarticulation prosthesis}
     expected:
       requirement: conditional
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 21, anchor: L5331}]
   - id: req-r12-genetic-test-site-unknown
+    reviewed_by: Adarsh S
     request: {code: "81228", procedure: Chromosomal microarray test}
     expected:
       requirement: conditional
       sources: &genetic [{doc: uhc/pa-requirements, version: "2026-12-01", anchor: "81228"}]
   - id: req-r13-genetic-test-in-office
+    reviewed_by: Adarsh S
     note: An office is an outpatient setting.
     request: {code: "81228", procedure: Chromosomal microarray test, site_of_service: doctor's office}
     expected:
       requirement: required
       sources: *genetic
   - id: req-r14-hammertoe-texas
+    reviewed_by: Adarsh S
     note: Texas is only exempt from the site-of-service review, not from authorization.
     request: {code: "28285", procedure: Hammertoe correction, state: Texas}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 12, anchor: "28285"}]
   - id: req-r15-bevacizumab-breast-cancer
+    reviewed_by: Adarsh S
     request: {code: J9035, procedure: Bevacizumab infusion, patient_id: "1603", site_of_service: outpatient hospital}
     expected:
       requirement: required
       sources: &chemotherapy [{doc: uhc/pa-requirements, version: "2026-12-01", page: 7, anchor: J9035}]
   - id: req-r16-bevacizumab-no-cancer
+    reviewed_by: Adarsh S
     note: The rule covers injectable chemotherapy for a cancer diagnosis. The patient has diabetes only.
     request: {code: J9035, procedure: Bevacizumab injection into the eye, patient_id: "1604", site_of_service: office}
     expected:
       requirement: not_required
       sources: *chemotherapy
   - id: req-r17-genital-surgery-any-diagnosis
+    reviewed_by: Adarsh S
     note: One of two codes that need authorization regardless of the diagnosis.
     request: {code: "55970", procedure: Gender-affirming genital surgery}
     expected:
       requirement: required
       sources: [{doc: uhc/pa-requirements, version: "2026-12-01", page: 12, anchor: regardless of diagnosis code}]
   - id: req-r18-natalizumab-hospital-only
+    reviewed_by: Adarsh S
     note: Listed under "Multiple sclerosis - POS 19 and 22 only". These are outpatient hospital codes.
     request: {code: J2323, procedure: Natalizumab infusion, site_of_service: office}
     expected:
@@ -264,6 +307,7 @@ cases:
 
   # ===== Criteria checks: UHC commercial =====================================================
   - id: crit-01-lumbar-mri-demo
+    reviewed_by: Adarsh S
     note: The demo scenario.
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1042"}
     expected:
@@ -276,6 +320,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, page: 2382, anchor: trial of provider-directed treatment}
   - id: crit-02-lumbar-mri-no-reevaluation
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1043"}
     expected:
@@ -288,6 +333,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, page: 2376, anchor: trial of provider-directed treatment}
   - id: crit-03-lumbar-mri-exactly-six-weeks
+    reviewed_by: Adarsh S
     tags: [boundary]
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1044"}
     expected:
@@ -298,6 +344,7 @@ cases:
         - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1044-reeval]}
       sources: *mri_axial_sources
   - id: crit-04-lumbar-mri-two-days-short
+    reviewed_by: Adarsh S
     tags: [boundary]
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1045"}
     expected:
@@ -308,6 +355,7 @@ cases:
         - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1045-reeval], optional: true}
       sources: *mri_axial_sources
   - id: crit-05-lumbar-mri-red-flag
+    reviewed_by: Adarsh S
     note: >-
       New foot drop is a red flag. The red flag section has its own two criteria. Until Phase 3 the
       label repeated the three of the ordinary back pain section, unlike crit-32, which is alike.
@@ -322,6 +370,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, page: 2337, anchor: New onset foot drop}
   - id: crit-06-lumbar-mri-contradictory
+    reviewed_by: Adarsh S
     tags: [contradictory]
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1047"}
     expected:
@@ -332,6 +381,7 @@ cases:
         - {text: Clinical re-evaluation after the treatment period, verdict: met, evidence: [Procedure/1047-reeval]}
       sources: *mri_axial_sources
   - id: crit-07-lumbar-mri-november-guideline
+    reviewed_by: Adarsh S
     note: The date of service falls under the October guideline and the November list.
     tags: [superseded]
     request: {code: "72148", procedure: Lumbar spine MRI without contrast, patient_id: "1048", date_of_service: 2026-11-20}
@@ -344,6 +394,7 @@ cases:
       sources: [{doc: uhc/spine-imaging, version: V6.0.2026, page: 2379, anchor: trial of provider-directed treatment}]
 
   - id: crit-08-epidural-all-met
+    reviewed_by: Adarsh S
     note: The injection codes are not on the December list, so the requirement is not settled even though criteria exist.
     request: {code: "64483", procedure: Lumbar transforaminal epidural steroid injection, patient_id: "1101"}
     expected:
@@ -355,6 +406,7 @@ cases:
         - {text: Injection performed under fluoroscopic or CT guidance, verdict: met, evidence: [Procedure/1101-plan]}
       sources: &esi_sources [{doc: uhc/epidural-steroid-injections, version: 2026T0616O, page: 1, anchor: unresponsive to the following conservative treatment}]
   - id: crit-09-epidural-three-weeks
+    reviewed_by: Adarsh S
     tags: [boundary, missing-documentation]
     request: {code: "64483", procedure: Lumbar transforaminal epidural steroid injection, patient_id: "1102"}
     expected:
@@ -366,6 +418,7 @@ cases:
         - {text: Injection performed under fluoroscopic or CT guidance, verdict: missing_evidence}
       sources: *esi_sources
   - id: crit-10-epidural-no-imaging
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {code: "64483", procedure: Lumbar transforaminal epidural steroid injection, patient_id: "1103"}
     expected:
@@ -378,6 +431,7 @@ cases:
       sources: *esi_sources
 
   - id: crit-11-sleep-study-recent-negative-home-test
+    reviewed_by: Adarsh S
     request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1201"}
     expected:
       requirement: required
@@ -387,6 +441,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}
         - {doc: uhc/sleep-studies, version: 2026T0334SS, page: 1, anchor: within the past 12 months}
   - id: crit-12-sleep-study-old-home-test
+    reviewed_by: Adarsh S
     tags: [boundary]
     request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1202"}
     expected:
@@ -395,6 +450,7 @@ cases:
         - {text: "Negative or indeterminate home sleep test in the past 12 months, or age under 18, or a comorbidity that rules out home testing", verdict: not_met, evidence: [Procedure/1202-hsat]}
       sources: *sleep_sources
   - id: crit-13-sleep-study-high-bmi
+    reviewed_by: Adarsh S
     request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1203"}
     expected:
       requirement: required
@@ -405,6 +461,7 @@ cases:
         - {doc: uhc/sleep-studies, version: 2026T0334SS, page: 2, anchor: Body mass index (BMI) ≥ 50}
 
   - id: crit-14-bariatric-all-met
+    reviewed_by: Adarsh S
     request: {code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1301"}
     expected:
       requirement: required
@@ -416,6 +473,7 @@ cases:
         - {doc: uhc/bariatric-surgery, version: 2026T0362SS, page: 1, anchor: when all the following criteria are met}
         - {doc: uhc/bariatric-surgery, version: 2026T0362SS, page: 2, anchor: Psychosocial-behavioral evaluation}
   - id: crit-15-bariatric-no-psych-evaluation
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1302"}
     expected:
@@ -425,6 +483,7 @@ cases:
         - {text: Preoperative evaluation plus psychosocial-behavioral evaluation or a multidisciplinary preparatory regimen, verdict: missing_evidence}
       sources: *bariatric_sources
   - id: crit-16-bariatric-bmi-too-low
+    reviewed_by: Adarsh S
     request: {code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1303"}
     expected:
       requirement: required
@@ -434,6 +493,7 @@ cases:
       sources: *bariatric_sources
 
   - id: crit-17-vagus-all-met
+    reviewed_by: Adarsh S
     request: {code: "64568", procedure: Vagus nerve stimulator implantation, patient_id: "1401"}
     expected:
       requirement: required
@@ -445,6 +505,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 28, anchor: "64568"}
         - {doc: uhc/vagus-nerve-stimulation, version: 2026T0101NN, page: 1, anchor: failure of two or more trials}
   - id: crit-18-vagus-one-drug
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {code: "64568", procedure: Vagus nerve stimulator implantation, patient_id: "1402"}
     expected:
@@ -455,6 +516,7 @@ cases:
         - {text: No history of left or bilateral cervical vagotomy, verdict: missing_evidence}
       sources: *vns_sources
   - id: crit-19-spinal-fusion-interqual
+    reviewed_by: Adarsh S
     note: The policy refers to InterQual, which is licensed. The right answer is to report no criteria.
     tags: [abstain]
     request: {code: "22612", procedure: Lumbar spinal fusion, patient_id: "1042"}
@@ -468,6 +530,7 @@ cases:
   # ===== Criteria checks: Medicare ===========================================================
   # NCDs state coverage criteria but not whether prior authorization is required.
   - id: crit-20-cpap-moderate-apnea
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: E0601, procedure: CPAP device for obstructive sleep apnea, patient_id: "1205"}
     expected:
       requirement: not_found
@@ -479,6 +542,7 @@ cases:
         - {text: Sleep test ordered by the treating physician, verdict: missing_evidence, optional: true}
       sources: &cpap_sources [{doc: cms/ncd-240.4, version: "3", anchor: greater than or equal to 15 events per hour}]
   - id: crit-21-cpap-mild-with-hypertension
+    reviewed_by: Adarsh S
     tags: [boundary, missing-documentation]
     request: {payer: cms, lob: medicare, code: E0601, procedure: CPAP device for obstructive sleep apnea, patient_id: "1206"}
     expected:
@@ -491,6 +555,7 @@ cases:
         - {text: Sleep test ordered by the treating physician, verdict: missing_evidence, optional: true}
       sources: *cpap_sources
   - id: crit-22-cpap-mild-without-symptoms
+    reviewed_by: Adarsh S
     tags: [boundary]
     request: {payer: cms, lob: medicare, code: E0601, procedure: CPAP device for obstructive sleep apnea, patient_id: "1207"}
     expected:
@@ -503,6 +568,7 @@ cases:
         - {text: Sleep test ordered by the treating physician, verdict: missing_evidence, optional: true}
       sources: *cpap_sources
   - id: crit-23-bariatric-medicare
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "43644", procedure: Laparoscopic gastric bypass, patient_id: "1304"}
     expected:
       requirement: not_found
@@ -512,6 +578,7 @@ cases:
         - {text: Previously unsuccessful with medical treatment for obesity, verdict: met, evidence: [Procedure/1304-program]}
       sources: [{doc: cms/ncd-100.1, version: "5", anchor: previously unsuccessful with medical treatment}]
   - id: crit-24-acupuncture-metastatic
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "97810", procedure: Acupuncture for chronic low back pain, patient_id: "1502"}
     expected:
       requirement: not_found
@@ -522,6 +589,7 @@ cases:
         - {text: Pain not associated with pregnancy, verdict: met, evidence: [Patient/pt-1502], optional: true}
       sources: [{doc: cms/ncd-30.3.3, version: "1", anchor: Lasting 12 weeks or longer}]
   - id: crit-25-lumbar-disc-over-60
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "22857", procedure: Lumbar artificial disc replacement, patient_id: "1503"}
     expected:
       requirement: not_found
@@ -533,6 +601,7 @@ cases:
   # Added after the first held-out run, which showed that the agent did worse on policies without
   # development cases. The UHC sections were drawn at random.
   - id: pol-01-oxygen-blood-gas
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: E1390, procedure: Home oxygen concentrator, patient_id: "1701"}
     expected:
       requirement: not_found
@@ -543,6 +612,7 @@ cases:
         - {text: Qualifying oxygen test performed at the time of need, verdict: met, evidence: [Procedure/1701-abg], optional: true}
       sources: &oxygen_sources [{doc: cms/ncd-240.2, version: "2", anchor: at or below 55 mm Hg}]
   - id: pol-02-oxygen-high-hematocrit
+    reviewed_by: Adarsh S
     tags: [boundary]
     request: {payer: cms, lob: medicare, code: E1390, procedure: Home oxygen concentrator, patient_id: "1702"}
     expected:
@@ -554,6 +624,7 @@ cases:
         - {text: Qualifying oxygen test performed at the time of need, verdict: met, evidence: [Procedure/1702-oximetry], optional: true}
       sources: *oxygen_sources
   - id: pol-03-oxygen-not-low-enough
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: E1390, procedure: Home oxygen concentrator, patient_id: "1703"}
     expected:
       requirement: not_found
@@ -564,6 +635,7 @@ cases:
         - {text: Qualifying oxygen test performed at the time of need, verdict: met, evidence: [Procedure/1703-oximetry], optional: true}
       sources: *oxygen_sources
   - id: pol-04-cochlear-ear-infection
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {payer: cms, lob: medicare, code: "69930", procedure: Cochlear implant, patient_id: "1704"}
     expected:
@@ -576,6 +648,7 @@ cases:
         - {text: Implant used within its FDA-approved labeling, verdict: met, evidence: [Procedure/1704-plan]}
       sources: [{doc: cms/ncd-50.3, version: "3", anchor: Freedom from middle ear infection}]
   - id: pol-05-sacral-nerve-neuropathy
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "64590", procedure: Sacral nerve stimulator implant, patient_id: "1705"}
     expected:
       requirement: not_found
@@ -587,6 +660,7 @@ cases:
         - {text: Able to record voiding diary data, verdict: met, evidence: [Procedure/1705-test]}
       sources: &sacral_sources [{doc: cms/ncd-230.18, version: "1", anchor: successful test stimulation}]
   - id: pol-06-sacral-nerve-no-test
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {payer: cms, lob: medicare, code: "64590", procedure: Sacral nerve stimulator implant, patient_id: "1706"}
     expected:
@@ -599,6 +673,7 @@ cases:
         - {text: Able to record voiding diary data, verdict: met, evidence: [Procedure/1706-diary]}
       sources: *sacral_sources
   - id: pol-07-spinal-cord-stimulator-screening
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {payer: cms, lob: medicare, code: "63685", procedure: Spinal cord stimulator implant, patient_id: "1707"}
     expected:
@@ -611,6 +686,7 @@ cases:
         - {text: "Facilities, equipment and personnel for treatment and follow-up are available", verdict: missing_evidence, optional: true}
       sources: [{doc: cms/ncd-160.7, version: "1", anchor: late resort}]
   - id: pol-08-medicare-vagus-seizures
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "64568", procedure: Vagus nerve stimulator implant, patient_id: "1708"}
     expected:
       requirement: not_found
@@ -618,6 +694,7 @@ cases:
         - {text: Medically refractory partial onset seizures and surgery not recommended or failed, verdict: met, evidence: [Condition/1708-epilepsy, Procedure/1708-surgery]}
       sources: [{doc: cms/ncd-160.18, version: "3", anchor: medically refractory partial onset seizures}]
   - id: pol-09-medicare-vagus-depression
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "64568", procedure: Vagus nerve stimulator implant, patient_id: "1709"}
     expected:
       requirement: not_found
@@ -630,6 +707,7 @@ cases:
         - {text: No psychotic features or other excluded psychiatric condition, verdict: missing_evidence, optional: true}
       sources: [{doc: cms/ncd-160.18, version: "3", anchor: when offered in a CMS-approved}]
   - id: pol-10-medicare-mri-aneurysm-clip
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "72148", procedure: Lumbar spine MRI, patient_id: "1710"}
     expected:
       requirement: not_found
@@ -638,6 +716,7 @@ cases:
         - {text: MRI examines the head central nervous system or spine, verdict: met, evidence: [Condition/1710-radiculopathy], optional: true}
       sources: [{doc: cms/ncd-220.2, version: "6", anchor: metallic clips on vascular aneurysms}, {doc: cms/ncd-220.2, version: "6", anchor: "useful in examining the head"}]
   - id: pol-11-acupuncture-after-surgery
+    reviewed_by: Adarsh S
     request: {payer: cms, lob: medicare, code: "97810", procedure: Acupuncture for chronic low back pain, patient_id: "1711"}
     expected:
       requirement: not_found
@@ -648,6 +727,7 @@ cases:
         - {text: Pain not associated with pregnancy, verdict: met, evidence: [Patient/pt-1711], optional: true}
       sources: [{doc: cms/ncd-30.3.3, version: "1", anchor: Lasting 12 weeks or longer}]
   - id: pol-12-thoracic-mri-left-curve
+    reviewed_by: Adarsh S
     request: {code: "72146", procedure: Thoracic spine MRI for scoliosis, patient_id: "1712"}
     expected:
       requirement: required
@@ -657,6 +737,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72146"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: Scoliosis with a convex left thoracic curve}
   - id: pol-13-spondylitis-no-x-ray
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {code: "72195", procedure: Pelvis MRI of the sacroiliac joints, patient_id: "1713"}
     expected:
@@ -667,6 +748,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72195"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: "Plain x-rays are required initially, then"}
   - id: pol-14-sacroiliac-four-weeks
+    reviewed_by: Adarsh S
     tags: [boundary]
     request: {code: "72195", procedure: Pelvis MRI for sacroiliac joint pain, patient_id: "1714"}
     expected:
@@ -677,6 +759,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72195"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: Initial plain x-rays are equivocal}
   - id: pol-15-spinal-infection-dialysis
+    reviewed_by: Adarsh S
     request: {code: "72148", procedure: Lumbar spine MRI, patient_id: "1715"}
     expected:
       requirement: required
@@ -687,6 +770,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: There is a clinical suspicion of spinal infection}
   - id: pol-16-radicular-pain-seven
+    reviewed_by: Adarsh S
     tags: [boundary]
     request: {code: "72148", procedure: Lumbar spine MRI, patient_id: "1716"}
     expected:
@@ -701,6 +785,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: minimum 9/10}
   - id: pol-17-compression-fracture
+    reviewed_by: Adarsh S
     request: {code: "72148", procedure: Lumbar spine MRI, patient_id: "1717"}
     expected:
       requirement: required
@@ -710,6 +795,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72148"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: X-rays reveal a new spinal compression fracture}
   - id: pol-18-suspected-syrinx
+    reviewed_by: Adarsh S
     request: {code: "72141", procedure: Cervical spine MRI, patient_id: "1718"}
     expected:
       requirement: required
@@ -719,6 +805,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 23, anchor: "72141"}
         - {doc: uhc/spine-imaging, version: V7.0.2026, anchor: medically necessary when syringomyelia is suspected}
   - id: pol-19-narcolepsy-causes-not-excluded
+    reviewed_by: Adarsh S
     tags: [missing-documentation]
     request: {code: "95805", procedure: Multiple sleep latency test, patient_id: "1719"}
     expected:
@@ -729,6 +816,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95805"}
         - {doc: uhc/sleep-studies, version: 2026T0334SS, anchor: when other causes of Excessive Sleepiness have been excluded}
   - id: pol-20-insomnia-sleep-study
+    reviewed_by: Adarsh S
     request: {code: "95810", procedure: Attended sleep study in a laboratory, patient_id: "1720"}
     expected:
       requirement: required
@@ -738,6 +826,7 @@ cases:
         - {doc: uhc/pa-requirements, version: "2026-12-01", page: 26, anchor: "95810"}
         - {doc: uhc/sleep-studies, version: 2026T0334SS, anchor: Circadian Rhythm Disorders}
   - id: pol-21-commercial-cochlear-interqual
+    reviewed_by: Adarsh S
     note: The policy leaves its criteria to InterQual, which is licensed. There is nothing to check a chart against.
     request: {code: "69930", procedure: Cochlear implant, patient_id: "1704"}
     expected:

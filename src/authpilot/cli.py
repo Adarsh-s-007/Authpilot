@@ -2,6 +2,7 @@
 
 import sys
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import date, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -26,6 +27,7 @@ GOLDEN_CASES = {
 }
 GOLDEN_PATIENTS = Path("evals/golden/patients.yaml")
 BASELINES = Path("evals/baselines")
+SAVED_CALLS = Path("data/bench/calls.jsonl")
 
 
 @app.callback(help=__doc__)
@@ -38,6 +40,7 @@ def use_utf8():
 class Layer(StrEnum):
     RETRIEVAL = "retrieval"
     ANSWER = "answer"
+    WORDING = "wording"
 
 
 class Pipeline(StrEnum):
@@ -261,9 +264,13 @@ def _readable_errors():
 
 @app.command("eval")
 def evaluate(
-    layer: Annotated[Layer, typer.Option(help="What to score. `answer` calls the model.")] = (
-        Layer.RETRIEVAL
-    ),
+    layer: Annotated[
+        Layer,
+        typer.Option(
+            help="What to score: the search, full `answer`s, or how requests written in words are "
+            "read (`wording`). The last two call the model."
+        ),
+    ] = Layer.RETRIEVAL,
     split: SplitOption = Split.DEV,
     pipeline: Annotated[
         Pipeline, typer.Option(help="`single` is Phase 2: one model call for the whole answer.")
@@ -273,6 +280,7 @@ def evaluate(
     """Score golden cases and write a JSON report."""
     from authpilot.evals.dataset import load_anchors
     from authpilot.evals.run import run_answers, run_retrieval, write_report
+    from authpilot.evals.wording import load_messages, run_wording
     from authpilot.rag.llm import LLMNotConfiguredError, LLMUnavailableError
     from authpilot.retrieval.embed import FastEmbedEmbedder
     from authpilot.services import build_agent
@@ -281,7 +289,15 @@ def evaluate(
     cases, rag, chunks = _open_eval(split)
     config = _eval_config(settings, split)
     name = f"{layer}-{split}"
-    if layer is Layer.ANSWER:
+    if layer is Layer.WORDING:
+        config |= {"llm": settings.llm_model}
+        try:
+            reader = build_agent(settings, rag.retriever).read
+            section = run_wording(cases, load_messages(), reader, typer.echo)
+        except (LLMNotConfiguredError, LLMUnavailableError) as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from error
+    elif layer is Layer.ANSWER:
         embedder = FastEmbedEmbedder(settings.embedding_model, settings.model_cache_dir)
         checker = rag if pipeline is Pipeline.SINGLE else build_agent(settings, rag.retriever)
         config |= {"llm": settings.llm_model, "pipeline": pipeline.value}
@@ -312,10 +328,19 @@ def evaluate(
 
 @app.command()
 def ablate(
+    layer: Annotated[
+        Layer,
+        typer.Option(help="`answer` compares simple RAG, better search and the agent."),
+    ] = Layer.RETRIEVAL,
     split: SplitOption = Split.DEV,
     output: Annotated[Path | None, typer.Option(help="Report path")] = None,
+    calls: Annotated[
+        Path, typer.Option(help="Where model calls are saved, for `answer`")
+    ] = SAVED_CALLS,
 ):
-    """Measure retrieval with each stage added in turn, and with each one left out."""
+    """Measure what each stage adds to the search, or each step to full answers."""
+    if layer is Layer.WORDING:
+        raise typer.BadParameter("choose `retrieval` or `answer`")
     from authpilot.evals.ablation import run_ablation, to_markdown
     from authpilot.evals.run import write_report
     from authpilot.ingest.manifest import load_manifest
@@ -323,7 +348,7 @@ def ablate(
     from authpilot.retrieval.factory import open_index
 
     settings = get_settings()
-    cases, rag, _ = _open_eval(split)
+    cases, rag, chunks = _open_eval(split)
     sections = rag.retriever.index
     # The embedded Qdrant allows one client at a time, so both indexes share it.
     windows = open_index(settings, Chunking.WINDOWS, sections.client)
@@ -332,6 +357,9 @@ def ablate(
         index_corpus(
             load_manifest(settings.manifest_path), settings, windows, Chunking.WINDOWS, typer.echo
         )
+    if layer is Layer.ANSWER:
+        _compare_answers(cases, rag, windows, chunks, split, output, calls)
+        return
     rows = run_ablation(
         cases, rag, {Chunking.SECTIONS: sections, Chunking.WINDOWS: windows}, typer.echo
     )
@@ -346,15 +374,61 @@ def ablate(
     typer.echo(f"\n{to_markdown(rows)}\n\nReport: {path}")
 
 
+def _compare_answers(cases, rag, windows, chunks, split: Split, output: Path | None, calls: Path):
+    from authpilot.costs import load_costs
+    from authpilot.evals.ablation import SIMPLE, answer_ladder
+    from authpilot.evals.bench import Recorder, record, score
+    from authpilot.evals.dataset import load_anchors
+    from authpilot.evals.run import write_report
+    from authpilot.rag.llm import LLMUnavailableError, OpenAICompatibleModel
+    from authpilot.retrieval.store import Scope
+    from authpilot.services import build_agent
+
+    # Without a fixed temperature, two runs of the same code would differ.
+    settings = get_settings().model_copy(update={"llm_temperature": 0})
+    name = settings.bench_small_model
+    model = Recorder(calls).model(name, OpenAICompatibleModel(settings, name))
+    agent = build_agent(settings, rag.retriever, model)
+    plans = answer_ladder(replace(rag, model=model), windows, agent)
+    try:
+        record(cases, plans, typer.echo)
+    except LLMUnavailableError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from error
+    # Both indexes number their chunks in the same way, so each plan needs the texts of its own.
+    own = {SIMPLE: {chunk.chunk_id: chunk for chunk in windows.find(Scope())}}
+    embedder, anchors = rag.retriever.index.embedder, load_anchors()
+    costs = load_costs(settings.costs_path)
+    scores = {}
+    for plan, checker in plans.items():
+        texts = own.get(plan, chunks)
+        scores |= score(cases, {plan: checker}, embedder, anchors, texts, costs, same_model=True)
+    path = output or Path("evals/results") / f"ladder-{split}.json"
+    write_report(
+        path,
+        {"plans": scores},
+        config=_eval_config(settings, split) | {"llm": name},
+        case_files=split.files,
+        lock_path=settings.lock_path,
+    )
+    _print_plans(scores)
+    typer.echo(f"\nReport: {path}")
+
+
+def _print_plans(scores: dict):
+    for name, result in scores.items():
+        typer.echo(f"\n{name}")
+        for metric, value in result["summary"].items():
+            typer.echo(f"  {metric:<24}{value['value'] if isinstance(value, dict) else value}")
+
+
 @app.command()
 def bench(
     loaded: Annotated[
         str | None, typer.Option(help="The model that the server holds now. None: only score.")
     ] = None,
     split: SplitOption = Split.DEV,
-    calls: Annotated[Path, typer.Option(help="Where model calls are saved")] = Path(
-        "data/bench/calls.jsonl"
-    ),
+    calls: Annotated[Path, typer.Option(help="Where model calls are saved")] = SAVED_CALLS,
 ):
     """Compare the small model, the large model and routing between them on full checks.
 
@@ -414,10 +488,7 @@ def bench(
         case_files=split.files,
         lock_path=settings.lock_path,
     )
-    for name, result in plan_scores.items():
-        typer.echo(f"\n{name}")
-        for metric, value in result["summary"].items():
-            typer.echo(f"  {metric:<24}{value['value'] if isinstance(value, dict) else value}")
+    _print_plans(plan_scores)
     typer.echo(f"\nReport: {path}")
 
 

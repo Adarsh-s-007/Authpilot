@@ -18,7 +18,7 @@ from langgraph.types import Send
 from pydantic import BaseModel, Field
 
 from authpilot.agent.criteria import CriteriaChecker
-from authpilot.agent.intake import codes_in, patient_numbers, read_request
+from authpilot.agent.intake import Intake, codes_in, patient_numbers, read_request
 from authpilot.agent.requirement import Facts, RequirementChecker
 from authpilot.agent.rules import sites_in
 from authpilot.agent.statements import (
@@ -130,6 +130,11 @@ class PriorAuthAgent:
         if question:
             await asyncio.to_thread(self.cache.store, question, check)
         return AgentResult(check=check, draft=state.get("draft"))
+
+    def read(self, text: str) -> Intake:
+        """Only the first step: what a message asks for."""
+        cleaned = asyncio.run(self._clean(text))
+        return read_request(text, cleaned, self.payers, self.model, date.today())
 
     async def _clean(self, text: str) -> str:
         """The message without identifiers. Only this version goes to a model or the cache."""

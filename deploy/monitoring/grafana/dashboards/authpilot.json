@@ -360,7 +360,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "time() - authpilot_index_run_timestamp_seconds",
+     "expr": "time() - (authpilot_index_run_timestamp_seconds > 0)",
      "legendFormat": "",
      "refId": "A",
      "instant": true,
