@@ -7,8 +7,9 @@ How AuthPilot is put together, and which file does what. The reasons behind each
 
 ```mermaid
 flowchart LR
-    staff([Staff]) -->|a sentence or a form| api[API<br/>access key, budget, audit log]
-    api --> agent[Agent<br/>eight fixed steps]
+    staff([Staff]) -->|a sentence or a form| page[Web page]
+    page --> api[API<br/>access key, budget, audit log]
+    api --> agent[Agent<br/>nine fixed steps]
     agent --> tools{{MCP tools}}
     tools --> fhir[(FHIR server<br/>synthetic patients)]
     tools --> search[Search<br/>code lookup, hybrid, reranker]
@@ -33,11 +34,13 @@ commercial."
 flowchart TD
     read[1. Read the request] --> code[2. Find the code]
     code --> chart[3. Read the chart]
-    chart --> search[4. Search the policies]
-    search --> need{5. Is authorization<br/>required?}
-    need --> find[6. Find the criteria]
-    find --> check[7. Check each criterion]
-    check --> draft[8. Draft the request]
+    chart --> list[4. Read the payer's list]
+    list --> need{5. Is authorization<br/>required?}
+    need -->|a patient is named| search[6. Search the policies]
+    need -->|no patient| person
+    search --> find[7. Find the criteria]
+    find --> check[8. Check each criterion]
+    check --> draft[9. Draft the request]
     draft --> person([A person reviews and submits])
 ```
 
@@ -46,13 +49,15 @@ flowchart TD
 | 1. Read the request | Finds payer, procedure, patient number, state and site. Asks back if the payer or procedure is missing | Yes, after identifiers are removed |
 | 2. Find the code | Uses the code in the text, or our own list of 20 everyday names | No |
 | 3. Read the chart | Diagnoses, procedures, medications, observations and notes, as they were on the date of service, with identifiers removed | No |
-| 4. Search the policies | Looks up the code in the payer's list, and searches the criteria | Only the embedding model and the reranker |
-| 5. Is it required? | Code reads the rule in the list: age, state, site, diagnosis, cost | Only to compare two names of a condition |
-| 6. Find the criteria | Picks the section for this patient, and labels each statement in it | Yes |
-| 7. Check each criterion | The model points at chart entries. Code compares dates, lengths and measurements | Yes |
-| 8. Draft the request | A FHIR bundle, and a list of what is missing | No |
+| 4. Read the payer's list | Looks up the code in the list that was in force | No |
+| 5. Is it required? | Code reads the rule in the list: age, state, site, diagnosis, cost, dates, type of plan | Only to compare two names of a condition |
+| 6. Search the policies | Searches the criteria. At the same time, looks for notes that a visit or treatment never took place | The embedding model and the reranker, and the model for the notes |
+| 7. Find the criteria | Picks the section for this patient, and labels each statement in it | Yes |
+| 8. Check each criterion | The model points at chart entries. Code compares dates, lengths and measurements, also in the explanation | Yes |
+| 9. Draft the request | A FHIR bundle, and a list of what is missing | No |
 
-A request with a form instead of a sentence starts at step 2.
+A request with a form instead of a sentence starts at step 2. A question without a patient ends after
+step 5, because there is no chart to check.
 
 **The order is fixed.** The model never picks a step or a tool. No tool can submit anything, and a test
 fails if one is added.
@@ -67,7 +72,9 @@ A prompt can be ignored by a model, so these are not left to one:
 3. A criterion is the policy's own text, copied by code from the place that it cites.
 4. A verdict that cites no chart entry becomes "missing evidence".
 5. Numbers are compared by code. It can only lower a verdict, never turn one into "met".
-6. If a request cannot be written to the audit log, no answer is given.
+6. An explanation with a number or a date that the chart does not hold is replaced by what the chart
+   says.
+7. If a request cannot be written to the audit log, no answer is given.
 
 ## Parts
 
@@ -75,14 +82,15 @@ A prompt can be ignored by a model, so these are not left to one:
 |---|---|
 | `src/authpilot/ingest/` | Download and verify the policies, read PDFs and web pages into sections, split them into chunks, index them |
 | `src/authpilot/retrieval/` | The code lookup, dense and keyword search, the reranker, and the list of abbreviations |
-| `src/authpilot/agent/` | The eight steps, the parser for the payer's rules, and the comparisons in code |
+| `src/authpilot/agent/` | The nine steps, the parser for the payers' rules, and the comparisons in code |
 | `src/authpilot/tools/` | Four MCP servers: `fhir`, `policy-search`, `code-lookup`, `request-drafter` |
 | `src/authpilot/fhir/` | Reading charts, and making the synthetic patients |
 | `src/authpilot/guardrails/` | Removing identifiers, and cutting out instructions hidden in charts and policies |
 | `src/authpilot/rag/` | The model client, and the single call of Phase 2, kept for comparison |
 | `src/authpilot/ops/` | Audit log, access keys, budgets, metrics and traces |
 | `src/authpilot/evals/` | Test cases, scores, comparisons and the evaluation gate |
-| `src/authpilot/api.py`, `cli.py` | The two ways in |
+| `src/authpilot/web/` | The page for staff: one HTML file, one script and one style sheet, without a framework |
+| `src/authpilot/api.py`, `cli.py` | The API, which also serves the page, and the command line |
 | `src/authpilot/cache.py`, `routing.py`, `drafting.py` | The answer cache, which model does which task, and the draft |
 
 ## Settings
@@ -121,5 +129,5 @@ The code is the same in all three. Settings decide which one it is.
 | vLLM on Kubernetes | llama.cpp on a laptop. The chart for vLLM exists | No budget for a bigger GPU |
 | Large model for criteria | Small model for everything | The large one was not measurably better |
 | Celery worker for ingestion | `authpilot index` | A few files a month need no queue |
-| A Streamlit page for staff | Only the API and the command line | It was in no phase of the plan |
+| A Streamlit page for staff | A plain web page that the API serves | No extra service, and the browser runs only our own files |
 | RAGAS-style faithfulness | Citations are checked by code | A judge model would need another, larger model |

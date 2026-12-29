@@ -17,6 +17,8 @@ class SourceDocument:
     policy: PolicyVersion
     expect: tuple[str, ...] = ()
     pages: tuple[int, int] | None = None
+    # How a payer's list is printed: "rules" with several codes each, or "dates" for every code.
+    table: str = "rules"
 
     @property
     def key(self) -> str:
@@ -65,6 +67,7 @@ def load_manifest(path: Path) -> Manifest:
                     ),
                     expect=tuple(version.get("expect", ())),
                     pages=(pages[0], pages[1]) if pages else None,
+                    table=doc.get("table", "rules"),
                 )
             )
     _check_versions(documents)

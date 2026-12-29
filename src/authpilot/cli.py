@@ -24,6 +24,7 @@ app.add_typer(users_app, name="users")
 GOLDEN_CASES = {
     "dev": Path("evals/golden/cases.yaml"),
     "heldout": Path("evals/golden/cases-heldout.yaml"),
+    "cigna": Path("evals/golden/cases-cigna.yaml"),
 }
 GOLDEN_PATIENTS = Path("evals/golden/patients.yaml")
 BASELINES = Path("evals/baselines")
@@ -51,6 +52,7 @@ class Pipeline(StrEnum):
 class Split(StrEnum):
     DEV = "dev"
     HELDOUT = "heldout"
+    CIGNA = "cigna"
     ALL = "all"
 
     @property
@@ -631,7 +633,7 @@ def accept_baseline(
 
 @app.command()
 def serve(host: str = "127.0.0.1", port: int = 8000):
-    """Run the HTTP API."""
+    """Run the page for staff and the HTTP API behind it."""
     import uvicorn
 
     uvicorn.run("authpilot.api:create_app", factory=True, host=host, port=port)

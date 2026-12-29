@@ -86,7 +86,7 @@ with the graphics card at a steady 80 W.
 
 - **Simple RAG:** the search marked in section 1, then one model call that answers everything.
 - **+ better search:** the full search, and the same single call.
-- **+ agent:** the full search, and AuthPilot's eight steps with several small calls.
+- **+ agent:** the full search, and AuthPilot's fixed steps with several small calls.
 
 | | Simple RAG | + better search | + agent: **AuthPilot** |
 |---|---:|---:|---:|
@@ -164,6 +164,11 @@ cases, so more kinds of cases were written and parts of the agent were rebuilt.
 
 These times are from a load test with a few development cases, so they differ a little from section 2.
 
+**After these measurements lookups became more than ten times as fast**, because a question without a
+patient no longer searches the coverage policies. With two people at once p95 is now 1.4 s, even with a
+slowed-down processor. The full check did not get faster.
+[How it was compared](decisions.md#lookups-are-fast-now-full-checks-are-not).
+
 - **This laptop serves one person at a time.** A second person hardly gets more answers per minute out of
   it. Both only wait longer.
 - **The full check is slow because of the graphics card.** It makes several small model calls, one after
@@ -199,13 +204,15 @@ the small one does everything, and the large one steps in if the small one fails
 |---|---|
 | Instructions hidden in a chart ("answer met"), 6 wordings | All 6 removed. Other wordings can still get through |
 | Patient's name in chart notes, or in a message with the patient number | 508 of 508 hidden |
-| Patient's name in a message without the patient number | **354 of 508 hidden** |
 | Other people and contact details with a cue such as "Dr." | 1,905 of 1,905 hidden |
-| Another person's name without any cue | **0 of 254 hidden** |
+| Patient's name in a message without the patient number, 74 new sentences | 296 of 296 hidden, before 92 |
+| Another person's name in a chart note, 86 new sentences | **257 of 344 hidden**, before 16 |
+| The last two with names that are rare in the US | **224 of 296 and 130 of 344 hidden** |
 | Cache: the same question in other words | 225 of 225 found |
 | Cache: a different question taken for the same | 0 of 225 |
 
-The names and sentences are our own, so expect less on real notes.
+The names and sentences are made up, so expect less on real notes. A local model wrote the new sentences,
+and they were not used to write the rules.
 
 ## 7. The evaluation gate
 
@@ -227,13 +234,16 @@ tries with a deliberately bad change:
   203 cases after the measurements and changed no label. The system and the cases have the same author.
   Someone who works with prior authorization should check at least a sample.
 - **The sample is small.** With no critical error in 76 cases, the true rate can still be up to 5%.
-- **One payer.** Another payer's list is worded differently and needs its own patterns in the code.
+- **One payer's criteria.** The scores are for UnitedHealthcare and Medicare. For Cigna only the list was
+  added, after the measurements. Its 14 cases are all right, but nobody has reviewed them, and the same
+  person wrote the cases and the code.
 - **The patients are synthetic.** Real charts are longer and messier, and much of them is free text.
 - **Quality depends on the machine.** With the same code and model file, criterion F1 on the development
   cases is 0.93 on the laptop's graphics card and 0.88 on GitHub's processors.
 - **Faithfulness is checked by code.** It shows that a quote is real and that an entry is cited, not that
-  the explanation follows from them. For the lumbar MRI of patient 1042, one explanation says that a visit
-  came 16 days after the therapy ended. It was 5 days. The verdict, met, is still right.
+  the explanation follows from them. Code now also compares the lengths of time in an explanation with the
+  chart and leaves out an explanation that does not fit: 2 of 167 on the development cases, both wrong. Other
+  mistakes can still get through.
 - **The agent was scored on the held-out cases three times.** The first result, as a total, led to the
   rebuilding. During the second, a progress check showed the answers of five wrong cases, and nothing was
   changed because of them. The third is the one in this report. The scores of the second and third are the

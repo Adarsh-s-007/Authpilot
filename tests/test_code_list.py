@@ -17,13 +17,19 @@ def border(top):
 
 
 def write_pdf(path, pages):
-    """Each page is (texts, lines): (x, y, text) and (left, right, y), measured from the top."""
+    """Each page is (texts, lines): (x, y, text) and (left, right, y), measured from the top.
+
+    A line can have a height as a fourth value, which draws a border between columns.
+    """
     objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b""]
     objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     kids = []
     for texts, lines in pages:
         drawing = [f"BT /F1 9 Tf {x} {792 - y} Td ({text}) Tj ET" for x, y, text in texts]
-        drawing += [f"{left} {792 - y} {right - left} 0.5 re f" for left, right, y in lines]
+        drawing += [
+            f"{left} {792 - y} {right - left} {(*height, 0.5)[0]} re f"
+            for left, right, y, *height in lines
+        ]
         stream = "\n".join(drawing).encode()
         objects.append(b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream))
         kids.append(len(objects) + 1)

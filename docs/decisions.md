@@ -5,7 +5,8 @@ Phase 1 (corpus, labels, baseline) comes first, then [Phase 2](#phase-2-retrieva
 [Phase 4](#phase-4-gateway-and-serving) (gateway and serving),
 [Phase 5](#phase-5-operations) (operations),
 [Phase 6](#phase-6-the-evaluation-gate) (the evaluation gate),
-[Phase 7](#phase-7-the-report) (the report), and the [open points](#open-points).
+[Phase 7](#phase-7-the-report) (the report), [what was done about the limits](#after-phase-7-the-limits),
+and the [open points](#open-points).
 
 # Phase 1: foundations
 
@@ -19,7 +20,8 @@ Consecutive versions differ in useful ways. The November 2026 list does not name
 code, and the December list does. December also dropped 37 codes and limited the sleep study rule to
 adults. The golden set uses these real changes.
 
-To switch payers, edit `configs/corpus.yaml` and relabel the cases that cite UHC.
+To switch payers, edit `configs/corpus.yaml` and relabel the cases that cite UHC. Cigna's list was added
+[later](#a-second-payers-list-with-dates-instead-of-rules).
 
 ## Some criteria are not public
 
@@ -482,7 +484,7 @@ from the patient's own record, and from cues such as "Dr." or "daughter".
 | Other people and contact details with a cue, in chart notes | 1,905 of 1,905 | |
 | The patient, in a message with a patient number | 508 of 508 | |
 | A name in a message without a patient number | 354 of 508 | Presidio's name finder alone |
-| Another person's name in a chart, without any cue | 0 of 254 | **Known gap** |
+| Another person's name in a chart, without any cue | 0 of 254 | **Known gap**, [smaller now](#names-are-found-by-where-they-stand) |
 
 These are 127 synthetic people in sentences that we wrote, so expect less on real notes. No evidence
 was lost: none of 415 golden chart entries, 414 synthetic clinical terms and 380 phrases such as
@@ -833,6 +835,157 @@ The field `reviewed_by` records it. This was after the last measurement, so the 
 The new field changes the hash of the two case files. The reports from before the review therefore name
 other hashes, although every request and label is the same.
 
+# After Phase 7: the limits
+
+The README of Phase 7 ended with a list of limits. This chapter says what was done about each one.
+
+| Limit | Now |
+|---|---|
+| An explanation can be wrong when the verdict is right | Wrong numbers and periods are caught by code. Other mistakes are not |
+| Removing names is not complete | In charts 75% of other people's names are hidden, before 5% |
+| It knows one payer's list | It also reads Cigna's list. For Cigna it has no criteria |
+| There is no screen for staff | There is one, at the address of the API |
+| It is slow | A lookup is more than ten times as fast. A full check is not faster |
+| Checking criteria is not good enough | Not better. One idea was tried and made it worse |
+| Only the project's author reviewed the cases | Unchanged. That needs a person who works with prior authorization |
+
+## Code checks the explanations too
+
+Code already had the last word on the numbers in a verdict, but not on the sentence that explains it. Now
+every number of days, weeks or months in an explanation is compared with the chart: the age of an entry,
+how long it lasted, and the time between two entries. "Within the past 12 months" is compared with the
+date in the same sentence. If a number fits nothing, the explanation is replaced by the chart entries it
+cites, and a note says which words did not fit. The verdict stays.
+
+On the 167 saved explanations of the development cases, 43 of which name a length of time, the rule
+replaced 2. Both were wrong. All 43 were then read: one more is wrong, because it gives an operation the
+date of another entry, and the rule cannot see that. Another 8 explanations stopped in the middle of a
+sentence, at the limit on their length. The unfinished sentence is now left out.
+
+The first version let the best-known mistake through. A medication that the patient still takes "ends"
+on the date of service, so "18 days after the treatment ended" looked right, counted from a date on which
+nothing ended.
+
+## Names are found by where they stand
+
+The gap was a name without a cue such as "Dr.". Three things find most of them now:
+
+- **Lists of first and last names** from the 1990 US census, which are in the public domain.
+- **The place in the sentence.** "Watson advised", "with Josh Bechtelar", "Smith, John", "Maria's MRI".
+  After words such as "according to", even a name that no list has is hidden.
+- **A list of exceptions**: months, states, payers, parts of the body, and doctors that a disease or a
+  test is named after.
+
+**The first test was too kind.** It used sentences that were written together with the rules, and 254 of
+254 names were hidden. With other sentences it was about half. So the local model wrote 321 new sentences
+in many forms. The rules were changed on one half, and the other half was scored once:
+
+| Hidden, on the half that was only scored | Phase 7 | Now |
+|---|---:|---:|
+| Another person's name in a chart note | 16 of 344 (5%) | 257 of 344 (75%) |
+| The patient's name in a message without a patient number | 92 of 296 (31%) | 296 of 296 (100%) |
+| The first again, with names that are rare in the US | 16 of 344 (5%) | 130 of 344 (38%) |
+| The second again, with names that are rare in the US | 78 of 296 (26%) | 224 of 296 (76%) |
+
+- **The patient's own name is safe in both cases that matter most.** It is known from the record, so all 508
+  of 508 are hidden in chart notes, and in messages with a patient number.
+- **People with a name that is rare in the US are protected less.** That is unfair, and a larger list or a
+  better model is needed to change it.
+- **Hardly any evidence is lost.** None of 415 golden chart entries, 414 synthetic clinical terms, 380
+  phrases such as "Failed Levetiracetam", 1,959 sentences from the policies and 201 messages without a name
+  changed. The old rules had taken "Requesting Laparoscopic" for a person.
+- A brand that is also a first name can still be hidden after a word in lower case, such as "started
+  Camila". The staff page shows the chart entry as the model saw it, so the gap is visible.
+
+## A second payer's list, with dates instead of rules
+
+UnitedHealthcare prints rules in words. Cigna prints a table: a code, the date from which it needs
+authorization, sometimes the date on which that ends, and a mark for each type of plan. So the new
+parser reads columns, and a few lines of code compare dates.
+
+- **Two editions are in the corpus**, July 2026 and January 2027, each with its list of removed codes.
+  The
+  January edition holds every change since October 1 with its date, so it is used from that day.
+- **Every row was read a second time**, by another program that takes the text in the order of the file.
+  5,444 of 5,446 rows were the same. The other two have an invisible control character in front of the date.
+  Without this check, looking up one of those two codes would have ended in an error.
+- **If only one type of plan is marked, the answer is "it depends"**, with the advice to ask which plan the
+  patient has. That is the case for a lumbar MRI.
+- **Cigna's coverage policies are not in the corpus.** AuthPilot answers "is it required?" and then says
+  that it has no criteria. For imaging and some other services Cigna hands the request to EviCore, and the
+  answer says so.
+- **14 test cases** cover the list, in `evals/golden/cases-cigna.yaml`. All 14 are right, but the same
+  person wrote the parser and the cases, and nobody has reviewed them. They are not part of the scores
+  in the report.
+
+**A new payer changed the answers for the old one.** The first version put Cigna's rows into the word
+search. Word search weighs a word by how rare it is in the whole index, so 2,400 new entries
+changed the weight of every word, and at least 14 UnitedHealthcare cases got different passages. These rows hold only codes
+and dates, so nobody searches them by words. They are now found by code only and have no vectors. All 89
+development cases then gave the same answers as before, and adding the lists takes seconds, not minutes.
+A payer whose rows are in words would still shift the weights, so run the evals after adding one.
+
+## Asking which criteria are for other patients did not help
+
+The main weakness is criteria that do not matter for the patient: 48 on the held-out cases. One more
+question was tried on the development cases. The model saw the chart and all chosen criteria, and could
+drop those that are only about another condition, age group or situation.
+
+It dropped 13 of 126, and 8 of them belonged there. For a patient with too low a BMI it dropped the
+criterion on the BMI. For a patient with an ear infection it dropped "no ear infection". **It takes a
+criterion that the patient does not meet for one that does not apply**, although the prompt says not to.
+F1 fell from 0.93 to 0.89, so the question was taken out again, and the held-out cases were not used.
+
+A dropped criterion is also worse than an extra one: staff can see and skip an extra line, but not a
+missing one. So the staff page has a choice for each criterion, "It does not apply to this patient", and
+the draft says that a person decided it.
+
+## A page for staff
+
+`authpilot serve` now also serves a page at the same address. Staff write a sentence or fill in a form.
+The answer shows each criterion as the policy words it, with the chart entries and a link to the policy
+page. The model's explanation is folded away, because the quotes are what counts. Staff mark each
+criterion, and then copy or save the draft. There is no button to send it.
+
+It is three files of plain HTML, CSS and JavaScript without a framework, so nothing has to be built or
+downloaded. The page may load only its own files and may talk only to AuthPilot. The access key stays in
+the open tab and is gone when the tab is closed.
+
+## Lookups are fast now, full checks are not
+
+**A lookup did work that nobody had asked for.** Every request searched and ranked the coverage policies,
+even without a patient to compare them with. Now the payer's list is read first, and a question without a
+patient ends there. Old and new version in turns, on 30 development cases that need no model:
+
+| Lookups | p50 | p95 (target 2 s) | Answers per minute |
+|---|---:|---:|---:|
+| Before, one person | 5.2 s | 5.8 s | 12 |
+| Now, one person | 0.2 s | **0.8 s** | 171 |
+| Now, two people at once | 0.5 s | **1.4 s** | 179 |
+| Now, four people at once | 1.0 s | 2.9 s | 180 |
+
+The laptop was in standby, with a slow processor. That is why the old version takes longer here than the
+1.5 s of the report. Only the comparison counts.
+
+**A full check still takes 10 to 30 seconds.** On the same 20 development cases, with the card at full
+power, the mean is 18.1 s now and was 18.9 s in Phase 3. Three changes make parts of it faster, and
+the redaction and the guards of Phase 4 cost some of that again:
+
+- Questions that do not need each other's answers are asked at the same time.
+- The reranker gets passages of similar length together, so it reads less padding, and it can be told to
+  use only the fast cores of the processor (`AUTHPILOT_RERANKER_THREADS`). That takes 1.7 s instead of 3.0 s
+  and gives the same scores.
+- The model server no longer keeps old prompts in ordinary memory (`--cache-ram 0`). It had grown until the
+  laptop started to swap.
+
+**The first comparison was wrong.** It showed checks 1.8 times as fast with the CUDA build of llama.cpp. But
+the laptop had given the new version more power. Its limit jumps between 25 and 85 W with heat and
+standby, and at 25 W a check takes one to two minutes. So a time means little without the power limit
+next to it.
+
+The new server settings answer as well as the old ones: on the 44 development cases with criteria all
+requirements are right, F1 is 0.92 instead of 0.93, and the difference is one case.
+
 # Open points
 
 - **The labels need an independent reviewer**, someone who works with prior authorization. Start with
@@ -844,13 +997,16 @@ other hashes, although every request and label is the same.
 - **A new held-out set is needed.** This one has now been scored three times, and it covers the
   same policies as the development cases. Write the next one from policies that neither set uses.
 - **Criterion F1 is 0.71, and the target is 0.85.** Most of the gap is criteria that the labels do not
-  have: 48 on the held-out cases. Work on it with new development cases, not with these.
+  have: 48 on the held-out cases. Asking the model to drop some of them made it worse (see above). A
+  larger model or fine-tuning may help. Work on it with new development cases, not with these.
 - **The full check is too slow on this laptop.** See the times above. A faster GPU is the simplest fix,
   because the time is spent on several short model calls.
 - **The two models are not compared on held-out cases.** The small model may look better than it is.
   With both recorded, `authpilot bench --split heldout` scores them. Do not pick the routing by it.
-- **Some names stay in charts.** A person who is not the patient is hidden only after a cue such as
-  "Dr." or "daughter".
+- **Some names stay in charts.** A quarter of the names of people who are not the patient are missed, and
+  more than half if the name is rare in the US.
+- **Cigna's coverage policies are missing.** AuthPilot answers for Cigna only whether authorization is
+  required. Someone also has to read the 14 cases in `cases-cigna.yaml`, which nobody has reviewed.
 - **The Kubernetes chart has never run with real vLLM servers**, only with stand-ins.
 - **Alerts reach nobody by themselves.** They show in Grafana. Sending them needs Alertmanager and an
   address.
@@ -859,10 +1015,9 @@ other hashes, although every request and label is the same.
 - **Quality depends on the machine.** Criterion F1 is 92.9% on the laptop's GPU and 88.3% on GitHub's
   processors, with the same model file. Any number in a report needs the machine next to it, and a
   new server needs its own run of the evals.
-- **Citation faithfulness is only partly measured.** The gate checks what is cited. Whether each
-  explanation follows from its source needs a judge model or a person. Mistakes happen: for patient 1042
-  the model took "16 days before the service date" for the time since the therapy, which was 5 days.
+- **Citation faithfulness is only partly measured.** The gate checks what is cited, and code checks the
+  lengths of time in an explanation. Whether the rest of it follows from its source needs a judge model or
+  a person.
 - **The November list is incomplete.** It refers to a separate page for radiology codes,
   which is not in the corpus.
-- **There is no staff screen.** The plan's architecture shows a Streamlit page for reviewing drafts, but
-  no phase includes it. The API returns everything that such a page needs.
+- **No clinic has tried the staff page.** It was tested in a browser with synthetic patients only.

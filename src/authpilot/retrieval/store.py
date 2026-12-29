@@ -10,7 +10,7 @@ from qdrant_client import QdrantClient, models
 
 from authpilot.config import Settings
 from authpilot.retrieval.embed import Embedder, SparseEncoder, SparseVector
-from authpilot.schemas import Chunk, DocKind, LineOfBusiness, RetrievedChunk
+from authpilot.schemas import Chunk, DocKind, LineOfBusiness, PolicyVersion, RetrievedChunk
 
 # Qdrant range filters need a value, so versions still in force get a far-future end date.
 _OPEN_END = date(9999, 12, 31).toordinal()
@@ -68,7 +68,10 @@ class PolicyIndex:
         return self.client.count(self._collection).count
 
     def upsert(self, chunks: list[Chunk]) -> "Stored":
-        """Store chunks. Only text that no stored chunk has, in any version, is embedded."""
+        """Store chunks. Only text that no stored chunk has, in any version, is embedded.
+
+        A chunk that is only looked up by code gets no vectors.
+        """
         if not chunks:
             return Stored()
         ids = [_point_id(chunk.chunk_id) for chunk in chunks]
@@ -86,8 +89,9 @@ class PolicyIndex:
                 self.client.overwrite_payload(self._collection, payload=payload, points=[point_id])
         if not changed:
             return Stored()
-        vectors = self._vectors_of({chunk.content_hash for _, chunk in changed})
-        new = {c.content_hash: c.search_text for _, c in changed if c.content_hash not in vectors}
+        searched = [chunk for _, chunk in changed if not chunk.lookup_only]
+        vectors = self._vectors_of({chunk.content_hash for chunk in searched}) if searched else {}
+        new = {c.content_hash: c.search_text for c in searched if c.content_hash not in vectors}
         if new:
             texts = list(new.values())
             dense = self.embedder.embed_documents(texts)
@@ -98,12 +102,14 @@ class PolicyIndex:
             self._collection,
             points=[
                 models.PointStruct(
-                    id=point_id, vector=vectors[chunk.content_hash], payload=_payload(chunk)
+                    id=point_id,
+                    vector={} if chunk.lookup_only else vectors[chunk.content_hash],
+                    payload=_payload(chunk),
                 )
                 for point_id, chunk in changed
             ],
         )
-        return Stored(embedded=len(new), reused=len(changed) - len(new))
+        return Stored(embedded=len(new), reused=len(searched) - len(new))
 
     def _vectors_of(self, hashes: set[str]) -> dict[str, dict]:
         """Vectors of stored chunks with the same text, usually from an earlier policy version."""
@@ -178,6 +184,24 @@ class PolicyIndex:
         """Changes when any text in the scope does."""
         texts = sorted(f"{chunk.chunk_id}\n{chunk.text}" for chunk in self.find(scope))
         return hashlib.sha256("\n".join(texts).encode()).hexdigest()
+
+    def policies(self, scope: "Scope") -> list[PolicyVersion]:
+        """The policies that have a chunk in the scope."""
+        found: dict[str, PolicyVersion] = {}
+        offset = None
+        while True:
+            points, offset = self.client.scroll(
+                self._collection,
+                scroll_filter=scope.to_filter(),
+                limit=1000,
+                offset=offset,
+                with_payload=["chunk.policy"],
+            )
+            for policy in (point.payload["chunk"]["policy"] for point in points):
+                if policy["doc_id"] not in found:
+                    found[policy["doc_id"]] = PolicyVersion.model_validate(policy)
+            if offset is None:
+                return [found[doc_id] for doc_id in sorted(found)]
 
     def find(self, scope: "Scope") -> list[Chunk]:
         """Every chunk in the scope, in document order. This is a lookup, not a search."""

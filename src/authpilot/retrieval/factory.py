@@ -21,7 +21,9 @@ def open_index(
 def build_retriever(settings: Settings) -> Retriever:
     return Retriever(
         index=open_index(settings),
-        reranker=CrossEncoderReranker(settings.reranker_model, settings.model_cache_dir),
+        reranker=CrossEncoderReranker(
+            settings.reranker_model, settings.model_cache_dir, settings.reranker_threads
+        ),
         glossary=Glossary.load(settings.glossary_path),
         top_k=settings.top_k,
     )

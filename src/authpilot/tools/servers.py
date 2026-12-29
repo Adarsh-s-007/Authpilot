@@ -84,9 +84,14 @@ def policy_search_server(retriever: Retriever) -> MCPServer:
     )
 
     @server.tool()
+    def read_list(request: PARequest, diagnoses: list[Diagnosis] | None = None) -> Retrieval:
+        """Find the rows of the payer's prior-authorization list that name the code."""
+        return retriever.look_up(request, diagnoses)
+
+    @server.tool()
     def search_policy(request: PARequest, diagnoses: list[Diagnosis] | None = None) -> Retrieval:
-        """Find the prior-auth list rows that name the code and the policy text on its criteria."""
-        return retriever.retrieve(request, diagnoses)
+        """Find the policy text on when the procedure is covered."""
+        return retriever.search_criteria(request, diagnoses)
 
     @server.tool()
     def get_policy(

@@ -43,10 +43,66 @@ def test_evidence_and_dates_stay(text):
     assert redact(text) == text
 
 
-def test_a_full_name_without_a_cue_is_found_only_when_asked():
-    text = "Aetna commercial, 72148 lumbar MRI for John Smith in Ohio"
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("Maria Gonzalez watched the exercises.", "Maria Gonzalez"),
+        ("Aetna commercial, 72148 lumbar MRI for John Smith in Ohio", "John Smith"),
+        ("Óscar O'Brien drove the patient home.", "Óscar O'Brien"),
+        ("Josh Bechtelar said that the pain is worse.", "Josh Bechtelar"),
+        ("Maria said that the pain is worse.", "Maria"),
+        ("Watson advised two weeks of rest.", "Watson"),
+        ("Discussed the plan with Josh Bechtelar by phone.", "Josh Bechtelar"),
+        ("Lives with Maria and two children.", "Maria"),
+        ("The social worker Okonkwo-Eze called.", "Okonkwo-Eze"),
+        ("According to Natarajan, sleep is better.", "Natarajan"),
+        ("We learned that Osinski visited on Monday.", "Osinski"),
+    ],
+)
+def test_names_that_the_census_lists_are_hidden_without_a_cue(text, name):
+    assert redact(text) == text.replace(name, "<NAME>")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Beck Depression Inventory 24",
+        "Kellgren Lawrence grade 3 on both knees",
+        "Lawrence General Hospital",
+        "Will Follow up in May. Grant Approved.",
+        "Naproxen helped. Reported that Gabapentin helped, too.",
+        "Barrett's esophagus. Positive Hoffmann's sign. Grading of Manual Muscle Testing",
+        "According to Medicare, seen in Virginia in August",
+        "Failed Levetiracetam and Lamotrigine",
+    ],
+)
+def test_medical_terms_that_look_like_names_stay(text):
     assert redact(text) == text
-    assert redact(text, find_names=True) == text.replace("John Smith", "<NAME>")
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("Aetna commercial, 72148 lumbar MRI for Josh Bechtelar in Ohio", "Josh Bechtelar"),
+        ("Does Natarajan, Priya need approval for the MRI?", "Natarajan, Priya"),
+        ("Priya's MRI, Aetna, in Ohio", "Priya's"),
+        ("Maria needs a CPAP, Medicare", "Maria"),
+    ],
+)
+def test_a_message_loses_more_names_than_a_chart(text, name):
+    assert redact(text, find_names=True) == text.replace(name, "<NAME>")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Requesting Laparoscopic gastric bypass (CPT 43644) with UnitedHealthcare commercial",
+        "Dear Original Medicare, does CPT 70551 Brain MRI need approval in Ohio?",
+        "Will this need approval? Blue Cross, Virginia, on May 4",
+    ],
+)
+def test_a_message_keeps_the_procedure_the_payer_and_the_state(text):
+    assert redact(text, find_names=True) == text
 
 
 def test_a_record_loses_who_the_patient_is_but_keeps_age_sex_and_state():
@@ -96,5 +152,5 @@ def test_a_message_about_a_known_patient_loses_that_name():
 
     records = RedactedRecords(Source(), redact)
     text = "UHC, lumbar MRI 72148 for Alona Kling, patient #7"
-    assert records.clean(text, "7") == text.replace("Alona Kling", "<NAME> <NAME>")
+    assert records.clean(text, "7") == text.replace("Alona Kling", "<NAME>")
     assert "72148" in records.clean(text, "8")

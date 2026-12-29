@@ -71,6 +71,10 @@ def _digest(path: Path) -> str:
 def _parse_layout(doc: SourceDocument, path: Path) -> list[Section]:
     try:
         if doc.policy.kind is DocKind.PA_LIST:
+            if doc.table == "dates":
+                from authpilot.ingest.dated_list import parse_dated_list
+
+                return parse_dated_list(path)
             from authpilot.ingest.code_list import parse_code_list
 
             return parse_code_list(path)

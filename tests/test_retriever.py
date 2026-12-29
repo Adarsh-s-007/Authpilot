@@ -128,6 +128,20 @@ def test_a_payer_without_a_list_gets_no_list_facts(retriever):
     assert {item.chunk.policy.payer for item in found.results} == {"cms"}
 
 
+def test_a_code_that_no_dated_list_names_is_looked_for_in_each_of_them(retriever):
+    for doc_id, title in (("cigna/removed", "Removed codes"), ("cigna/list", "List")):
+        policy = make_policy("2027-01", doc_id=doc_id, payer="cigna", title=title)
+        codes = Block(text="J3242", page=2, kind="codes")
+        row = Section(path=[title], blocks=[codes], group="row-1", lookup_only=True)
+        retriever.index.upsert(chunk_sections(policy, [row]))
+    found = retriever.retrieve(request("99213", payer="cigna"))
+    assert found.results == []
+    assert found.facts == [
+        "The complete List, version 2027-01, does not name code 99213.",
+        "The complete Removed codes, version 2027-01, does not name code 99213.",
+    ]
+
+
 def test_stages_can_be_switched_off(retriever):
     retriever.stages = Stages(code_lookup=False, hybrid=False, rerank=False, rewrite=False)
     found = retriever.retrieve(request())

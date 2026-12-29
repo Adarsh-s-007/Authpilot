@@ -1,0 +1,90 @@
+# Golden set for Cigna's list, which prints one code per row with its own dates.
+#
+# LABEL STATUS: taken from the two editions of the list. Nobody has reviewed these cases yet. Set
+# `reviewed_by` once you have checked a case against the source. The fields are explained at the top
+# of cases.yaml.
+#
+# A code without a mark for Basic Standard plans is `conditional`, because staff must ask which type
+# of plan the patient has.
+
+cases:
+  - id: cigna-01-lumbar-mri
+    request: &cigna {payer: cigna, code: "72148", procedure: Lumbar spine MRI without contrast}
+    expected:
+      requirement: conditional
+      sources: [{doc: cigna/precertification, version: "2027-01", page: 55, anchor: "72148*"}]
+  - id: cigna-02-lumbar-mri-in-summer
+    note: The older edition was in use in August.
+    tags: [superseded]
+    request: {<<: *cigna, date_of_service: 2026-08-12}
+    expected:
+      requirement: conditional
+      sources: [{doc: cigna/precertification, version: "2026-07", page: 72, anchor: "72148*"}]
+  - id: cigna-03-breast-reduction-for-a-man
+    request: {<<: *cigna, code: "19300", procedure: Surgery for gynecomastia}
+    expected:
+      requirement: required
+      sources: [{doc: cigna/precertification, version: "2027-01", page: 21, anchor: "19300*"}]
+  - id: cigna-04-radiation-therapy
+    request: {<<: *cigna, code: "77412", procedure: Radiation treatment delivery}
+    expected:
+      requirement: required
+      sources: [{doc: cigna/precertification, version: "2027-01", page: 58, anchor: "77412*"}]
+  - id: cigna-05-botulinum-toxin
+    request: {<<: *cigna, code: J0585, procedure: OnabotulinumtoxinA injection}
+    expected:
+      requirement: required
+      sources: [{doc: cigna/precertification, version: "2027-01", page: 75, anchor: J0585}]
+  - id: cigna-06-lab-sleep-study
+    request: {<<: *cigna, code: "95810", procedure: Attended sleep study in a laboratory}
+    expected:
+      requirement: conditional
+      sources: [{doc: cigna/precertification, version: "2027-01", page: 68, anchor: "95810*"}]
+  - id: cigna-07-office-visit
+    tags: [abstain]
+    request: {<<: *cigna, code: "99213", procedure: Office visit}
+    expected: {requirement: not_found}
+  - id: cigna-08-cpap
+    tags: [abstain]
+    request: {<<: *cigna, code: E0601, procedure: CPAP device}
+    expected: {requirement: not_found}
+  - id: cigna-09-esophageal-capsule
+    note: The code left the list on 5/30/2025.
+    tags: [exemption]
+    request: {<<: *cigna, code: "91111", procedure: Capsule endoscopy of the esophagus}
+    expected:
+      requirement: not_required
+      sources: [{doc: cigna/precertification-removed, version: "2027-01", page: 11, anchor: "91111*"}]
+  - id: cigna-10-topotecan-in-december
+    note: The code leaves the list on 12/29/2026, one week after this service.
+    tags: [boundary]
+    request: {<<: *cigna, code: J9351, procedure: Topotecan injection}
+    expected:
+      requirement: required
+      sources: &topotecan [{doc: cigna/precertification, version: "2027-01", page: 88, anchor: "J9351*"}]
+  - id: cigna-11-topotecan-in-january
+    tags: [boundary, exemption]
+    request: {<<: *cigna, code: J9351, procedure: Topotecan injection, date_of_service: 2027-01-15}
+    expected:
+      requirement: not_required
+      sources: *topotecan
+  - id: cigna-12-new-injection-in-december
+    note: The code joins the list on 1/1/2027.
+    tags: [boundary, exemption]
+    request: {<<: *cigna, code: J3242, procedure: Veligrotug injection}
+    expected:
+      requirement: not_required
+      sources: &veligrotug [{doc: cigna/precertification, version: "2027-01", page: 80, anchor: J3242}]
+  - id: cigna-13-new-injection-in-january
+    tags: [boundary]
+    request: {<<: *cigna, code: J3242, procedure: Veligrotug injection, date_of_service: 2027-01-15}
+    expected:
+      requirement: required
+      sources: *veligrotug
+  - id: cigna-14-code-removed-in-spring
+    note: The list of removed codes and the main list of July both print the removal date 5/14/2026.
+    tags: [superseded, exemption]
+    request: {<<: *cigna, code: J0349, procedure: Rezafungin injection, date_of_service: 2026-08-12}
+    expected:
+      requirement: not_required
+      sources: [{doc: cigna/precertification-removed, version: "2026-07", page: 22, anchor: J0349}]

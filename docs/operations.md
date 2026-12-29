@@ -37,7 +37,9 @@ tools it called, and each call of the model.
 
 ![The trace of one full check](images/trace.png)
 
-This one is the lumbar MRI for patient 1042. It took 20.5 seconds:
+This one is the lumbar MRI for patient 1042. It took 20.5 seconds. It was recorded before the last
+change to the steps: today `read_list` reads the payer's list first, and `search_policies` comes after
+`check_requirement`.
 
 | Step | Time | What happened |
 |---|---:|---|

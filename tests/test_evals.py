@@ -97,7 +97,7 @@ def test_a_message_must_give_back_the_facts_that_decide_the_answer():
 def test_every_message_belongs_to_a_case():
     ids = {
         case.id
-        for name in ("cases.yaml", "cases-heldout.yaml")
+        for name in ("cases.yaml", "cases-heldout.yaml", "cases-cigna.yaml")
         for case in load_cases(GOLDEN / name)
     }
     assert set(load_messages(GOLDEN / "messages.yaml")) <= ids
@@ -163,7 +163,7 @@ def test_bootstrap_interval_is_repeatable_and_contains_the_mean():
     assert metrics.bootstrap_interval(values) == (low, high)
 
 
-@pytest.fixture(scope="module", params=["cases.yaml", "cases-heldout.yaml"])
+@pytest.fixture(scope="module", params=["cases.yaml", "cases-heldout.yaml", "cases-cigna.yaml"])
 def golden(request, tmp_path_factory):
     folder = tmp_path_factory.mktemp("patients")
     write_patient_bundles(GOLDEN / "patients.yaml", folder)

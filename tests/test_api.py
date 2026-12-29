@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from conftest import FakeModel, ScriptedModel
 from fastapi.testclient import TestClient
@@ -60,6 +62,28 @@ def test_a_sentence_becomes_a_draft_or_a_question(client):
         assert "Which payer" in body["question"]
 
 
+def test_a_form_becomes_a_draft_too(client):
+    with client() as http:
+        body = http.post("/v1/requests", json={**BODY, "patient_id": "1042"}).json()
+    assert body["check"]["request"]["code"] == "72148"
+    assert "not submitted" in body["draft"]["packet"]
+
+
+def test_the_page_for_staff_loads_only_our_own_files(client):
+    with client() as http:
+        page = http.get("/")
+        files = re.findall(r'(?:src|href)="([^"]+)"', page.text)
+        assert files == ["/app.css", "/app.js"]
+        assert all(http.get(file).status_code == 200 for file in files)
+        script = http.get("/app.js").text
+        assert {"payer": "uhc", "lob": "commercial"}.items() <= http.get("/v1/payers").json()[
+            0
+        ].items()
+    assert "script-src 'self'" in page.headers["Content-Security-Policy"]
+    # Text from policies, charts and models must never be read as HTML.
+    assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(", script)
+
+
 def test_unknown_patient_is_404(client):
     with client() as http:
         for path in ("/v1/check", "/v1/search"):
@@ -88,7 +112,7 @@ def test_a_model_failure_has_its_own_status(client, error, status):
     def fail(_):
         raise error("cut off")
 
-    with client(ScriptedModel(Labels=fail)) as http:
+    with client(ScriptedModel(Denials={"denials": []}, Labels=fail)) as http:
         response = http.post("/v1/check", json={**BODY, "patient_id": "1042"})
     assert response.status_code == status
     assert "cut off" in response.json()["detail"]

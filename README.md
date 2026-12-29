@@ -10,8 +10,11 @@ wants before some procedures. It does three things:
 Every answer names the policy, its version and page, and the chart entry that it rests on. **A person
 reviews and submits every request.** AuthPilot never approves, denies or sends anything.
 
-It covers UnitedHealthcare commercial plans and Medicare coverage rules: 18 policies in 21 versions.
-All patients are synthetic. This is a student project and not for use with real patients.
+It knows 20 policy documents in 25 versions. For UnitedHealthcare commercial plans and Medicare it does
+all three steps, and for Cigna commercial plans it answers the first. This is a student project with
+synthetic patients, not for use with real ones.
+
+![The staff page with the answer for a lumbar MRI](docs/images/staff-page.png)
 
 ## An example
 
@@ -29,33 +32,33 @@ the draft asks for the document.
 
 ## Results
 
-Measured with a free 4-billion-parameter model on a laptop. The scores and the time of a full check come
-from 114 test cases that were not used for tuning.
+Measured with a free 4-billion-parameter model on a laptop, on 114 test cases that were not used for
+tuning. Simple RAG uses the same model.
 
-| | Simple RAG | AuthPilot | Target | |
-|---|---:|---:|---:|---|
-| The right source is in the first five results | 51% | **95%** | 90% | met |
-| "Is authorization required?" is answered correctly | 60% | **96%** | 95% | met |
-| Says "not required" when it is, or may be | 0 of 74 | 0 of 76 | 1% at most | none seen |
-| Criteria: found, and judged correctly (F1) | 0.42 | **0.71** | 0.85 | **missed** |
-| Statements that rest on what they cite | | **98%** | 95% | met |
-| Looking up a requirement in the payer's list, p95 | | 1.5 s | 2 s | met |
-| Checking all criteria, p95 | 19 s | 34 s | 15 s | **missed** |
-| Estimated price, against a larger model | | −51% | −50% | met |
-| Time until a new policy version can be searched | | 3.5 min | 10 min | met |
+| | Simple RAG | AuthPilot |
+|---|---:|---:|
+| The right source is in the first five results | 51% | **95%** |
+| "Is authorization required?" is answered correctly | 60% | **96%** |
+| The payer's criteria that were found | 52% | **89%** |
+| Right verdict on the criteria that were found | 73% | **93%** |
+| Statements that rest on what they cite | | **98%** |
+| Said "not required" when it is, or may be | 0 of 74 | **0 of 76** |
 
-Simple RAG uses the same model. p95 means that 95 of 100 answers are at least this fast. One in three
-lookups depends on the patient and needs the model, and those take 9 seconds or more. The last two rows
-come from other tests.
+From separate tests:
 
-[The benchmark report](docs/report.md) has the full numbers, how they were measured, and what they do
-not show.
+- **A lookup in the payer's list without a patient takes 0.2 seconds**, and 95 of 100 take about one
+  second or less.
+- **A new policy version can be searched after 3.5 minutes**, because only the text that changed is
+  processed again.
+- **The small model does the work at about half the estimated price** of a larger one, with the same score.
+
+[The benchmark report](docs/report.md) has all numbers and targets, and how they were measured.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    request([Request]) --> agent[Agent<br/>eight fixed steps]
+    request([Request]) --> agent[Agent<br/>nine fixed steps]
     agent --> chart[(Patient chart<br/>FHIR)]
     agent --> search[Search<br/>code lookup, hybrid, reranker]
     search --> policies[(Policy versions)]
@@ -68,7 +71,9 @@ flowchart LR
   the model cannot invent them.
 - **Only policies in force on the date of service are used.** If none settles the question, the answer
   is "not found, check with the payer".
-- **Names, addresses and ID numbers are removed** before a model sees a chart.
+- **Code also checks the model's explanations.** If a number of days or weeks in one does not fit the
+  chart, the explanation is left out and the draft says why.
+- **The patient's name, address and ID numbers are removed** before a model sees the chart.
 - **Every change is tested.** A pull request that makes the answers worse is
   [blocked](https://github.com/Adarsh-s-007/Authpilot/pull/1).
 
@@ -107,7 +112,7 @@ or llama.cpp. The results above use [Qwen3.5-4B](https://huggingface.co/unsloth/
 on the graphics card:
 
 ```powershell
-llama-server -m Qwen3.5-4B-Q4_K_M.gguf --alias qwen3.5-4b --port 8081 -ngl 99 -c 8192 -np 1 --no-cache-prompt --reasoning off
+llama-server -m Qwen3.5-4B-Q4_K_M.gguf --alias qwen3.5-4b --port 8081 -ngl 99 -c 32768 -np 4 --no-cache-prompt --cache-ram 0 --reasoning off
 ```
 
 Copy `.env.example` to `.env` and set these lines:
@@ -121,9 +126,13 @@ AUTHPILOT_LLM_TEMPERATURE=0
 **4. Ask.**
 
 ```powershell
+authpilot serve            # the staff page: http://127.0.0.1:8000
 authpilot request "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"
-authpilot serve            # or as an API: http://127.0.0.1:8000/docs
 ```
+
+The page takes a sentence or a form. A full check usually takes about 20 seconds on a laptop. You
+see each criterion with its sources, mark what you have checked or what does not apply, and copy or save
+the draft. The API behind the page is described at http://127.0.0.1:8000/docs.
 
 Only one command at a time can use the search index on disk, so stop `authpilot serve` before you run
 another one.
@@ -143,8 +152,9 @@ docker compose exec api authpilot patients load
 docker compose exec api authpilot users add <name> --team <team>   # shows the access key once
 ```
 
-The API is on port 8000 and wants the key as a bearer token. The FHIR server keeps patients in memory,
-so run `patients load` again after it restarts. `authpilot audit` shows who asked what.
+The staff page and the API are on port 8000. The page asks for the key, and the API wants it as a
+bearer token. The FHIR server keeps patients in memory, so run `patients load` again after it restarts.
+`authpilot audit` shows who asked what.
 
 Dashboards and traces are in a second file:
 
@@ -158,7 +168,7 @@ Grafana is on port 3000 and the traces are on port 6006. [What they show](docs/o
 samples of both. All ports are open to this computer only.
 
 For Kubernetes there is a Helm chart in `deploy/helm/authpilot`. It was tested on a small cluster with
-stand-ins for the model servers, not yet with real ones.
+stand-ins for the model servers.
 
 ## Measure it
 
@@ -166,6 +176,7 @@ stand-ins for the model servers, not yet with real ones.
 pytest                                          # the tests, no model needed
 authpilot eval                                  # the search, on the development cases
 authpilot eval --layer answer                   # full answers
+authpilot eval --layer answer --split cigna     # Cigna's list
 authpilot ablate --split heldout                # what each stage of the search adds
 authpilot ablate --layer answer --split heldout # simple RAG against the agent
 authpilot bench                                 # small against large model
@@ -173,22 +184,10 @@ authpilot bench                                 # small against large model
 
 Tune on the development cases only. A held-out case that led to a change is no longer held out.
 
-## Limits
-
-- **Only the project's author has reviewed the test cases.** Nobody who works with prior authorization has
-  checked them.
-- **Checking criteria is not good enough to rely on.** AuthPilot finds 89% of the criteria and judges 93%
-  of those correctly, but it also lists some that do not matter for the patient.
-- **An explanation can be wrong when the verdict is right.** Read the quoted policy and chart entries, not
-  only the explanation.
-- **It is slow on a laptop**, and it serves one person at a time.
-- **It knows one payer's list.** Another payer's wording needs new patterns in the code.
-- **Removing names is not complete.** Names in a message without a patient number, and people who are not
-  the patient, can be missed. This is not de-identification under HIPAA.
-- **There is no screen for staff**, only the API and the command line.
-
 ## Data and licenses
 
 The policies are copyrighted and contain procedure descriptions that belong to the American Medical
 Association. They are downloaded to `data/`, which Git ignores, and must not be committed. This
-repository holds only codes, short search phrases, and names of procedures in plain words.
+repository holds only codes, short search phrases, and names of procedures in plain words. The lists of
+people's names in `src/authpilot/guardrails/names` come from the 1990 US census and are in the public
+domain.

@@ -6,7 +6,7 @@ from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
-from test_agent import SENTENCE, scripted
+from test_agent import SENTENCE, request, scripted
 from test_llm import model, server  # noqa: F401  (a fixture)
 
 from authpilot.api import create_app
@@ -41,7 +41,8 @@ def test_a_request_is_one_trace_of_steps_tools_and_searches(make_rag, make_agent
     assert root.parent is None
     assert root.attributes["authpilot.requirement"] == "required"
     assert done["fhir/get_chart"].parent.span_id == done["read_chart"].context.span_id
-    search = done["policy-search/search_policy"].attributes
+    assert "policy-search/search_policy" in done
+    search = done["policy-search/read_list"].attributes
     assert search["openinference.span.kind"] == "RETRIEVER"
     assert '"version": "v2"' in search["retrieval.documents.0.document.metadata"]
 
@@ -49,6 +50,13 @@ def test_a_request_is_one_trace_of_steps_tools_and_searches(make_rag, make_agent
     [entry] = AuditLog(database).find()
     assert entry["trace_id"] == f"{root.context.trace_id:032x}"
     assert "1042" not in str([dict(span.attributes) for span in done.values()])
+
+
+def test_a_question_without_a_patient_ends_after_the_list(make_agent, spans):
+    make_agent(scripted()).check(request(patient_id=None))
+    done = {span.name for span in spans.get_finished_spans()}
+    assert "policy-search/read_list" in done
+    assert "policy-search/search_policy" not in done
 
 
 def test_a_model_call_has_its_tokens_and_price_but_not_its_text(server, spans):  # noqa: F811

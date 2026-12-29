@@ -4,10 +4,11 @@ import asyncio
 import time
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
@@ -26,7 +27,7 @@ from authpilot.ops.database import open_database
 from authpilot.ops.tracing import describe, span, start_tracing, trace_id
 from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError, LLMUnavailableError
 from authpilot.rag.pipeline import RAGPipeline
-from authpilot.schemas import CheckResult, PARequest, Retrieval
+from authpilot.schemas import CheckResult, LineOfBusiness, PARequest, Retrieval
 from authpilot.services import build_agent, build_cache, build_rag
 
 
@@ -35,6 +36,26 @@ class RequestText(BaseModel):
         max_length=2000,
         examples=["Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare"],
     )
+
+
+class Plan(BaseModel):
+    payer: str
+    lob: LineOfBusiness
+    name: str
+
+
+# The page for staff. The browser runs only our own files and talks only to this server.
+_WEB = Path(__file__).with_name("web")
+_PAGE = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css"}
+_ONLY_OURS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-cache",
+}
 
 
 class OverBudgetError(RuntimeError):
@@ -93,6 +114,17 @@ def create_app(
             raise HTTPException(401, "Send your access key as a bearer token")
         return caller
 
+    @app.get("/", include_in_schema=False)
+    @app.get("/app.js", include_in_schema=False)
+    @app.get("/app.css", include_in_schema=False)
+    def page(request: Request) -> FileResponse:
+        return FileResponse(_WEB / _PAGE[request.url.path], headers=_ONLY_OURS)
+
+    @app.get("/v1/payers")
+    def payers(request: Request) -> list[Plan]:
+        """The plans that AuthPilot has policies for."""
+        return [Plan(**dict(plan)) for plan in request.app.state.agent.payers.payers]
+
     @app.get("/health")
     def health(request: Request) -> dict:
         chunks = request.app.state.rag.retriever.index.count()
@@ -133,14 +165,16 @@ def create_app(
 
     @app.post("/v1/requests")
     def draft(
-        body: RequestText, request: Request, caller: Annotated[Caller, Depends(find_caller)]
+        body: RequestText | PARequest,
+        request: Request,
+        caller: Annotated[Caller, Depends(find_caller)],
     ) -> AgentResult:
-        """Check a request written as a sentence, and draft it for a person to review.
+        """Check a request, as a sentence or a form, and draft it for a person to review.
 
         Nothing is submitted. If the text leaves out the payer or the procedure, the answer is a
         question.
         """
-        return _run(request, caller, "requests", body.text)
+        return _run(request, caller, "requests", getattr(body, "text", body))
 
     return app
 

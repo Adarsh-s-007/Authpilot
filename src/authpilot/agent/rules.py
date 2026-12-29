@@ -4,16 +4,18 @@ UnitedHealthcare words its rules the same way throughout the list, so code reads
 exact and instant. A 4B model given the same rows said that Ohio was one of the exempt states, and
 it cannot see that a rule marked "*" covers only the codes printed with a star.
 
-Another payer's list will need its own patterns. `Rule.unread` reports wording that limits a rule
-and matches no pattern here, so that a person sees it.
+`Rule.unread` reports wording that limits a rule and matches no pattern here, so that a person sees
+it. Cigna prints dates and marks instead of sentences, and `read_dates` reads those.
 """
 
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from enum import StrEnum
 
 from authpilot.ingest.chunk import CODE_PATTERN, DIAGNOSIS_PATTERN
+from authpilot.ingest.dated_list import ACA_STARTS, BASIC_PLANS, BLANK, COMMENTS, ENDS, STARTS
 from authpilot.schemas import Chunk
 
 
@@ -44,6 +46,18 @@ class Rule:
     # Where the row sends everybody outside the state it names.
     defers_to: str | None = None
     unread: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Dates:
+    """What a list with one row per code prints beside it."""
+
+    starts: date
+    ends: date | None
+    aca_starts: date | None  # for plans from the insurance marketplace
+    every_plan: bool  # False if the mark for the basic type of plan is missing
+    delegated: bool  # another company handles the request for some employers
+    comment: str
 
 
 STATES = {
@@ -133,6 +147,25 @@ def read_rule(row: Chunk, code: str) -> Rule:
         if not found and _LIMITS.search(sentence) and _REQUIREMENT.search(sentence):
             rule.unread.append(sentence)
     return rule
+
+
+def read_dates(row: Chunk, code: str) -> Dates | None:
+    """None if the row belongs to a list that states its rules in sentences."""
+    printed = dict(line.split(": ", 1) for line in row.text.split("\n") if ": " in line)
+    if STARTS not in printed:
+        return None
+
+    def day(name: str) -> date | None:
+        return datetime.strptime(printed[name], "%m/%d/%Y").date() if name in printed else None
+
+    return Dates(
+        starts=day(STARTS),
+        ends=day(ENDS),
+        aca_starts=day(ACA_STARTS),
+        every_plan=printed[BASIC_PLANS] != BLANK,
+        delegated=bool(re.search(rf"\b{code}\*", row.text)),
+        comment=printed.get(COMMENTS, ""),
+    )
 
 
 def exclusions(row: Chunk) -> list[str]:

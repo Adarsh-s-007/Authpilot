@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuthPilot</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>AuthPilot</h1>
+  <p>Checks whether a procedure needs prior authorization and drafts the request. You review it and send it yourself.</p>
+</header>
+<main>
+  <form id="ask">
+    <fieldset class="tabs">
+      <legend class="hidden">How do you want to ask?</legend>
+      <label><input type="radio" name="mode" value="text" checked> Write it</label>
+      <label><input type="radio" name="mode" value="form"> Fill in a form</label>
+    </fieldset>
+
+    <div data-mode="text">
+      <label for="text">What do you need?</label>
+      <textarea id="text" rows="4" maxlength="2000"
+        placeholder="Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"></textarea>
+      <p class="hint">Name the procedure or its code, the patient number and the payer. Leave out the patient's name.</p>
+    </div>
+
+    <div data-mode="form" hidden>
+      <label for="plan">Payer</label>
+      <select id="plan"></select>
+      <div class="pair">
+        <div><label for="procedure">Procedure</label><input id="procedure" autocomplete="off"></div>
+        <div><label for="code">Code</label><input id="code" autocomplete="off" maxlength="5" placeholder="72148"></div>
+      </div>
+      <div class="pair">
+        <div><label for="patient">Patient number <small>optional</small></label><input id="patient" autocomplete="off"></div>
+        <div><label for="day">Date of service</label><input id="day" type="date"></div>
+      </div>
+      <div class="pair">
+        <div>
+          <label for="site">Site <small>optional</small></label>
+          <select id="site">
+            <option value="">Not known</option>
+            <option>office</option><option>outpatient hospital</option>
+            <option>ambulatory surgery center</option><option>home</option><option>inpatient</option>
+          </select>
+        </div>
+        <div><label for="state">State <small>optional</small></label><input id="state" autocomplete="off" placeholder="Ohio"></div>
+      </div>
+    </div>
+
+    <div id="access" hidden>
+      <label for="key">Access key</label>
+      <input id="key" type="password" autocomplete="off">
+      <p class="hint">Your administrator gives you one. It is forgotten when you close this tab.</p>
+    </div>
+    <button id="go">Check</button>
+  </form>
+
+  <section id="answer" aria-live="polite">
+    <p class="empty">The answer appears here.</p>
+  </section>
+</main>
+</body>
+</html>

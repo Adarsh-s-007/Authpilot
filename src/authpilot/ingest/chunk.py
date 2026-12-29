@@ -50,6 +50,7 @@ def chunk_sections(policy: PolicyVersion, sections: list[Section]) -> list[Chunk
                     codes=_codes(listed if section.group else text),
                     diagnoses=_diagnoses(text) if section.group else [],
                     code_table=section.code_table,
+                    lookup_only=section.lookup_only,
                     group=section.group and f"{policy.doc_id}@{policy.version}#{section.group}",
                     content_hash=_hash(policy.title, text),
                 )

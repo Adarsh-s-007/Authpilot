@@ -26,5 +26,7 @@ class Section(BaseModel):
     context: list[Block] = Field(default_factory=list)
     # A table of the codes a policy covers. It says which policy applies and holds no criteria.
     code_table: bool = False
+    # Codes and dates without words. The word search leaves it out.
+    lookup_only: bool = False
     # Ties together the sections of one table row.
     group: str | None = None

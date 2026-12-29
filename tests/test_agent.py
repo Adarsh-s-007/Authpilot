@@ -160,6 +160,29 @@ def test_without_a_patient_only_the_requirement_is_checked(agent):
     assert result.draft is None
 
 
+def test_a_payer_without_coverage_policies_is_reported(index, agent):
+    index.upsert(
+        chunk_sections(
+            make_policy(doc_id="cigna/list", payer="cigna"),
+            [
+                Section(
+                    path=["72148"],
+                    blocks=[
+                        Block(text="Prior authorization required", page=1, kind="note"),
+                        Block(text="72148", page=1, kind="codes"),
+                    ],
+                    group="72148",
+                )
+            ],
+        )
+    )
+    result = run(agent, request(payer="cigna"))
+    assert result.check.requirement.status == "required"
+    assert result.check.criteria == []
+    assert any("no coverage policies of Cigna commercial" in w for w in result.check.warnings)
+    assert "no coverage policies of Cigna commercial" in result.draft.packet
+
+
 def test_a_code_the_list_does_not_name_is_not_settled(agent):
     result = run(agent, request(code="12345"))
     assert result.check.requirement.status == "not_found"
@@ -197,6 +220,7 @@ def test_no_server_can_submit_or_change_anything(agent):
     assert asyncio.run(tools()) == {
         "fhir/get_chart",
         "fhir/hide_identifiers",
+        "policy-search/read_list",
         "policy-search/search_policy",
         "policy-search/get_policy",
         "policy-search/get_section",

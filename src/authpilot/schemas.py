@@ -61,6 +61,9 @@ class Chunk(BaseModel):
     code_table: bool = False
     # Chunks cut from one row of the prior-auth list share this.
     group: str | None = None
+    # Holds codes and dates but no words, so only a lookup by code finds it. In the word search, a
+    # few thousand such rows would change how much every other word counts, for all payers.
+    lookup_only: bool = False
     content_hash: str
 
     @property

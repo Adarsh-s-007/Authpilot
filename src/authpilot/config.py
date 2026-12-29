@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     collection: str = "policy_chunks"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     reranker_model: str = "jinaai/jina-reranker-v1-turbo-en"
+    # All cores if not set. A processor with fast and slow cores is quicker with the fast ones only.
+    reranker_threads: int | None = None
     top_k: int = 6
 
     fhir_base_url: str | None = None

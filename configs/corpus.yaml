@@ -11,6 +11,10 @@ payers:
     name: UnitedHealthcare
     lob: commercial
     base_url: https://www.uhcprovider.com/content/dam/provider/docs/public
+  cigna:
+    name: Cigna Healthcare
+    lob: commercial
+    base_url: https://www.cigna.com
   cms:
     name: Medicare (CMS)
     lob: medicare
@@ -32,6 +36,39 @@ documents:
         effective_date: 2026-12-01
         path: /prior-auth/pa-requirements/commercial/UHC-Commercial-PA-Requirements-12-2026.pdf
         expect: ["Effective December 1, 2026", "72148"]
+
+  # Cigna prints one code per row with its own dates (`table: dates`). The January 2027 edition holds
+  # every change since October 1, 2026 with its date, so it is used from that day.
+  - doc_id: cigna/precertification
+    payer: cigna
+    kind: pa_list
+    table: dates
+    title: Cigna Master Precertification List
+    versions:
+      - version: "2026-07"
+        effective_date: 2026-07-01
+        effective_end: 2026-09-30
+        path: /static/www-cigna-com/docs/master-precertification-list-for-providers.pdf
+        expect: ["July 2026", "72148"]
+      - version: "2027-01"
+        effective_date: 2026-10-01
+        path: /sites/default/files/docs/b2/master-precertification-list-for-providers.pdf
+        expect: ["January 2027", "72148"]
+  - doc_id: cigna/precertification-removed
+    payer: cigna
+    kind: pa_list
+    table: dates
+    title: Cigna Master Precertification List, Removed Codes
+    versions:
+      - version: "2026-07"
+        effective_date: 2026-07-01
+        effective_end: 2026-09-30
+        path: /static/www-cigna-com/docs/master-precertification-list-codes-removed-for-providers.pdf
+        expect: ["July 2026", "Removed Codes"]
+      - version: "2027-01"
+        effective_date: 2026-10-01
+        path: /sites/default/files/docs/b4/master-precertification-list-codes-removed-for-providers.pdf
+        expect: ["January 2027", "Removed Codes"]
 
   # --- Clinical criteria --------------------------------------------------------------------
   - doc_id: uhc/spine-imaging

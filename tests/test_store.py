@@ -2,7 +2,8 @@ from datetime import date
 
 from conftest import make_policy
 
-from authpilot.ingest.chunk import chunk_pages
+from authpilot.ingest.chunk import chunk_pages, chunk_sections
+from authpilot.ingest.sections import Block, Section
 from authpilot.retrieval.store import Scope
 from authpilot.schemas import LineOfBusiness, Page
 
@@ -104,3 +105,23 @@ def test_lookup_finds_only_chunks_that_list_the_code(index):
     [chunk] = index.find(Scope(code="15830"))
     assert chunk.policy.version == "v1"
     assert index.find(Scope(code="15830", in_force_on=date(2026, 12, 22))) == []
+
+
+def test_rows_that_are_only_looked_up_do_not_change_a_search(index, embedder):
+    scope = Scope(in_force_on=date(2026, 12, 22))
+    before = index.search("lumbar MRI authorization", limit=5, scope=scope, hybrid=True)
+    embedder.embedded.clear()
+    row = Section(
+        path=["Lumbar MRI authorization"],
+        blocks=[Block(text="J3242", page=2, kind="codes")],
+        group="row-1",
+        lookup_only=True,
+    )
+    policy = make_policy("2027-01", doc_id="cigna/list", payer="cigna", title="Cigna list")
+    stored = index.upsert(chunk_sections(policy, [row]))
+
+    assert (stored.embedded, stored.reused, embedder.embedded) == (0, 0, [])
+    assert index.search("lumbar MRI authorization", limit=5, scope=scope, hybrid=True) == before
+    [found] = index.find(Scope(code="J3242"))
+    assert found.policy.payer == "cigna"
+    assert [found.title for found in index.policies(Scope(payer="cigna"))] == ["Cigna list"]

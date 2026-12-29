@@ -3,16 +3,18 @@
 Only patient text goes through here: chart entries and what a coordinator types. Dates, ages and the
 state stay, because the policies depend on them, so the result is not de-identified under HIPAA.
 
-In a chart, the patient's name is known from the record and other names need a cue such as "Dr." or
-"daughter". Presidio's name finder is not used there. It took "J44.9", "L5-S1" and "Failed
-Levetiracetam" for people, and hiding those removes evidence. It does read a coordinator's message,
-which holds no evidence.
+In a chart, the patient's name is known from the record. Other names are found by a cue such as
+"Dr." or "daughter", or because the census lists them and they stand where a name can stand.
+Presidio's name finder is not used there. It took "J44.9", "L5-S1" and "Failed Levetiracetam" for
+people, and hiding those removes evidence. It does read a coordinator's message, which holds none.
 """
 
 import re
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cache, cached_property
+from pathlib import Path
 from typing import Any
 
 from presidio_analyzer import AnalyzerEngine, RecognizerRegistry
@@ -24,6 +26,7 @@ from presidio_analyzer.predefined_recognizers import (
     UsSsnRecognizer,
 )
 
+from authpilot.agent.rules import STATES
 from authpilot.fhir.record import PatientNotFoundError, PatientRecord, RecordSource
 
 LANGUAGE_MODEL = "en_core_web_sm"
@@ -34,8 +37,11 @@ _NAME = rf"[{_UP}](?:[{_LOW}]+|['’](?=[{_UP}]))(?:[-'’][{_UP}]?[{_LOW}]+|[{_
 _FULL_NAME = rf"{_NAME} (?:[{_UP}]\. )?{_NAME}"
 _NAMES = rf"{_NAME}(?: (?:[{_UP}]\. )?{_NAME})?"
 _RELATIVE = (
-    r"wife|husband|spouse|partner|daughter|son|mother|father|sister|brother|caregiver|aunt|uncle"
+    r"(?:wife|husband|spouse|partner|daughter|son|mother|father|sister|brother)(?:-in-law)?|"
+    r"caregiver|aunt|uncle|cousin|niece|nephew|grand(?:mother|father|son|daughter)|guardian|"
+    r"friend|neighbor|roommate"
 )
+_STAFF = r"[Nn]urse|[Tt]herapist|[Ss]ocial worker|[Ii]nterpreter|[Tt]eacher|[Aa]ide|[Ss]urgeon"
 _STREET = (
     r"(?i:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Boulevard|Blvd|Court|Ct|Way|Place|Pl|Terrace|"
     r"Trail|Circle|Parkway|Pkwy|Highway|Hwy|Square|Plaza|Heights|Crossing|Loop|Pike)|"
@@ -47,7 +53,8 @@ _DAY = r"(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}-\d{2}-\d{2}|[A-Z][a-z]+ \d{1,2},
 _PATTERNS = {
     "NAME": [
         rf"\b(?:Dr|Mr|Mrs|Ms|Miss|Prof)\.? ({_NAMES})",
-        rf"\b(?:{_RELATIVE}),? ({_NAMES})",
+        rf"\b(?:{_RELATIVE}|{_STAFF}),? "
+        rf"(?!Practitioner|Aide|Assistant|Manager|Specialist)({_NAMES})",
         rf"\b(?:[Ss]poke (?:to|with)|[Cc]all(?:ed)?|[Cc]ontact(?:ed)?|[Aa]sk for|named) ({_NAMES})",
         rf"\b(?:[Pp]atient|[Pp]t)(?: name:?|:) ({_FULL_NAME})\b",
         rf"\b(?:[Rr]eferred|[Ss]een|[Oo]rdered|[Ss]igned|[Rr]eviewed) by ({_FULL_NAME})",
@@ -68,10 +75,118 @@ _PATTERNS = {
         r"[ #:]{1,3}((?=[\w-]*\d)[\w-]{5,})",
     ],
 }
+# Two names in a row. The lookahead lets "Contact Maria Gonzalez" be read as two pairs.
+_PAIR = re.compile(rf"\b(?=(({_NAME}) (?:[{_UP}]\. )?({_NAME}))\b)")
+_LAST_FIRST = re.compile(rf"\b(({_NAME}), ({_NAME}))\b")
+_ONE = re.compile(rf"(?<![\w'’-])({_NAME})\b")
+# What people do, and test results, studies and treatments do not.
+_ACTS = re.compile(
+    r" (?:(?:also|then|often|frequently|kindly|has|had|is|was|will|would|can|who) )?(?:"
+    r"sa(?:id|ys)|tells?|told|feels|felt|want(?:s|ed)|watch(?:es|ed)|drives|drove|liv(?:es|ed)|"
+    r"br(?:ings|ought)|c(?:omes|ame|alled|alls)|agree[sd]|works|worked|ask(?:s|ed|ing)|den(?:ies|ied)|"
+    r"(?:report|stat|not|mention|confirm|offer|visit|request|express|arriv|sign|advis|emphasiz|"
+    r"document|verif|observ|explain|discuss|describ|instruct|encourag|assist|check|thank|help|"
+    r"attend|accompan|translat|complain|insist|worr|review|recommend|suggest|speak|indicat|address)"
+    r"(?:s|es|ed|d|ing|ies|ied))\b"
+)
+# After these words even a name that no list has is a name.
+_ASKED = re.compile(
+    r"\b(?:[Aa]ccording to|[Tt]hank(?:ed|s)?|[Aa]sk(?:ed)?|[Cc]ontact(?:ed)?|[Cc]heck with|[Tt]old|"
+    r"[Hh]i|[Hh]ello|[Dd]ear|(?:notes?|letter|call|message|email|signature) from) $"
+)
+_CLAUSE = re.compile(r"\b(?:that|if|when|how|whether) $")
+_SAYS = re.compile(
+    r" (?:(?:also|then|often|frequently|kindly|has|had) )?(?:"
+    r"said|says|told|asked|mentioned|visited|"
+    r"requested|offered|called|arrived|agreed|lives|thanked|insisted|worries|wants)\b"
+)
+# "Beck Depression Inventory" and "Lawrence General" are named after people, but tell about nobody.
+_NAMED_AFTER = re.compile(
+    r"(?: [\w-]+)?,? (?:[Ss]igns?|[Tt]est(?:ing)?|[Dd]isease|[Ss]yndrome|[Ss]cale|[Ii]ndex|"
+    r"[Ss]core|"
+    r"[Cc]lass(?:ification)?|[Gg]rade|[Ss]tage|[Ii]nventory|[Cc]riteria|[Cc]yst|[Ff]racture|"
+    r"[Pp]rocedure|[Mm]aneuver|[Rr]eflex|[Tt]ooth|[Cc]linic|[Hh]ospital|General|Medical|Health|"
+    r"Center|University|Memorial|[Ee]sophagus|[Nn]euroma|[Pp]alsy|[Dd]eformity|[Bb]race|[Tt]able)\b"
+)
+# These are names only in the middle of a sentence.
+_ORDINARY_AT_THE_START = frozenset({"WILL", "MARK", "GRANT", "HOPE", "BILL", "ART", "PAGE", "JOY"})
+_PROCEDURE = re.compile(r"(?:scopic|scopy|tomy|plasty|gram|graphy|itis|osis)\b")
 # What else the language model finds: dates, amounts, places and so on.
 _OTHER_ENTITIES = "CARDINAL DATE EVENT FAC GPE LANGUAGE LAW LOC MONEY NORP ORDINAL ORG PERCENT"
 _OTHER_ENTITIES += " PRODUCT QUANTITY TIME WORK_OF_ART"
 _LABELS = {"PERSON": "NAME", "US_SSN": "SSN", "PHONE_NUMBER": "PHONE", "CREDIT_CARD": "CARD"}
+
+
+@cache
+def _names(file: str) -> frozenset[str]:
+    lines = Path(__file__).with_name("names").joinpath(file).read_text(encoding="utf-8")
+    return frozenset(line for line in lines.splitlines() if not line.startswith("#"))
+
+
+def _is_first_name(word: str) -> bool:
+    return _is_listed(word, "first.txt")
+
+
+def _is_last_name(word: str) -> bool:
+    return _is_listed(word, "last.txt")
+
+
+def _is_listed(word: str, file: str) -> bool:
+    return any(part in _names(file) for part in _plain(word).split("-"))
+
+
+def _is_ordinary(word: str) -> bool:
+    name = _plain(word)
+    return name in _names("ordinary.txt") or name.title() in STATES
+
+
+def _plain(word: str) -> str:
+    """As the census prints it: OBRIEN for O'Brien and OSCAR for Óscar."""
+    letters = unicodedata.normalize("NFKD", re.sub(r"['’]s$", "", word))
+    return re.sub(r"['’\u0300-\u036f]", "", letters).upper()
+
+
+def _names_in_context(text: str, strict: bool) -> Iterable[tuple[int, int]]:
+    """Names from the census, and words that stand where only a name can stand.
+
+    With `strict`, what is around a listed name must fit too: "Watson advised rest" and "with Josh
+    Bechtelar", but not "Failed Allegra" or "Lawrence General".
+    """
+    for match in _PAIR.finditer(text):
+        _, first, last = match.groups()
+        start, end = match.span(1)
+        if _is_ordinary(first) or not _is_first_name(first) or _NAMED_AFTER.match(text, end):
+            continue
+        acts = _ACTS.match(text, end)
+        if not strict or _is_last_name(last) or acts or _in_a_sentence(text, start):
+            yield match.span(1)
+    for match in _LAST_FIRST.finditer(text):
+        _, last, first = match.groups()
+        if _is_ordinary(last) or _is_ordinary(first):
+            continue
+        if (_is_last_name(last) and _is_first_name(first)) or not strict:
+            yield match.span(1)
+    for match in _ONE.finditer(text):
+        word, (start, end) = match[1], match.span(1)
+        inside = _in_a_sentence(text, start)
+        if _is_ordinary(word) or _NAMED_AFTER.match(text, end):
+            continue
+        if not inside and _plain(word) in _ORDINARY_AT_THE_START:
+            continue
+        acts = _ACTS.match(text, end) or _CLAUSE.search(text, 0, start)
+        if (
+            _ASKED.search(text, 0, start)
+            or (inside and _SAYS.match(text, end))
+            or (acts and (_is_first_name(word) or _is_last_name(word)))
+            or ((inside or not strict) and _is_first_name(word))
+            or (not strict and text[start:end].endswith(("'s", "’s")))
+        ):
+            yield match.span(1)
+
+
+def _in_a_sentence(text: str, start: int) -> bool:
+    """After a word in lower case, where a name still has its capital letter."""
+    return bool(re.search(r"\b[a-z]+ $", text[:start]))
 
 
 class LanguageModelMissingError(RuntimeError):
@@ -115,7 +230,7 @@ class Redactor:
     def __call__(self, text: str, known: Iterable[str] = (), *, find_names: bool = False) -> str:
         """The text with each identifier replaced by its kind. `known` values are always hidden.
 
-        `find_names` also hides full names that have no cue, and sometimes a word that is no name.
+        `find_names` finds more names, and sometimes hides a word that is no name.
         """
         spans = [
             (*match.span(1), label)
@@ -130,9 +245,12 @@ class Redactor:
             for spelling in {value, value.upper(), value.title()}
             for match in re.finditer(rf"\b{re.escape(spelling)}\b", text)
         ]
+        spans += [(*span, "NAME") for span in _names_in_context(text, strict=not find_names)]
         for found in self._analyzer.analyze(text, "en"):
             if found.entity_type != "PERSON" or (
-                find_names and re.fullmatch(_FULL_NAME, text[found.start : found.end])
+                find_names
+                and re.fullmatch(_FULL_NAME, text[found.start : found.end])
+                and not _PROCEDURE.search(text, found.start, found.end)
             ):
                 spans.append((found.start, found.end, _LABELS[found.entity_type]))
         return _hide(text, spans)

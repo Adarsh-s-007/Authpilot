@@ -1,4 +1,28 @@
 {
+  "cigna/precertification-removed@2026-07": {
+    "sha256": "1e298b76d2c5ed0f9ce017e3908b8c1f4114bef1348027ac9b18af86d128b603",
+    "bytes": 594711,
+    "retrieved_at": "2026-12-28T06:38:21+00:00",
+    "source_url": "https://www.cigna.com/static/www-cigna-com/docs/master-precertification-list-codes-removed-for-providers.pdf"
+  },
+  "cigna/precertification-removed@2027-01": {
+    "sha256": "86317841cb5911172eafccae5a27b2452c6f0de6a45d41631c2bdf852c893d46",
+    "bytes": 495191,
+    "retrieved_at": "2026-12-28T06:38:21+00:00",
+    "source_url": "https://www.cigna.com/sites/default/files/docs/b4/master-precertification-list-codes-removed-for-providers.pdf"
+  },
+  "cigna/precertification@2026-07": {
+    "sha256": "aa77fd3b4c3c62eee2074a28f9564654271f0b7938363e43fb52e1f066e5f2e9",
+    "bytes": 1851550,
+    "retrieved_at": "2026-12-28T06:38:21+00:00",
+    "source_url": "https://www.cigna.com/static/www-cigna-com/docs/master-precertification-list-for-providers.pdf"
+  },
+  "cigna/precertification@2027-01": {
+    "sha256": "1de5e669e6300c9f72c10d79a15bbb88c73f0479c1b84127921b05647aae9e47",
+    "bytes": 1869186,
+    "retrieved_at": "2026-12-28T06:38:21+00:00",
+    "source_url": "https://www.cigna.com/sites/default/files/docs/b2/master-precertification-list-for-providers.pdf"
+  },
   "cms/ncd-100.1@5": {
     "sha256": "55fe39b07007007e785b9e6458b6b4c2fbc7cfb3fb7edf8703f13a9c11668c12",
     "bytes": 23765,

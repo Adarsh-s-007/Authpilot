@@ -1,10 +1,11 @@
 """The agent: a fixed plan that reads, checks and drafts, and stops for a person.
 
-    read the request -> read the chart -> search the policies -> is authorization required?
-        -> find the criteria -> check each criterion -> draft the request
+    read the request -> read the chart -> read the payer's list -> is authorization required?
+        -> search the policies -> find the criteria -> check each criterion -> draft the request
 
-The chart comes before the search because the diagnosis helps to find the right section. Data comes
-only through the MCP servers. There is no step or tool that submits anything.
+The chart comes before the search because the diagnosis helps to find the right section. A question
+without a patient ends after the payer's list. Data comes only through the MCP servers. There is no
+step or tool that submits anything.
 """
 
 import asyncio
@@ -169,8 +170,9 @@ class PriorAuthAgent:
             ("read_request", self._read_request),
             ("resolve_code", self._resolve_code),
             ("read_chart", self._read_chart),
-            ("search_policies", self._search_policies),
+            ("read_list", self._read_list),
             ("check_requirement", self._check_requirement),
+            ("search_policies", self._search_policies),
             ("find_criteria", self._find_criteria),
             ("check_criterion", self._check_criterion),
             ("draft_request", self._draft_request),
@@ -187,13 +189,14 @@ class PriorAuthAgent:
             ["resolve_code", END],
         )
         graph.add_edge("resolve_code", "read_chart")
-        graph.add_edge("read_chart", "search_policies")
-        graph.add_edge("search_policies", "check_requirement")
+        graph.add_edge("read_chart", "read_list")
+        graph.add_edge("read_list", "check_requirement")
         graph.add_conditional_edges(
             "check_requirement",
-            lambda state: "find_criteria" if _has_criteria_to_check(state) else END,
-            ["find_criteria", END],
+            lambda state: "search_policies" if _has_criteria_to_check(state) else END,
+            ["search_policies", END],
         )
+        graph.add_edge("search_policies", "find_criteria")
         graph.add_conditional_edges(
             "find_criteria", _fan_out, ["check_criterion", "draft_request", END]
         )
@@ -242,16 +245,32 @@ class PriorAuthAgent:
             "warnings": [WARNING.format(where=reference) for reference in changed],
         }
 
+    async def _read_list(self, state: State) -> State:
+        return {"retrieval": await self._search("read_list", state)}
+
     async def _search_policies(self, state: State) -> State:
+        rows = state["retrieval"]
+        chart = state["record"].entries(state["request"].date_of_service)
+        # What the chart takes back does not depend on the policies, so the model can read on.
+        found, (disputed, usage) = await asyncio.gather(
+            self._search("search_policy", state),
+            asyncio.to_thread(self._criteria.disputed, chart),
+        )
+        return {
+            "retrieval": rows.model_copy(update={"results": rows.results + found.results}),
+            "disputed": disputed,
+            "usage": usage,
+        }
+
+    async def _search(self, tool: str, state: State) -> Retrieval:
         record = state["record"]
-        retrieval = await self.tools.call(
+        return await self.tools.call(
             "policy-search",
-            "search_policy",
+            tool,
             Retrieval,
             request=state["request"],
             diagnoses=record.diagnoses if record else None,
         )
-        return {"retrieval": retrieval}
 
     async def _check_requirement(self, state: State) -> State:
         request, record = state["request"], state["record"]
@@ -274,7 +293,14 @@ class PriorAuthAgent:
             if item.chunk.policy.kind is not DocKind.PA_LIST
         ]
         if not excerpts:
-            return {"criteria": []}
+            payer = self.payers.name_of(request)
+            return {
+                "criteria": [],
+                "warnings": [
+                    f"AuthPilot has no coverage policies of {payer}, only its list. "
+                    "Look up the criteria yourself."
+                ],
+            }
         sections, licensed = read_sections(excerpts, on, age), uses_licensed_criteria(excerpts)
         if licensed:  # what is left of such a policy often only says what it does not cover
             sections = [section for section in sections if not only_excludes(section)]
@@ -286,7 +312,7 @@ class PriorAuthAgent:
         policy = await self.tools.call(
             "policy-search", "get_policy", PolicyText, doc_id=source.policy.doc_id, on=on
         )
-        criteria = []
+        section = []
         changed = {c.policy.title: c for c in policy.chunks if was_screened(c.text)}
         notes = [WARNING.format(where=title) for title in changed]
         others = policy.chunks
@@ -294,32 +320,28 @@ class PriorAuthAgent:
             whole = [chunk for chunk in policy.chunks if chunk.section_id == source.section_id]
             others = [chunk for chunk in policy.chunks if chunk.section_id != source.section_id]
             [section] = read_sections(whole, on, age)
-            criteria, used = await asyncio.to_thread(
-                self._criteria.select,
-                request,
-                record.describe_patient(on),
-                record.conditions,
-                section,
-            )
-            usage += used
+        patient, conditions = record.describe_patient(on), record.conditions
+        # Questions that do not need each other's answer are asked at the same time.
+        (criteria, used), (excluding, more) = await asyncio.gather(
+            asyncio.to_thread(self._criteria.select, request, patient, conditions, section),
+            asyncio.to_thread(
+                self._criteria.exclusions, request, chart, read_exclusions(others, on, age)
+            ),
+        )
+        usage += used + more
         if not criteria:
             notes += [
                 f"{title} refers to InterQual or MCG criteria. They are licensed, so AuthPilot "
                 "cannot check them. Check them yourself."
                 for title in licensed
             ]
-        excluding, used = await asyncio.to_thread(
-            self._criteria.exclusions, request, chart, read_exclusions(others, on, age)
-        )
-        criteria, usage = criteria + excluding, usage + used
+        criteria += excluding
         if not criteria:
             return {"criteria": [], "warnings": notes, "usage": usage}
-        disputed, used = await asyncio.to_thread(self._criteria.disputed, chart)
         return {
             "criteria": criteria,
-            "disputed": disputed,
-            "warnings": [*notes, *disputed.values()],
-            "usage": usage + used,
+            "warnings": [*notes, *state["disputed"].values()],
+            "usage": usage,
         }
 
     async def _check_criterion(self, task: CriterionTask) -> State:

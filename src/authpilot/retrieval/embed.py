@@ -73,12 +73,16 @@ def _sparse(vector) -> SparseVector:
 class CrossEncoderReranker:
     """Reads the query and a passage together, which is slower and more accurate than vectors."""
 
-    def __init__(self, model: str, cache_dir: Path):
+    def __init__(self, model: str, cache_dir: Path, threads: int | None = None):
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
         cache_dir.mkdir(parents=True, exist_ok=True)
         self.name = model
-        self._model = TextCrossEncoder(model, cache_dir=str(cache_dir))
+        self._model = TextCrossEncoder(model, cache_dir=str(cache_dir), threads=threads)
 
     def score(self, query: str, texts: list[str]) -> list[float]:
-        return list(self._model.rerank(query, texts, batch_size=8))
+        # A batch takes as long as its longest text, so texts of similar length go together.
+        order = sorted(range(len(texts)), key=lambda number: len(texts[number]))
+        ranked = self._model.rerank(query, [texts[number] for number in order], batch_size=8)
+        scores = dict(zip(order, ranked, strict=True))
+        return [scores[number] for number in range(len(texts))]

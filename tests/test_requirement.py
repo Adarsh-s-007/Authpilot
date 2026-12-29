@@ -4,7 +4,7 @@ import pytest
 from conftest import ScriptedModel, make_policy
 
 from authpilot.agent.requirement import Facts, RequirementChecker
-from authpilot.agent.rules import About, read_rule
+from authpilot.agent.rules import About, read_dates, read_rule
 from authpilot.config import Chunking, get_settings
 from authpilot.ingest.chunk import chunk_sections
 from authpilot.ingest.manifest import load_manifest
@@ -29,6 +29,19 @@ def row(*lines, heading="Joint procedures"):
         Block(text=line, kind="codes" if line[:1].isdigit() else "note", page=1) for line in lines
     ]
     [chunk] = chunk_sections(make_policy(), [Section(path=[heading], blocks=blocks, group="row-1")])
+    return chunk
+
+
+def dated_row(*printed, codes="29881", full="X", basic="X"):
+    """A row of a list that prints dates and marks, such as Cigna's."""
+    lines = [*printed, f"Complete/PHS+/Preferred: {full}", f"Basic Standard: {basic}"]
+    section = Section(
+        path=["Precert Effective Date"],
+        context=[Block(text="\n".join(lines), page=1)],
+        blocks=[Block(text=codes, kind="codes", page=1)],
+        group="page-1-1",
+    )
+    [chunk] = chunk_sections(make_policy(), [section])
     return chunk
 
 
@@ -168,11 +181,69 @@ def test_a_code_the_list_does_not_name_is_never_required():
     assert "sleep studies performed in the home" in answer.rationale
 
 
+def test_without_rows_the_answer_names_the_lists_that_were_read():
+    fact = "The complete Cigna list, version 2027-01, does not name code 29881."
+    asked = PARequest(
+        payer="cigna",
+        lob=LineOfBusiness.COMMERCIAL,
+        code="29881",
+        procedure="Knee surgery",
+        date_of_service="2026-12-22",
+    )
+    answer, _, _ = RequirementChecker(None).check(asked, Facts(), Retrieval(facts=[fact]))
+    assert answer.status == "not_found"
+    assert answer.rationale.startswith(fact)
+
+
 def test_wording_that_no_pattern_covers_is_shown_to_the_reviewer():
     chunk = row("Prior authorization required", "29881", "Required only on alternate Tuesdays.")
     answer, notes, _ = check([chunk])
     assert answer.status == "required"
     assert notes == ['The row also says: "Required only on alternate Tuesdays."']
+
+
+def test_a_mark_for_every_type_of_plan_means_required():
+    answer, notes, _ = check([dated_row("Precert Effective Date: 10/1/2006")])
+    assert (answer.status, notes) == ("required", [])
+    assert '"Precert Effective Date: 10/1/2006"' in answer.rationale
+    assert len(answer.citations) == 1
+
+
+def test_a_code_that_basic_plans_do_not_need_depends_on_the_plan():
+    chunk = dated_row("Precert Effective Date: 10/1/2006", codes="29881*", basic="(blank)")
+    answer, [plan, delegated], _ = check([chunk])
+    assert answer.status == "conditional"
+    assert "Ask which one the patient has" in plan
+    assert "EviCore" in delegated
+
+
+@pytest.mark.parametrize(
+    ("printed", "status"),
+    [
+        (["Precert Effective Date: 1/1/2027"], "not_required"),
+        (["Precert Effective Date: 12/22/2026"], "required"),
+        (["Precert Effective Date: 1/1/2020", "Precert Removal Date: 12/21/2026"], "not_required"),
+        (["Precert Effective Date: 1/1/2020", "Precert Removal Date: 12/22/2026"], "required"),
+    ],
+)
+def test_the_dates_of_the_code_decide(printed, status):
+    assert check([dated_row(*printed)])[0].status == status
+
+
+def test_a_code_that_was_removed_and_added_again_is_required():
+    removed = dated_row("Precert Effective Date: 1/1/2020", "Precert Removal Date: 1/1/2026")
+    assert check([removed, dated_row("Precert Effective Date: 7/1/2026")])[0].status == "required"
+
+
+def test_other_text_of_a_dated_row_is_shown_to_the_reviewer():
+    chunk = dated_row(
+        "Precert Effective Date: 1/1/2020",
+        "ACA/IFP Precert Effective Date: 1/1/2027",
+        "Comments: NDC# must be submitted",
+    )
+    _, [marketplace, comment], _ = check([chunk])
+    assert "1/1/2027" in marketplace
+    assert comment == 'The row also says: "NDC# must be submitted"'
 
 
 def test_every_rule_in_the_real_lists_is_understood():
@@ -185,11 +256,12 @@ def test_every_rule_in_the_real_lists_is_understood():
     ]
     if not all(doc.raw_path(settings.raw_dir).exists() for doc in lists):
         pytest.skip("policies are not downloaded; run `authpilot fetch`")
+    # `read_dates` raises an error for a date that it cannot read.
     unread = {
         (doc.policy.version, code): rule.unread
         for doc in lists
         for chunk in build_chunks(doc, settings, Chunking.SECTIONS)
         for code in chunk.codes
-        if (rule := read_rule(chunk, code)).unread
+        if read_dates(chunk, code) is None and (rule := read_rule(chunk, code)).unread
     }
     assert unread == {}

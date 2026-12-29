@@ -56,14 +56,18 @@ class Retriever:
         self, request: PARequest, diagnoses: Sequence[Diagnosis] | None = None
     ) -> Retrieval:
         """`diagnoses` are the patient's active ones, newest first. None means they are unknown."""
-        scope = Scope()
-        if self.stages.filter_in_force:
-            scope = Scope(request.payer, request.lob, request.date_of_service)
-        query = self._query(request, diagnoses)
         if not self.stages.code_lookup:
-            return Retrieval(results=self._search(query, scope, self.top_k))
-        found = self._look_up(request, diagnoses, query, scope)
-        policies = replace(scope, kinds=CRITERIA_KINDS)
+            query = self._query(request, diagnoses)
+            return Retrieval(results=self._search(query, self._scope(request), self.top_k))
+        found = self.look_up(request, diagnoses)
+        criteria = self.search_criteria(request, diagnoses)
+        return found.model_copy(update={"results": found.results + criteria.results})
+
+    def search_criteria(
+        self, request: PARequest, diagnoses: Sequence[Diagnosis] | None = None
+    ) -> Retrieval:
+        """Excerpts of the policies that say when the procedure is covered."""
+        policies = replace(self._scope(request), kinds=CRITERIA_KINDS)
         # Payers print the codes a policy covers. If no policy prints this one, search them all.
         covering = self.index.find(replace(policies, code=request.code, code_table=True))
         policies = replace(
@@ -71,8 +75,13 @@ class Retriever:
             doc_ids=tuple(sorted({chunk.policy.doc_id for chunk in covering})),
             code_table=False,
         )
-        criteria = self._search(query, policies, self.top_k)
-        return found.model_copy(update={"results": found.results + criteria})
+        query = self._query(request, diagnoses)
+        return Retrieval(results=self._search(query, policies, self.top_k))
+
+    def _scope(self, request: PARequest) -> Scope:
+        if not self.stages.filter_in_force:
+            return Scope()
+        return Scope(request.payer, request.lob, request.date_of_service)
 
     def _query(self, request: PARequest, diagnoses: Sequence[Diagnosis] | None) -> Query:
         if not (self.stages.rewrite and self.glossary):
@@ -106,29 +115,27 @@ class Retriever:
         ranked = sorted(zip(scores, results, strict=True), key=lambda pair: pair[0], reverse=True)
         return [RetrievedChunk(chunk=item.chunk, score=score) for score, item in ranked[:limit]]
 
-    def _look_up(
-        self,
-        request: PARequest,
-        diagnoses: Sequence[Diagnosis] | None,
-        query: Query,
-        scope: Scope,
+    def look_up(
+        self, request: PARequest, diagnoses: Sequence[Diagnosis] | None = None
     ) -> Retrieval:
         """Rows of the prior-auth list that name the code, and the diagnosis lists they refer to."""
-        in_list = replace(scope, kinds=(DocKind.PA_LIST,))
+        in_list = replace(self._scope(request), kinds=(DocKind.PA_LIST,))
         rows = self.index.find(replace(in_list, code=request.code))[:MAX_LIST_RESULTS]
         if not rows:
             # Not reranked: the reranker's question is about criteria, which the list does not hold.
             results = self.index.search(
-                query.terms, limit=UNLISTED_RESULTS, scope=in_list, hybrid=self.stages.hybrid
+                self._query(request, diagnoses).terms,
+                limit=UNLISTED_RESULTS,
+                scope=in_list,
+                hybrid=self.stages.hybrid,
             )
-            if not results:
-                return Retrieval()
-            policy = results[0].chunk.policy
-            fact = (
+            lists = [results[0].chunk.policy] if results else self.index.policies(in_list)
+            facts = [
                 f"The complete {policy.title}, version {policy.version}, does not name code "
                 f"{request.code}."
-            )
-            return Retrieval(results=results, facts=[fact])
+                for policy in lists
+            ]
+            return Retrieval(results=results, facts=facts)
 
         facts = [f"{_place(row)} names code {request.code}." for row in rows]
         diagnosis_listed = {}

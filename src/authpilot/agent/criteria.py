@@ -9,6 +9,7 @@ from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from authpilot.agent.compare import excluded_by_age, shortfall
+from authpilot.agent.explain import finished, from_the_chart, wrong_number
 from authpilot.agent.prompts import (
     CHECK_EXCLUSION,
     FIND_DENIALS,
@@ -217,9 +218,16 @@ class CriteriaChecker:
         if criterion.is_exclusion:
             system, schema = CHECK_EXCLUSION, ExclusionCheck
         result = self.model.generate(system, prompt, only_labels_of(chart, schema))
-        verdict, rationale = result.output.verdict, result.output.shows.strip()
+        verdict, rationale = result.output.verdict, finished(result.output.shows.strip())
         by_label = dict(zip(entry_labels(chart), chart, strict=True))
         cited = [by_label[label] for label in dict.fromkeys(result.output.entries)]
+        says_not_mentioned = bool(_NOT_MENTIONED.search(rationale))
+        sources = [lead_in, criterion.with_lead_in, *criterion.context, definitions]
+        if wrong := wrong_number(rationale, sources, chart, request.date_of_service):
+            rationale = (
+                f"{from_the_chart(cited)} The model's own explanation is left out, because "
+                f'"{wrong}" does not fit the chart.'
+            ).strip()
         rationale = _LABEL.sub(
             lambda m: by_label[m[1].lower()].reference if m[1].lower() in by_label else m[0],
             rationale,
@@ -232,7 +240,7 @@ class CriteriaChecker:
                 verdict, reason, proof = found
                 rationale = f"{reason} {rationale}"
                 cited = proof or cited
-        elif verdict is Verdict.NOT_MET and _NOT_MENTIONED.search(rationale):
+        elif verdict is Verdict.NOT_MET and says_not_mentioned:
             verdict = Verdict.MISSING_EVIDENCE
         if verdict is not Verdict.MISSING_EVIDENCE and not cited:
             verdict = Verdict.MISSING_EVIDENCE

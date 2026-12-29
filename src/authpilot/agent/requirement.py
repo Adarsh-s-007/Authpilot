@@ -13,6 +13,7 @@ descriptions mean the same thing, such as "breast cancer" and "a cancer diagnosi
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -20,11 +21,21 @@ from pydantic import BaseModel, ConfigDict
 from authpilot.agent.rules import (
     About,
     Condition,
+    Dates,
     Rule,
     exclusions,
+    read_dates,
     read_rule,
     sites_in,
     state_code,
+)
+from authpilot.ingest.dated_list import (
+    ACA_STARTS,
+    BASIC_PLANS,
+    BLANK,
+    ENDS,
+    FULL_PLANS,
+    STARTS,
 )
 from authpilot.rag.llm import ChatModel, Usage
 from authpilot.schemas import (
@@ -86,11 +97,16 @@ class RequirementChecker:
         """The answer, notes for the reviewer, and the tokens used."""
         rows = [r.chunk for r in retrieval.results if r.chunk.policy.kind is DocKind.PA_LIST]
         named = [row for row in rows if request.code in row.codes]
+        if not named and not rows:  # some lists have no words that could exclude the code
+            return not_found(" ".join(retrieval.facts)), [], Usage()
         if not named:
             return self._find_exclusion(request, rows)
         usage = Usage()
         decisions = []
         for row in named:
+            if dates := read_dates(row, request.code):
+                decisions.append(_by_date(row, dates, request))
+                continue
             listed = retrieval.diagnosis_listed.get(row.group) if row.group else None
             decision, used = self._apply(read_rule(row, request.code), request, facts, listed)
             usage += used
@@ -170,8 +186,7 @@ class RequirementChecker:
                         citations=[PolicyCitation.of(row)],
                     )
                     return answer, [], usage
-        reason = f"The payer's list does not name code {request.code}." if rows else ""
-        return not_found(reason), [], usage
+        return not_found(f"The payer's list does not name code {request.code}."), [], usage
 
     def _same(self, first: str, second: str) -> tuple[Holds, Usage]:
         result = self.model.generate(SAME_THING, f"First: {first}\nSecond: {second}", Comparison)
@@ -184,6 +199,40 @@ def not_found(reason: str = "") -> RequirementAnswer:
         rationale=f"{reason} {CHECK_WITH_PAYER}".strip(),
         citations=[],
     )
+
+
+def _by_date(row: Chunk, dates: Dates, request: PARequest) -> Decision:
+    """Apply a row that prints dates and marks instead of a rule in words."""
+    on = request.date_of_service
+    rule = Rule(row, statement="")
+    if on < dates.starts:
+        quote = f"{STARTS}: {_printed(dates.starts)}"
+        return Decision(RequirementStatus.NOT_REQUIRED, rule, [quote], ["It starts later."])
+    if dates.ends and on > dates.ends:
+        return Decision(RequirementStatus.NOT_REQUIRED, rule, [f"{ENDS}: {_printed(dates.ends)}"])
+    decision = Decision(RequirementStatus.REQUIRED, rule, [f"{STARTS}: {_printed(dates.starts)}"])
+    if dates.every_plan:
+        decision.reasons.append(f"{FULL_PLANS}: X; {BASIC_PLANS}: X")
+    else:
+        decision.status = RequirementStatus.CONDITIONAL
+        decision.reasons = [f"{FULL_PLANS}: X; {BASIC_PLANS}: {BLANK}"]
+        decision.notes.append(
+            f"The list marks this code for {FULL_PLANS} plans and not for {BASIC_PLANS} plans. "
+            "Ask which one the patient has."
+        )
+    if dates.aca_starts and on < dates.aca_starts:
+        decision.notes.append(
+            f'For marketplace plans the row says "{ACA_STARTS}: {_printed(dates.aca_starts)}".'
+        )
+    if dates.delegated:
+        decision.notes.append("For some employers, EviCore handles the request.")
+    if dates.comment:
+        decision.notes.append(f'The row also says: "{dates.comment}"')
+    return decision
+
+
+def _printed(day: date) -> str:
+    return f"{day.month}/{day.day}/{day.year}"
 
 
 def strictest(decisions: Sequence[Decision]) -> Decision:

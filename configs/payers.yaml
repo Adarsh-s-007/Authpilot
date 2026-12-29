@@ -4,6 +4,10 @@ payers:
     lob: commercial
     name: UnitedHealthcare commercial
     aliases: [UnitedHealthcare, United Healthcare, United Health Care, UHC]
+  - payer: cigna
+    lob: commercial
+    name: Cigna commercial
+    aliases: [Cigna, Cigna Healthcare]
   - payer: cms
     lob: medicare
     name: Medicare
@@ -15,6 +19,7 @@ not_covered:
   - Medicare Advantage
   - Medicare Supplement
   - Medicaid
+  - Cigna Medicare
   - UnitedHealthcare Community Plan
   - UHC Community Plan
   - UnitedHealthcare Dual Complete
