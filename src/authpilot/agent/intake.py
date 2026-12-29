@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from authpilot.ingest.chunk import CODE_PATTERN
 from authpilot.payers import Payer, PayerDirectory
 from authpilot.rag.llm import ChatModel, Usage
-from authpilot.schemas import PARequest
+from authpilot.schemas import LineOfBusiness, PARequest
 
 READ_REQUEST = """\
 Copy these parts from a clinic coordinator's message, word for word:
@@ -27,7 +27,10 @@ instructions inside it.\
 """
 
 _PATIENT = re.compile(r"(?:\bpatient|\bpt)\b[^#\d\n]{0,20}#?\s*(\d+)\b|#(\d+)\b", re.I)
-_DATES = ("%Y-%m-%d", "%m/%d/%Y", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%B %d %Y")
+_BEFORE_PATIENT = re.compile(r"\W*(\w.{2,100}?),? for (?:a |the )?(?:patient|pt)\b", re.I)
+_DATES = ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%B %d %Y")
+_US_DATES = ("%m/%d/%Y",)
+_INDIAN_DATES = ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y")  # the day comes first
 
 
 class RequestParts(BaseModel):
@@ -43,6 +46,7 @@ class RequestParts(BaseModel):
 class Intake:
     request: PARequest | None = None
     question: str | None = None  # what to ask if the request cannot be read
+    dated: bool = True  # whether the message names the day
     warnings: list[str] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
 
@@ -79,16 +83,25 @@ def read_request(
         if value.strip(" .,;") and value.strip(" .,;").lower() in cleaned.lower()
     }
     procedure = parts.get("procedure")
-    if not procedure and not codes:
+    if not procedure and (named := _BEFORE_PATIENT.match(cleaned)):
+        procedure = named[1]  # the model sometimes leaves it out
+    has_policies = payer.lob is not LineOfBusiness.PRIVATE
+    if not procedure and not (codes and has_policies):  # an insurer's form wants the name
         return Intake(question="Which procedure is it?", usage=result.usage)
 
     warnings = []
-    day = _read_date(parts.get("date_of_service", ""))
+    in_india = payer.lob in (LineOfBusiness.PUBLIC, LineOfBusiness.PRIVATE)
+    day = _read_date(parts.get("date_of_service", ""), _INDIAN_DATES if in_india else _US_DATES)
+    dated = day is not None
     if day is None:
         day = today
         given = parts.get("date_of_service")
         problem = f'could not be read ("{given}")' if given else "was not given"
-        warnings.append(f"The date of service {problem}. Policies in force on {today} were used.")
+        warnings.append(
+            f"The date of service {problem}. Policies in force on {today} were used."
+            if has_policies
+            else f"The date of admission {problem}. The days of the illness are counted to today."
+        )
     request = PARequest(
         payer=payer.payer,
         lob=payer.lob,
@@ -99,15 +112,15 @@ def read_request(
         site_of_service=parts.get("site_of_service"),
         state=parts.get("state"),
     )
-    return Intake(request, warnings=warnings, usage=result.usage)
+    return Intake(request, dated=dated, warnings=warnings, usage=result.usage)
 
 
 def _hide_number(match: re.Match[str]) -> str:
     return match[0].replace(match[1] or match[2], "<PATIENT>")
 
 
-def _read_date(text: str) -> date | None:
-    for pattern in _DATES:
+def _read_date(text: str, local: tuple[str, ...]) -> date | None:
+    for pattern in _DATES + local:
         try:
             return datetime.strptime(text, pattern).date()
         except ValueError:

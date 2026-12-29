@@ -1,0 +1,117 @@
+# The form for a cashless stay in hospital that every health insurer and TPA in India takes: "Request for
+# cashless hospitalisation for health insurance policy, Part C (Revised)". The regulator IRDAI specified
+# it in circular IRDA/HLT/REG/CIR/86/05/2019 of May 27, 2019, in force since July 1, 2019.
+#
+# `number` is the letter that the form prints, so that staff can copy a value to the insurer's own copy
+# or website. The labels are short versions. The declarations are not here: they have to be
+# signed on the insurer's own copy.
+#
+# kind: text (one line, the default), long, date, choice or money
+# hint: what to do if the field is empty
+# only_if: the field matters only then, so it is not counted as open
+# remember: the same for every patient, so the browser may keep it
+sections:
+  - title: Insurer and hospital
+    fields:
+      - {id: insurer, number: a, label: Insurance company or TPA}
+      - {id: hospital, number: d, label: Hospital, remember: true}
+      - {id: hospital_address, number: d.i, label: Address, kind: long, remember: true}
+      - {id: rohini, number: d.ii, label: ROHINI ID, remember: true}
+      - {id: hospital_email, number: d.iii, label: E-mail, remember: true}
+
+  - title: Patient
+    fields:
+      - {id: name, number: A, label: Name}
+      - {id: gender, number: B, label: Gender, kind: choice, options: [Male, Female, Third gender]}
+      - {id: age, number: C, label: Age}
+      - {id: born, number: D, label: Date of birth, kind: date}
+      - {id: phone, number: E, label: Phone}
+      - {id: relative_phone, number: F, label: Phone of a relative}
+      - {id: card, number: G, label: Number on the insurance card}
+      - {id: policy, number: H, label: Policy number or employer}
+      - {id: employee, number: I, label: Employee ID, only_if: the employer pays the insurance}
+      - {id: other_insurance, number: J, label: "Other health insurance?", kind: choice, options: ["Yes", "No"]}
+      - {id: other_insurer, number: J.i, label: Its insurer and details, only_if: there is another insurance}
+      - {id: family_doctor, number: K, label: "Family doctor?", kind: choice, options: ["Yes", "No"]}
+      - {id: family_doctor_name, number: L, label: Name of the family doctor, only_if: there is one}
+      - {id: family_doctor_phone, number: M, label: Phone of the family doctor, only_if: there is one}
+      - {id: address, number: N, label: Current address, kind: long}
+      - {id: occupation, number: O, label: Occupation}
+
+  - title: Illness and treatment
+    fields:
+      - {id: doctor, number: A, label: Treating doctor}
+      - {id: doctor_phone, number: B, label: Phone of the doctor}
+      - {id: complaint, number: C, label: Illness and complaint, kind: long}
+      - {id: findings, number: D, label: Relevant findings, kind: long}
+      - {id: duration, number: E, label: Duration of this illness in days}
+      - {id: first_visit, number: E.i, label: Date of the first consultation, kind: date}
+      - {id: history, number: E.ii, label: Earlier treatment of this illness, kind: long, only_if: there was any}
+      - {id: diagnosis, number: F, label: Provisional diagnosis}
+      - {id: icd10, number: F.i, label: ICD-10 code}
+      - id: treatment
+        number: G
+        label: Proposed treatment
+        kind: choice
+        options: [Medical, Surgical, Intensive care, Investigation, Non-allopathic]
+      - {id: medical, number: H, label: Medical treatment or investigation, kind: long, only_if: it is not surgery}
+      - {id: drug_route, number: H.i, label: How drugs are given, only_if: drugs are given}
+      - {id: surgery, number: I, label: Name of the surgery, only_if: it is surgery}
+      - id: pcs
+        number: I.i
+        label: ICD-10-PCS code
+        only_if: it is surgery
+        hint: It depends on how the surgery is done, so the doctor or coder gives it.
+      - {id: other_treatment, number: J, label: Other treatment, only_if: there is any}
+      - {id: injury, number: K, label: How the injury happened, only_if: it is an injury}
+      - {id: road_accident, number: L.i, label: "Road accident?", kind: choice, options: ["Yes", "No"], only_if: it is an injury}
+      - {id: injury_date, number: L.ii, label: Date of the injury, kind: date, only_if: it is an injury}
+      - {id: police, number: L.iii, label: "Reported to the police?", kind: choice, options: ["Yes", "No"], only_if: it is an injury}
+      - {id: fir, number: L.iv, label: FIR number, only_if: it was reported}
+      - {id: substance, number: L.v, label: "Caused by alcohol or drugs?", kind: choice, options: ["Yes", "No"], only_if: it is an injury}
+      - {id: substance_test, number: L.vi, label: "Tested for it?", kind: choice, options: ["Yes", "No"], only_if: it is an injury}
+      - {id: maternity, number: M, label: "Maternity: G, P, L, A", only_if: it is a maternity case}
+      - {id: delivery, number: M.i, label: Expected date of delivery, kind: date, only_if: it is a maternity case}
+
+  - title: Admission
+    fields:
+      - {id: admission, number: A, label: Date of admission, kind: date}
+      - {id: admission_time, number: B, label: Time of admission}
+      - {id: event, number: C, label: Emergency or planned, kind: choice, options: [Emergency, Planned]}
+      - {id: stay, number: E, label: Expected days in hospital}
+      - {id: icu_days, number: F, label: Of these in the ICU}
+      - {id: room, number: G, label: Room type}
+
+  # Every line needs an answer. The chart can show an illness, but never that there is none.
+  - title: Past illnesses, with the month and year
+    fields:
+      - {id: diabetes, number: D.i, label: Diabetes}
+      - {id: heart, number: D.ii, label: Heart disease}
+      - {id: hypertension, number: D.iii, label: Hypertension}
+      - {id: lipids, number: D.iv, label: High cholesterol or lipids}
+      - {id: arthritis, number: D.v, label: Osteoarthritis}
+      - {id: lungs, number: D.vi, label: "Asthma, COPD or bronchitis"}
+      - {id: cancer, number: D.vii, label: Cancer}
+      - {id: addiction, number: D.viii, label: Alcohol or drug abuse}
+      - id: hiv
+        number: D.ix
+        label: HIV or a sexually transmitted disease
+        hint: AuthPilot never fills this in. It needs the patient's written consent.
+      - {id: other_illness, number: D.x, label: Any other illness, kind: long}
+
+  - title: Expected costs in rupees
+    fields:
+      - {id: room_cost, number: H, label: "Room, nursing and diet per day", kind: money}
+      - {id: test_cost, number: I, label: Investigations and diagnostics, kind: money}
+      - {id: icu_cost, number: J, label: ICU, kind: money}
+      - {id: theatre_cost, number: K, label: Operation theatre, kind: money}
+      - {id: fees, number: L, label: "Surgeon, anaesthetist and consultation", kind: money}
+      - {id: medicine_cost, number: M, label: "Medicines, consumables and implants", kind: money}
+      - {id: other_cost, number: "N", label: Other expenses, kind: money, only_if: there are any}
+      - {id: package_cost, number: O, label: All-inclusive package, kind: money, only_if: the hospital has one}
+      - {id: total, number: P, label: Total, kind: money}
+
+  - title: Declaration of the doctor
+    fields:
+      - {id: qualification, number: b, label: Qualification of the doctor}
+      - {id: registration, number: c, label: Registration number with state code}

@@ -7,6 +7,7 @@ from redis import Redis
 
 from authpilot.agent.graph import PriorAuthAgent
 from authpilot.cache import SemanticCache
+from authpilot.cashless import CashlessDesk, FormSpec
 from authpilot.codes import CodeBook, load_hcpcs
 from authpilot.config import Settings
 from authpilot.fhir.record import BundleRecordSource, HapiRecordSource, RecordSource
@@ -51,12 +52,19 @@ def build_model(settings: Settings) -> ChatModel:
     return RoutedModel({Tier.SMALL: model, Tier.LARGE: large}, load_routes(settings.routing_path))
 
 
-def build_records(settings: Settings) -> RecordSource:
+def _open_charts(settings: Settings) -> RecordSource:
     if settings.fhir_base_url:
-        source = HapiRecordSource(settings.fhir_base_url)
-    else:
-        source = BundleRecordSource(settings.patients_dir)
-    return RedactedRecords(source, Redactor())
+        return HapiRecordSource(settings.fhir_base_url)
+    return BundleRecordSource(settings.patients_dir)
+
+
+def build_records(settings: Settings) -> RecordSource:
+    return RedactedRecords(_open_charts(settings), Redactor())
+
+
+def build_desk(settings: Settings) -> CashlessDesk:
+    """Reads the charts with the identifiers, so nothing that it returns may go to a model."""
+    return CashlessDesk(_open_charts(settings), FormSpec.load(settings.cashless_path))
 
 
 def build_rag(settings: Settings) -> RAGPipeline:

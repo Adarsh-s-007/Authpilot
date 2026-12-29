@@ -1028,6 +1028,126 @@ next to it.
 The new server settings answer as well as the old ones: on the 44 development cases with criteria all
 requirements are right, F1 is 0.92 instead of 0.93, and the difference is one case.
 
+## India: a second country
+
+AuthPilot now also answers for **Ayushman Bharat PM-JAY**, the government's health insurance. India
+calls the step "pre-authorization", and the hospital's desk sends it before a planned operation.
+
+**Why PM-JAY and not a private insurer.** From private insurers, a short search found the papers that a
+cashless request needs, but no medical criteria for each operation. For PM-JAY the National Health
+Authority publishes three kinds of documents, and together they are enough for all three steps:
+
+| Document | What AuthPilot takes from it |
+|---|---|
+| Benefit package user guidelines 2.2 | Whether a specialty needs pre-authorization |
+| Benefit package list of 2022 | Whether a code exists, and its specialty. 1,890 codes |
+| Treatment guidelines 1.1, one per operation | The papers and the questions for each code, and the typical signs |
+
+The treatment guidelines cover six operations: knee and hip replacement, gallbladder removal, cataract,
+inguinal hernia and kidney stones (PCNL). For other codes the answer is only whether approval is needed.
+
+- **Code reads the documents.** They are tables and short numbered lists, so no layout model is
+  needed. A table with an unexpected number of columns is an error, not a guess.
+- **Code picks the criteria.** A guideline prints which papers and questions belong to which code. So nothing
+  is searched, and the model only compares one of them at a time with the chart.
+- **What is left out:** papers and questions for the claim after the operation.
+- **A question whose expected answer is "no"**, such as "Cholecystectomy done in the past?", is shown only
+  if the chart says yes.
+- **Code compares ages and eyesight.** The model took 6/6 for worse than 6/9.
+- **Not found is an answer here too.** The guidelines give no rule for Infectious Diseases, and SU093A is in
+  a treatment guideline of 2020 but no longer in the list of 2022.
+- **Every answer says that states can change the rules**, because they can.
+- **A date is read as the country writes it.** 05/01/2027 is January 5 for PM-JAY and May 1 for an American
+  payer.
+- **The draft fits India.** It leaves out the American identifiers and lists what the desk still has to add,
+  such as the patient's PM-JAY ID.
+- **Aadhaar, PAN, ABHA and PM-JAY numbers, Indian phone numbers and PIN codes are hidden** before a text
+  reaches the model. The new patterns change none of the 31,265 texts in the American charts.
+
+**The American answers cannot have changed through the search.** The Indian rows are found by code only and
+have no vectors, as Cigna's. The 2,890 American pieces are the same before and after.
+
+**The source is the State Health Agency of Uttarakhand.** The national website asks programs to stay away, so
+AuthPilot does. The state's site is slow and may not answer everywhere. So these eight documents are optional:
+if the site does not answer, `authpilot fetch` says so and goes on, and only the Indian answers are missing.
+
+**29 cases with made-up patients**, in `evals/golden/cases-pmjay.yaml`. The first 21 were used to
+write the prompts. The other 8 were written after that and run once:
+
+| | 21 development cases | 8 new cases, first run |
+|---|---:|---:|
+| Is pre-authorization needed? | 21 of 21 | 8 of 8 |
+| Papers and questions found | 85 of 85 | 36 of 36 |
+| Right verdict on them | 84 | 33 |
+| Wrongly "met" | 0 | 1 |
+
+The first run on the 21 cases had 82 right verdicts. **Two of the three new mistakes were at the exact
+limit.** The model called a stone of 20 mm "over 20 mm", and could not say whether 6/9 is below 6/9. Code
+now compares these numbers too, so the 8 cases are no longer unseen. The third mistake is small: an eye
+measurement planned for next week was "not met" instead of "missing".
+
+These cases are easier than real ones. The same person wrote them and the code, the patients are made up,
+and nobody has reviewed the labels.
+
+## The cashless form of India's private insurers
+
+Private insurers in India publish no criteria for each operation, so there is nothing to check a chart
+against. But before a cashless stay, every hospital sends them the same form: "Request for cashless
+hospitalisation for health insurance policy, Part C (Revised)". The regulator IRDAI fixed it for all insurers
+and TPAs in circular IRDA/HLT/REG/CIR/86/05/2019 of May 27, 2019, and encourages them to take it
+electronically. AuthPilot now fills it in from the chart. The copies of four TPAs have the same fields as the
+regulator's.
+
+- **The model only points.** It answers two questions with labels: which condition is the treatment for, and
+  which visits, tests and treatments are about it? Code copies the text, sorts it into the fields, counts the
+  age and the days, and looks up the past illnesses by their ICD-10 codes. The source is under each field.
+- **What the model leaves out is shown.** The page lists visits, tests and treatments that are in the chart but
+  not on the form, because the person who checks the form cannot see a gap.
+- **An illness that is not in the chart is never "No".** The line stays open, and staff ask the patient. A wrong
+  "No" about an earlier illness can cost the patient the claim.
+- **HIV is left out everywhere.** The form asks about it, but the HIV and AIDS Act of 2017 wants the patient's
+  written consent before anyone passes it on. Such entries are found by code and by words, and removed before the
+  model reads the chart and again before the form is filled in. The line on the form only says that consent is
+  needed. An unusual wording can still slip through, so a person has to read the notes on the form.
+- **This is the one place with the real name, phone and address.** The model reads the chart without them, as
+  always. Code adds them in the last step, after the model has finished. The audit log records that a form was
+  made, for which patient number, and nothing that is in it.
+- **What staff type stays in their browser.** Costs, room, policy number and doctor are not in the chart. The
+  page remembers only the hospital's own details for the next form.
+- **The declarations are not included.** Patient, doctor and hospital sign them on the insurer's own copy. Our form
+  has the fields in our own short words, and prints on two pages.
+- **30 insurers are known by name**, old and new names. "Manipal Cigna" is not Cigna: the longer name wins.
+
+**20 cases with made-up patients**, in `evals/golden/cashless.yaml`, with other illnesses, other visits and old
+operations in the chart. The first 12 were used to write the prompts. The other 8 were written after that and run
+once:
+
+| | 12 development cases | 8 new cases, first run |
+|---|---:|---:|
+| Chart entries in the right field | 39 of 40 | 28 of 28 |
+| Entries that do not belong there | 0 | 0 |
+| Checked fields that are right | 42 of 42 | 33 of 34 |
+
+The one wrong field was the tick for surgery: code did not know "total replacement of the right knee". It does now.
+
+**One question for everything did not work.** The first prompt asked for four lists at once, and the second for one
+label per entry. They got 8 and 6 of the 12 forms right, and put old operations such as an appendix on the form for
+a knee. Two short questions one after the other got 11.
+
+**A simple rule is not enough.** Taking the newest condition and everything since it began finds 62 of the 68
+entries, and adds 6 wrong ones.
+
+**The same chart now gives the same form on every day.** A second try with another date missed a test that the
+first had found, because each entry's text said how long ago it was. That part is no longer sent to the model. The
+final version, on all 20 cases, finds 66 of the 68 entries, adds none that do not belong there, and has all 76 checked
+fields right. The two that it misses are a normal liver test before a gallbladder removal and an aspirin tablet
+before a heart stent. Both are in the list of entries that are not on the form. The report is in
+`evals/baselines/cashless.json`.
+
+These cases are easier than real ones, as for PM-JAY: the same person wrote them and the code, and nobody has
+reviewed them. The circular is from 2019. In 2024 the regulator replaced many older circulars with a new one, and
+we did not find out if this one is among them. Insurers still offer the form on their websites.
+
 # Open points
 
 - **The labels need an independent reviewer**, someone who works with prior authorization. Start with
@@ -1045,6 +1165,11 @@ requirements are right, F1 is 0.92 instead of 0.93, and the difference is one ca
   because the time is spent on several short model calls.
 - **The two models are not compared on held-out cases.** The small model may look better than it is.
   With both recorded, `authpilot bench --split heldout` scores them. Do not pick the routing by it.
+- **India needs a reviewer and newer documents.** Nobody has reviewed the 29 cases in `cases-pmjay.yaml`. The
+  treatment guidelines are from 2020, the user guidelines from 2021 and the package list from 2022. There
+  may be newer ones. A person at a hospital's PM-JAY desk could say.
+- **The cashless form needs a look from a hospital's insurance desk.** Someone who sends these forms every day could
+  say if the picked entries are the right ones, and if the form has changed since 2019.
 - **Some names stay in charts.** About one in twenty names of people who are not the patient is missed in the
   tests, and nobody has measured it on real notes.
 - **Cigna's coverage policies are missing.** AuthPilot answers for Cigna only whether authorization is

@@ -1,0 +1,412 @@
+# Golden set for India's public insurance PM-JAY (Ayushman Bharat).
+#
+# LABEL STATUS: taken from the user guidelines, the package list of 2022 and six treatment guidelines.
+# Nobody has reviewed these cases yet. Set `reviewed_by` once you have checked a case against the
+# source. The fields are explained at the top of cases.yaml.
+#
+# The cases tagged `unseen` were written after the prompts were final, and were not used to change them.
+#
+# A question whose expected answer is "No", such as "Cholecystectomy done in the past?", is expected
+# in the answer only if the chart says yes.
+
+x-request: &pmjay {payer: pmjay, lob: public}
+
+cases:
+  - id: pmjay-01-knee
+    request: {<<: *pmjay, code: SB039A, procedure: Primary total knee replacement, patient_id: "2001"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2001-visit]}
+        - {text: "PM-JAY: X-ray or CT of the knee", verdict: met, evidence: [Procedure/2001-xray]}
+        - {text: "PM-JAY: over 55 for primary osteoarthritis", verdict: met, evidence: [Patient/pt-2001]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2001-oa]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 30, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 112, anchor: SB039A}
+        - {doc: pmjay/knee-replacement, version: "1.1", anchor: "X-ray / CT of Knee"}
+  - id: pmjay-02-knee-too-young
+    note: The X-ray is only planned, and the patient is 48.
+    request: {<<: *pmjay, code: SB039A, procedure: Primary total knee replacement, patient_id: "2002"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2002-visit]}
+        - {text: "PM-JAY: X-ray or CT of the knee", verdict: missing_evidence}
+        - {text: "PM-JAY: over 55 for primary osteoarthritis", verdict: not_met, evidence: [Patient/pt-2002]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2002-oa]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 30, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 112, anchor: SB039A}
+        - {doc: pmjay/knee-replacement, version: "1.1", anchor: "X-ray / CT of Knee"}
+  - id: pmjay-03-knee-revision
+    request: {<<: *pmjay, code: SB039B, procedure: Revision total knee replacement, patient_id: "2003"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2003-visit]}
+        - {text: "PM-JAY: X-ray or CT of the knee", verdict: met, evidence: [Procedure/2003-xray]}
+        - {text: "PM-JAY: X-ray before the operation shows the implant", verdict: met, evidence: [Procedure/2003-xray]}
+        - {text: "PM-JAY: implant on the X-ray before a revision", verdict: met, evidence: [Procedure/2003-xray]}
+        - {text: "PM-JAY: over 55 for primary osteoarthritis", verdict: met, evidence: [Patient/pt-2003], optional: true}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Procedure/2003-visit], optional: true}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 30, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 112, anchor: SB039B}
+        - {doc: pmjay/knee-replacement, version: "1.1", anchor: "shows implant"}
+  - id: pmjay-04-knee-rheumatoid
+    note: The patient is 45, but the age rule is only for primary osteoarthritis.
+    request: {<<: *pmjay, code: SB039A, procedure: Primary total knee replacement, patient_id: "2004"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2004-visit]}
+        - {text: "PM-JAY: X-ray or CT of the knee", verdict: met, evidence: [Procedure/2004-xray]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2004-ra]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 30, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 112, anchor: SB039A}
+        - {doc: pmjay/knee-replacement, version: "1.1", anchor: "X-ray / CT of Knee"}
+  - id: pmjay-05-gallstones
+    request: {<<: *pmjay, code: SG039C, procedure: Laparoscopic cholecystectomy, patient_id: "2005"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2005-visit]}
+        - {text: "PM-JAY: ultrasound of the upper abdomen", verdict: met, evidence: [Procedure/2005-usg]}
+        - {text: "PM-JAY: liver function test", verdict: met, evidence: [Observation/2005-bilirubin]}
+        - {text: "PM-JAY: gallstones on the ultrasound", verdict: met, evidence: [Procedure/2005-usg]}
+        - {text: "PM-JAY: pain in the right or middle upper abdomen", verdict: met, evidence: [Procedure/2005-visit]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2005-stones]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 131, anchor: SG039C}
+        - {doc: pmjay/cholecystectomy, version: "1.1", anchor: "LFT (Liver function test)"}
+  - id: pmjay-06-gallstones-no-liver-test
+    request: {<<: *pmjay, code: SG039A, procedure: Open cholecystectomy, patient_id: "2006"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2006-visit]}
+        - {text: "PM-JAY: ultrasound of the upper abdomen", verdict: met, evidence: [Procedure/2006-usg]}
+        - {text: "PM-JAY: liver function test", verdict: missing_evidence}
+        - {text: "PM-JAY: gallstones on the ultrasound", verdict: met, evidence: [Procedure/2006-usg]}
+        - {text: "PM-JAY: pain in the right or middle upper abdomen", verdict: met, evidence: [Procedure/2006-visit]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2006-stones]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 131, anchor: SG039A}
+        - {doc: pmjay/cholecystectomy, version: "1.1", anchor: "LFT (Liver function test)"}
+  - id: pmjay-07-no-gallstones
+    request: {<<: *pmjay, code: SG039C, procedure: Laparoscopic cholecystectomy, patient_id: "2007"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2007-visit]}
+        - {text: "PM-JAY: ultrasound of the upper abdomen", verdict: met, evidence: [Procedure/2007-usg]}
+        - {text: "PM-JAY: liver function test", verdict: met, evidence: [Observation/2007-bilirubin]}
+        - {text: "PM-JAY: gallstones on the ultrasound", verdict: not_met, evidence: [Procedure/2007-usg]}
+        - {text: "PM-JAY: pain in the right or middle upper abdomen", verdict: met, evidence: [Procedure/2007-visit]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Procedure/2007-visit], optional: true}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 131, anchor: SG039C}
+        - {doc: pmjay/cholecystectomy, version: "1.1", anchor: "LFT (Liver function test)"}
+  - id: pmjay-08-gall-bladder-removed-before
+    request: {<<: *pmjay, code: SG039A, procedure: Open cholecystectomy, patient_id: "2008"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2008-visit]}
+        - {text: "PM-JAY: ultrasound of the upper abdomen", verdict: met, evidence: [Procedure/2008-usg]}
+        - {text: "PM-JAY: liver function test", verdict: met, evidence: [Observation/2008-bilirubin]}
+        - {text: "PM-JAY: gallstones on the ultrasound", verdict: not_met, evidence: [Procedure/2008-usg]}
+        - {text: "PM-JAY: pain in the right or middle upper abdomen", verdict: met, evidence: [Procedure/2008-visit]}
+        - {text: "PM-JAY: gall bladder not removed before", verdict: not_met, evidence: [Procedure/2008-old]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Procedure/2008-visit], optional: true}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 131, anchor: SG039A}
+        - {doc: pmjay/cholecystectomy, version: "1.1", anchor: "LFT (Liver function test)"}
+  - id: pmjay-09-cataract
+    note: The left eye was operated on in 2024. The rule is about the same eye.
+    request: {<<: *pmjay, code: SE020A, procedure: Cataract surgery by phacoemulsification of the right eye, patient_id: "2009"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2009-visit]}
+        - {text: "PM-JAY: ocular biometry", verdict: met, evidence: [Procedure/2009-biometry]}
+        - {text: "PM-JAY: slit lamp examination", verdict: met, evidence: [Procedure/2009-slit]}
+        - {text: "PM-JAY: photograph of the eye and the face", verdict: met, evidence: [Procedure/2009-photo]}
+        - {text: "PM-JAY: blood pressure and blood sugar", verdict: met, evidence: [Observation/2009-bp, Observation/2009-sugar]}
+        - {text: "PM-JAY: best corrected eyesight below 6/9", verdict: met, evidence: [Observation/2009-bcva]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2009-cataract]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 29, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 124, anchor: SE020A}
+        - {doc: pmjay/cataract, version: "1.1", anchor: "Slit lamp examination"}
+  - id: pmjay-10-cataract-papers-missing
+    request: {<<: *pmjay, code: SE020B, procedure: Small incision cataract surgery of the left eye, patient_id: "2010"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2010-visit]}
+        - {text: "PM-JAY: ocular biometry", verdict: met, evidence: [Procedure/2010-biometry]}
+        - {text: "PM-JAY: slit lamp examination", verdict: met, evidence: [Procedure/2010-slit]}
+        - {text: "PM-JAY: photograph of the eye and the face", verdict: missing_evidence}
+        - {text: "PM-JAY: blood pressure and blood sugar", verdict: missing_evidence}
+        - {text: "PM-JAY: best corrected eyesight below 6/9", verdict: met, evidence: [Observation/2010-bcva]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2010-cataract]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 29, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 124, anchor: SE020B}
+        - {doc: pmjay/cataract, version: "1.1", anchor: "Slit lamp examination"}
+  - id: pmjay-11-cataract-good-eyesight
+    request: {<<: *pmjay, code: SE020A, procedure: Cataract surgery by phacoemulsification of the left eye, patient_id: "2011"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2011-visit]}
+        - {text: "PM-JAY: ocular biometry", verdict: met, evidence: [Procedure/2011-biometry]}
+        - {text: "PM-JAY: slit lamp examination", verdict: met, evidence: [Procedure/2011-slit]}
+        - {text: "PM-JAY: photograph of the eye and the face", verdict: met, evidence: [Procedure/2011-photo]}
+        - {text: "PM-JAY: blood pressure and blood sugar", verdict: met, evidence: [Observation/2011-bp, Observation/2011-sugar]}
+        - {text: "PM-JAY: best corrected eyesight below 6/9", verdict: not_met, evidence: [Observation/2011-bcva]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2011-cataract], optional: true}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 29, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 124, anchor: SE020A}
+        - {doc: pmjay/cataract, version: "1.1", anchor: "Slit lamp examination"}
+  - id: pmjay-12-cataract-same-eye
+    request: {<<: *pmjay, code: SE020A, procedure: Cataract surgery by phacoemulsification of the right eye, patient_id: "2012"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2012-visit]}
+        - {text: "PM-JAY: ocular biometry", verdict: met, evidence: [Procedure/2012-biometry]}
+        - {text: "PM-JAY: slit lamp examination", verdict: met, evidence: [Procedure/2012-slit]}
+        - {text: "PM-JAY: photograph of the eye and the face", verdict: met, evidence: [Procedure/2012-photo]}
+        - {text: "PM-JAY: blood pressure and blood sugar", verdict: met, evidence: [Observation/2012-bp, Observation/2012-sugar]}
+        - {text: "PM-JAY: best corrected eyesight below 6/9", verdict: met, evidence: [Observation/2012-bcva]}
+        - {text: "PM-JAY: same eye not operated on before", verdict: not_met, evidence: [Procedure/2012-old]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: not_met, evidence: [Procedure/2012-slit], optional: true}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 29, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 124, anchor: SE020A}
+        - {doc: pmjay/cataract, version: "1.1", anchor: "Slit lamp examination"}
+  - id: pmjay-13-hernia
+    request: {<<: *pmjay, code: SG050B, procedure: Laparoscopic inguinal hernia repair, patient_id: "2013"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2013-visit]}
+        - {text: "PM-JAY: photograph of the hernia", verdict: met, evidence: [Procedure/2013-photo]}
+        - {text: "PM-JAY: bulge beside the pubic bone", verdict: met, evidence: [Procedure/2013-visit]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2013-hernia]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 132, anchor: SG050B}
+        - {doc: pmjay/inguinal-hernia, version: "1.1", anchor: "Photograph showing hernia"}
+  - id: pmjay-14-hernia-same-side
+    request: {<<: *pmjay, code: SG050A, procedure: Open inguinal hernia repair, patient_id: "2014"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2014-visit]}
+        - {text: "PM-JAY: photograph of the hernia", verdict: missing_evidence}
+        - {text: "PM-JAY: bulge beside the pubic bone", verdict: met, evidence: [Procedure/2014-visit]}
+        - {text: "PM-JAY: same side not operated on before", verdict: not_met, evidence: [Procedure/2014-old]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2014-hernia]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 132, anchor: SG050A}
+        - {doc: pmjay/inguinal-hernia, version: "1.1", anchor: "Photograph showing hernia"}
+  - id: pmjay-15-kidney-stone
+    request: {<<: *pmjay, code: SU007A, procedure: Percutaneous nephrolithotomy, patient_id: "2015"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2015-visit]}
+        - {text: "PM-JAY: IVP or CT of the kidneys", verdict: met, evidence: [Procedure/2015-ncct]}
+        - {text: "PM-JAY: kidney stone over 20 mm", verdict: met, evidence: [Procedure/2015-ncct]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Procedure/2015-visit]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 34, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 164, anchor: SU007A}
+        - {doc: pmjay/pcnl, version: "1.1", anchor: "renal stone >20 mm"}
+  - id: pmjay-16-small-kidney-stone
+    request: {<<: *pmjay, code: SU007A, procedure: Percutaneous nephrolithotomy, patient_id: "2016"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2016-visit]}
+        - {text: "PM-JAY: IVP or CT of the kidneys", verdict: met, evidence: [Procedure/2016-ncct]}
+        - {text: "PM-JAY: kidney stone over 20 mm", verdict: not_met, evidence: [Procedure/2016-ncct]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Procedure/2016-visit]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 34, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 164, anchor: SU007A}
+        - {doc: pmjay/pcnl, version: "1.1", anchor: "renal stone >20 mm"}
+  - id: pmjay-17-hip-with-mri-only
+    note: An MRI is not the X-ray or CT that the guideline asks for.
+    request: {<<: *pmjay, code: SB038B, procedure: Cementless total hip replacement, patient_id: "2017"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2017-visit]}
+        - {text: "PM-JAY: X-ray or CT of the hip", verdict: missing_evidence}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2017-avn]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 30, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 112, anchor: SB038B}
+        - {doc: pmjay/hip-replacement, version: "1.1", anchor: "X-ray / CT of Hip"}
+  - id: pmjay-18-chemotherapy
+    request: {<<: *pmjay, code: MO001A, procedure: Chemotherapy with cyclophosphamide and epirubicin}
+    expected:
+      requirement: required
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 27, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 47, anchor: MO001A}
+  - id: pmjay-19-dengue
+    note: Medical packages need it only for a longer stay.
+    request: {<<: *pmjay, code: MG004A, procedure: Treatment of dengue fever}
+    expected:
+      requirement: conditional
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 25, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 19, anchor: MG004A}
+  - id: pmjay-20-infectious-disease
+    note: The user guidelines have no rule for this specialty.
+    request: {<<: *pmjay, code: ID001A, procedure: Screening test for COVID-19}
+    expected:
+      requirement: not_found
+      sources:
+        - {doc: pmjay/packages, version: "2022", page: 9, anchor: ID001A}
+  - id: pmjay-21-code-left-the-list
+    note: The guideline of 2020 names this code, but the list of 2022 does not.
+    request: {<<: *pmjay, code: SU093A, procedure: PCNL follow-up}
+    expected:
+      requirement: not_found
+
+  # ===== Written after the prompts were final ===============================================
+  - id: pmjay-22-hip
+    tags: [unseen]
+    request: {<<: *pmjay, code: SB038C, procedure: Hybrid total hip replacement, patient_id: "2018"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2018-visit]}
+        - {text: "PM-JAY: X-ray or CT of the hip", verdict: met, evidence: [Procedure/2018-xray]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2018-oa]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 30, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 112, anchor: SB038C}
+        - {doc: pmjay/hip-replacement, version: "1.1", anchor: "X-ray / CT of Hip"}
+  - id: pmjay-23-knee-without-notes
+    note: The only visit is a vaccination.
+    tags: [unseen]
+    request: {<<: *pmjay, code: SB039A, procedure: Primary total knee replacement, patient_id: "2019"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: missing_evidence}
+        - {text: "PM-JAY: X-ray or CT of the knee", verdict: met, evidence: [Procedure/2019-ct]}
+        - {text: "PM-JAY: over 55 for primary osteoarthritis", verdict: met, evidence: [Patient/pt-2019]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2019-oa]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 30, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 112, anchor: SB039A}
+        - {doc: pmjay/knee-replacement, version: "1.1", anchor: "X-ray / CT of Knee"}
+  - id: pmjay-24-pain-elsewhere
+    tags: [unseen]
+    request: {<<: *pmjay, code: SG039C, procedure: Laparoscopic cholecystectomy, patient_id: "2020"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2020-visit]}
+        - {text: "PM-JAY: ultrasound of the upper abdomen", verdict: met, evidence: [Procedure/2020-usg]}
+        - {text: "PM-JAY: liver function test", verdict: missing_evidence}
+        - {text: "PM-JAY: gallstones on the ultrasound", verdict: not_met, evidence: [Procedure/2020-usg]}
+        - {text: "PM-JAY: pain in the right or middle upper abdomen", verdict: not_met, evidence: [Procedure/2020-visit]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: not_met, evidence: [Procedure/2020-usg], optional: true}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 131, anchor: SG039C}
+        - {doc: pmjay/cholecystectomy, version: "1.1", anchor: "LFT (Liver function test)"}
+  - id: pmjay-25-cataract-no-biometry
+    tags: [unseen]
+    request: {<<: *pmjay, code: SE020B, procedure: Small incision cataract surgery of the right eye, patient_id: "2021"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2021-visit]}
+        - {text: "PM-JAY: ocular biometry", verdict: missing_evidence}
+        - {text: "PM-JAY: slit lamp examination", verdict: met, evidence: [Procedure/2021-slit]}
+        - {text: "PM-JAY: photograph of the eye and the face", verdict: met, evidence: [Procedure/2021-photo]}
+        - {text: "PM-JAY: blood pressure and blood sugar", verdict: met, evidence: [Observation/2021-bp, Observation/2021-sugar]}
+        - {text: "PM-JAY: best corrected eyesight below 6/9", verdict: met, evidence: [Observation/2021-bcva]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2021-cataract]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 29, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 124, anchor: SE020B}
+        - {doc: pmjay/cataract, version: "1.1", anchor: "Slit lamp examination"}
+  - id: pmjay-26-cataract-exactly-6-9
+    tags: [unseen]
+    request: {<<: *pmjay, code: SE020A, procedure: Cataract surgery by phacoemulsification of the left eye, patient_id: "2022"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2022-visit]}
+        - {text: "PM-JAY: ocular biometry", verdict: met, evidence: [Procedure/2022-biometry]}
+        - {text: "PM-JAY: slit lamp examination", verdict: met, evidence: [Procedure/2022-slit]}
+        - {text: "PM-JAY: photograph of the eye and the face", verdict: met, evidence: [Procedure/2022-photo]}
+        - {text: "PM-JAY: blood pressure and blood sugar", verdict: met, evidence: [Observation/2022-bp, Observation/2022-sugar]}
+        - {text: "PM-JAY: best corrected eyesight below 6/9", verdict: not_met, evidence: [Observation/2022-bcva]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2022-cataract], optional: true}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 29, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 124, anchor: SE020A}
+        - {doc: pmjay/cataract, version: "1.1", anchor: "Slit lamp examination"}
+  - id: pmjay-27-hernia-other-side
+    note: The left side was operated on in 2015. The rule is about the same side.
+    tags: [unseen]
+    request: {<<: *pmjay, code: SG050A, procedure: Open repair of the right inguinal hernia, patient_id: "2023"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2023-visit]}
+        - {text: "PM-JAY: photograph of the hernia", verdict: met, evidence: [Procedure/2023-photo]}
+        - {text: "PM-JAY: bulge beside the pubic bone", verdict: met, evidence: [Procedure/2023-visit]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Condition/2023-hernia]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 26, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 132, anchor: SG050A}
+        - {doc: pmjay/inguinal-hernia, version: "1.1", anchor: "Photograph showing hernia"}
+  - id: pmjay-28-stone-exactly-20-mm
+    tags: [unseen]
+    request: {<<: *pmjay, code: SU007A, procedure: Percutaneous nephrolithotomy, patient_id: "2024"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2024-visit]}
+        - {text: "PM-JAY: IVP or CT of the kidneys", verdict: met, evidence: [Procedure/2024-ivp]}
+        - {text: "PM-JAY: kidney stone over 20 mm", verdict: not_met, evidence: [Procedure/2024-ivp]}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Procedure/2024-visit]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 34, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 164, anchor: SU007A}
+        - {doc: pmjay/pcnl, version: "1.1", anchor: "renal stone >20 mm"}
+  - id: pmjay-29-stone-on-ultrasound
+    tags: [unseen]
+    request: {<<: *pmjay, code: SU007A, procedure: Percutaneous nephrolithotomy, patient_id: "2025"}
+    expected:
+      requirement: required
+      criteria:
+        - {text: "PM-JAY: clinical notes", verdict: met, evidence: [Procedure/2025-visit]}
+        - {text: "PM-JAY: IVP or CT of the kidneys", verdict: missing_evidence}
+        - {text: "PM-JAY: kidney stone over 20 mm", verdict: missing_evidence, optional: true}
+        - {text: "PM-JAY: typical diagnoses and signs", verdict: met, evidence: [Procedure/2025-visit]}
+      sources:
+        - {doc: pmjay/user-guidelines, version: "2.2", page: 34, anchor: "Mandatory for all packages"}
+        - {doc: pmjay/packages, version: "2022", page: 164, anchor: SU007A}
+        - {doc: pmjay/pcnl, version: "1.1", anchor: "renal stone >20 mm"}

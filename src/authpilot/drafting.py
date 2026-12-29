@@ -19,6 +19,7 @@ from authpilot.schemas import (
     CheckResult,
     CriterionResult,
     Diagnosis,
+    LineOfBusiness,
     PARequest,
     PolicyCitation,
     RequirementStatus,
@@ -34,6 +35,21 @@ _PLACE_OF_SERVICE = (
 )
 # An outpatient hospital can be 19 or 22, so staff choose that one.
 _PLACES = {"ambulatory surgery center": "24", "home": "12", "office": "11", "inpatient": "21"}
+
+_FOR_US_PAYERS = [
+    "Member ID and plan",
+    "Ordering and performing provider, with NPI",
+    "Service type code (X12 1365)",
+    "Priority. It is set to normal.",
+]
+# What PM-JAY's system asks for besides the documents. See chapter 4 of its user guidelines.
+_FOR_PMJAY = [
+    "PM-JAY ID of the patient",
+    "Hospital, and that it is empanelled for this specialty",
+    "Treating doctor: name, registration number, qualification and phone number",
+    "Stratification and implant, if the package has them",
+    "The files themselves. AuthPilot only sees that the chart mentions them.",
+]
 
 _VERDICTS = {
     Verdict.MET: "Met",
@@ -64,13 +80,9 @@ def draft_request(
     created = created or datetime.now(UTC)
     cited = {reference for item in check.criteria for reference in item.evidence}
     diagnoses = _relevant_diagnoses(record, cited)
-    to_complete = [
-        "Member ID and plan",
-        "Ordering and performing provider, with NPI",
-        "Service type code (X12 1365)",
-        "Priority. It is set to normal.",
-    ]
-    if site not in _PLACES:
+    in_india = check.request.lob is LineOfBusiness.PUBLIC
+    to_complete = list(_FOR_PMJAY if in_india else _FOR_US_PAYERS)
+    if site not in _PLACES and not in_india:
         to_complete.append("Place of service")
     if not diagnoses:
         to_complete.append("Diagnosis (ICD-10). The chart has no active coded one.")
@@ -115,11 +127,16 @@ def _bundle(
         "beneficiary": {"reference": reference_of(patient)},
         "payor": [{"reference": "Organization/insurer"}],
     }
-    item = {
+    in_india = request.lob is LineOfBusiness.PUBLIC
+    # Codes from the American standard for claims mean nothing to PM-JAY.
+    american = {
         "extension": [
             _coded_extension("serviceItemRequestType", "1525", "HS", "Health Services Review"),
             _coded_extension("certificationType", "1322", "I", "Initial"),
-        ],
+        ]
+    }
+    item = {
+        **({} if in_india else american),
         "sequence": 1,
         "productOrService": {
             "coding": [{"system": code.system.uri, "code": code.code}],
@@ -137,7 +154,7 @@ def _bundle(
         "id": "request",
         "identifier": [identifier],
         "status": "draft",  # PAS requires `active`, which a person sets when submitting
-        "type": _concept("claim-type", "professional"),
+        "type": _concept("claim-type", "institutional" if in_india else "professional"),
         "use": "preauthorization",
         "patient": {"reference": reference_of(patient)},
         "created": created.isoformat(timespec="seconds"),
@@ -157,7 +174,9 @@ def _bundle(
         "supportingInfo": [
             {
                 "sequence": number,
-                "category": {
+                "category": _concept("claiminformationcategory", "info")
+                if in_india
+                else {
                     "coding": [
                         {
                             "system": f"{_PAS}/CodeSystem/PASTempCodes",

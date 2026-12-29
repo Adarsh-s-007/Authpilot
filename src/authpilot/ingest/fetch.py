@@ -1,8 +1,10 @@
 """Download policy documents and pin them by hash in the corpus lock file."""
 
 import hashlib
+import io
 import json
 import time
+import zipfile
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +27,31 @@ def content_digest(doc: SourceDocument, body: bytes) -> str:
     return hashlib.sha256(body).hexdigest()
 
 
+class WrongContentError(ValueError):
+    """The site answered with something else, such as a page that says "access denied"."""
+
+
+def _download(client: httpx.Client, doc: SourceDocument, archives: dict[str, bytes]) -> bytes:
+    url = doc.policy.source_url
+    body = archives.get(url)
+    if body is None:
+        response = client.get(url)
+        response.raise_for_status()
+        body = response.content
+    if doc.member and not body.startswith(b"PK"):
+        raise WrongContentError(f"{doc.key}: {url} did not return an archive")
+    if doc.is_pdf and not doc.member and not body.startswith(b"%PDF"):
+        raise WrongContentError(f"{doc.key}: {url} did not return a PDF")
+    if not doc.member:
+        return body
+    archives[url] = body
+    with zipfile.ZipFile(io.BytesIO(body)) as archive:
+        inside = [name for name in archive.namelist() if name.split("/")[-1] == doc.member]
+        if len(inside) != 1:
+            raise ValueError(f"{doc.key}: {url} holds {len(inside)} files named {doc.member!r}")
+        return archive.read(inside[0])
+
+
 def fetch_corpus(
     manifest: Manifest,
     raw_dir: Path,
@@ -45,17 +72,25 @@ def fetch_corpus(
     )
     lock = read_lock(lock_path)
     changed: list[str] = []
+    archives: dict[str, bytes] = {}  # one archive can hold several documents
+    silent: set[str] = set()  # payers whose site did not answer, so that nobody waits for it again
     for doc in manifest.documents:
         path = doc.raw_path(raw_dir)
         if path.exists() and not force:
             body = path.read_bytes()
         else:
+            if doc.policy.payer in silent:
+                log(f"skip   {doc.key}")
+                continue
             log(f"fetch  {doc.key}")
-            response = client.get(doc.policy.source_url)
-            response.raise_for_status()
-            body = response.content
-            if doc.is_pdf and not body.startswith(b"%PDF"):
-                raise ValueError(f"{doc.key}: {doc.policy.source_url} did not return a PDF")
+            try:
+                body = _download(client, doc, archives)
+            except (httpx.HTTPError, WrongContentError) as error:
+                if not doc.optional:
+                    raise
+                silent.add(doc.policy.payer)
+                log(f"skip   {doc.key}: {type(error).__name__}. Try again later.")
+                continue
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body)
             time.sleep(delay_s)

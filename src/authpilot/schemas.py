@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 class LineOfBusiness(StrEnum):
     COMMERCIAL = "commercial"
     MEDICARE = "medicare"
+    PUBLIC = "public"  # a government scheme outside the US
+    PRIVATE = "private"  # an insurer in India whose rules are not known, only its form
 
 
 class DocKind(StrEnum):
@@ -16,6 +18,7 @@ class DocKind(StrEnum):
     MEDICAL_POLICY = "medical_policy"  # clinical criteria for a procedure
     IMAGING_GUIDELINE = "imaging_guideline"
     NCD = "ncd"  # CMS National Coverage Determination
+    TREATMENT_GUIDELINE = "treatment_guideline"  # the documents and findings a request needs
 
 
 class PolicyVersion(BaseModel):
@@ -55,7 +58,7 @@ class Chunk(BaseModel):
     # Every page the text comes from. A rule and its codes can be printed on different pages.
     pages: list[int] = Field(default_factory=list)
     text: str
-    codes: list[str] = Field(default_factory=list, description="CPT and HCPCS codes")
+    codes: list[str] = Field(default_factory=list, description="Procedure codes")
     diagnoses: list[str] = Field(default_factory=list, description="ICD-10 codes in a list rule")
     # A policy's table of covered codes, used to pick the policy and never shown as an excerpt.
     code_table: bool = False
@@ -64,6 +67,8 @@ class Chunk(BaseModel):
     # Holds codes and dates but no words, so only a lookup by code finds it. In the word search, a
     # few thousand such rows would change how much every other word counts, for all payers.
     lookup_only: bool = False
+    # Links the codes of a specialty to the rule for it, if the payer prints them apart.
+    specialty: str | None = None
     content_hash: str
 
     @property

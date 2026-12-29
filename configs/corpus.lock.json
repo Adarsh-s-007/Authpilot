@@ -83,6 +83,54 @@
     "retrieved_at": "2026-12-22T05:00:22+00:00",
     "source_url": "https://api.coverage.cms.gov/v1/data/ncd?ncdid=245&ncdver=3"
   },
+  "pmjay/cataract@1.1": {
+    "sha256": "4020ace50e1d324ad3c3054069add1e373613d6d1c1ff66dc98fc4f076faf612",
+    "bytes": 522185,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/STAND_TREAT/1st-set-of-STG.zip"
+  },
+  "pmjay/cholecystectomy@1.1": {
+    "sha256": "33f0581b5b6fbd5c9fce14c63df17f31a2649f8c9b325f00f867973716f3aacc",
+    "bytes": 197148,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/STAND_TREAT/2nd-set-of-10-STGs.zip"
+  },
+  "pmjay/hip-replacement@1.1": {
+    "sha256": "ec94ab22e06981d6487e008f43b597bf4373d0d8d2862cd465a302312ab42401",
+    "bytes": 177398,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/STAND_TREAT/2nd-set-of-10-STGs.zip"
+  },
+  "pmjay/inguinal-hernia@1.1": {
+    "sha256": "aa7b5b3d87445f85d3acda6ef589d6f27deccddc75b0effb0b00ae11262df536",
+    "bytes": 177530,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/STAND_TREAT/2nd-set-of-10-STGs.zip"
+  },
+  "pmjay/knee-replacement@1.1": {
+    "sha256": "c5f88eff71fce50b947155ec47ae2506cdb2f611cf027aa3f0cba0775a7cd23f",
+    "bytes": 170250,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/STAND_TREAT/1st-set-of-STG.zip"
+  },
+  "pmjay/packages@2022": {
+    "sha256": "2b9b1be3bf6ca1d7a393740fcf4d9f709661c848533687e821ebc9665c251550",
+    "bytes": 2421160,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/HBP/HBP%202022%20..pdf"
+  },
+  "pmjay/pcnl@1.1": {
+    "sha256": "38acaaf5093063906ac90022f47b4632f9b65c17c4c775cbfd87ae3e701a61c5",
+    "bytes": 183622,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/STAND_TREAT/2nd-set-of-10-STGs.zip"
+  },
+  "pmjay/user-guidelines@2.2": {
+    "sha256": "9bd399d781f57d7ae0009aa157697f78ca8a0b7507dc895d1eb56962fd1eaf61",
+    "bytes": 7345416,
+    "retrieved_at": "2026-12-29T18:09:21+00:00",
+    "source_url": "https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads/HBP/HBP-2.2-manual.pdf"
+  },
   "uhc/bariatric-surgery@2026T0362SS": {
     "sha256": "896f8a1c14bba1f06b37673aff90a595e8de45ae75f596992c2609e231c1816e",
     "bytes": 1031252,

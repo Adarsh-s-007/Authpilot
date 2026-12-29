@@ -8,6 +8,7 @@ import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
+from enum import Enum, auto
 
 from authpilot.schemas import Chunk
 
@@ -81,6 +82,18 @@ _NECESSARY_WHEN = re.compile(r"[^.]*\b(?:is|are) medically necessary (?:when|if)
 _DEFINED_IN = re.compile(r"\bdefined in\b[^()]*\(([A-Z]{2,}-\d+(?:\.\d+)?)\)")
 
 
+class Asks(Enum):
+    """What a treatment guideline wants to know, if the statement comes from one."""
+
+    DOCUMENT = auto()  # is this document in the chart?
+    YES = auto()  # a question whose expected answer is yes
+    NO = auto()
+    POINTERS = auto()  # typical diagnoses and signs
+
+
+_EXPECTED_ANSWER = re.compile(r" ?[–-]? ?(?:Yes|No)\b[^?]*$")
+
+
 @dataclass
 class Statement:
     text: str
@@ -92,6 +105,7 @@ class Statement:
     bullet: str = ""  # the mark, if it is a bullet inside a table cell
     # From a section that says what is not covered. Reported only if it excludes the patient.
     is_aside: bool = False
+    asks: Asks | None = None
 
     @property
     def context(self) -> list[str]:
@@ -168,6 +182,10 @@ class Statement:
     @property
     def claim(self) -> str:
         """What the chart has to show, without the connector that joins it to the next item."""
+        if self.asks in (Asks.YES, Asks.NO):
+            return _EXPECTED_ANSWER.sub("", self.text)
+        if self.asks:
+            return self.render()
         if self.names_procedures:
             return self.text
         if self.is_indication and not self.children:
@@ -222,7 +240,7 @@ def read_sections(
     for parts in _by_section(chunk for chunk in chunks if not _EXPLAINS.match(chunk.section)):
         found = [
             paragraph
-            for paragraph in _paragraphs(parts)
+            for paragraph in read_paragraphs(parts)
             if _applies(paragraph.text, on)
             and _covers_age(paragraph, age)
             and not _PUBLISHED_ELSEWHERE.search(paragraph.render())
@@ -300,7 +318,7 @@ def _by_section(chunks: Iterable[Chunk]) -> list[list[Chunk]]:
     ]
 
 
-def _paragraphs(chunks: list[Chunk]) -> list[Statement]:
+def read_paragraphs(chunks: list[Chunk]) -> list[Statement]:
     paragraphs: dict[str, Statement] = {}
     for chunk in chunks:
         path: list[Statement] = []  # the open paragraph and list items

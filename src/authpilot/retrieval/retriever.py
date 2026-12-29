@@ -70,6 +70,15 @@ class Retriever:
         policies = replace(self._scope(request), kinds=CRITERIA_KINDS)
         # Payers print the codes a policy covers. If no policy prints this one, search them all.
         covering = self.index.find(replace(policies, code=request.code, code_table=True))
+        guidelines = {
+            chunk.policy.doc_id
+            for chunk in covering
+            if chunk.policy.kind is DocKind.TREATMENT_GUIDELINE
+        }
+        if guidelines:  # short, and written for exactly these codes, so nothing is left out
+            whole = replace(policies, doc_ids=tuple(sorted(guidelines)), code_table=False)
+            chunks = self.index.find(whole)
+            return Retrieval(results=[RetrievedChunk(chunk=chunk, score=1.0) for chunk in chunks])
         policies = replace(
             policies,
             doc_ids=tuple(sorted({chunk.policy.doc_id for chunk in covering})),
@@ -138,6 +147,9 @@ class Retriever:
             return Retrieval(results=results, facts=facts)
 
         facts = [f"{_place(row)} names code {request.code}." for row in rows]
+        for specialty in dict.fromkeys(row.specialty for row in rows if row.specialty):
+            rules = self.index.find(replace(in_list, specialty=specialty))
+            rows += [rule for rule in rules if not rule.codes]
         diagnosis_listed = {}
         for row in list({row.group: row for row in rows if row.group}.values()):
             same_row = self.index.find(replace(in_list, groups=(row.group,)))

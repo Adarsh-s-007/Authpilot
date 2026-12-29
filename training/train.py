@@ -15,8 +15,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from measure import score
 from torch.utils.data import DataLoader
+
+from measure import score
 
 # Otherwise transformers asks the hub for faster code at every step, and would run what it gets.
 os.environ["USE_HUB_KERNELS"] = "NO"

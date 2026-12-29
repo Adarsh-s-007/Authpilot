@@ -35,7 +35,7 @@ def build_bundle(number: str, spec: dict) -> dict:
             "name": [{"family": "Synthetic", "given": [f"Patient {number}"]}],
             "gender": spec["gender"],
             "birthDate": str(spec["born"]),
-            "address": [{"state": spec["state"], "country": "US"}],
+            "address": [{"state": spec["state"], "country": spec.get("country", "US")}],
         }
     ]
     for key, item in spec.get("conditions", {}).items():

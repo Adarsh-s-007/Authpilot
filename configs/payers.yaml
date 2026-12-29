@@ -12,6 +12,44 @@ payers:
     lob: medicare
     name: Medicare
     aliases: [Medicare, Original Medicare, Traditional Medicare, CMS]
+  - payer: pmjay
+    lob: public
+    name: Ayushman Bharat PM-JAY (India)
+    aliases: [PM-JAY, PMJAY, PM JAY, Ayushman Bharat, Ayushman card]
+
+# Insurers in India whose rules AuthPilot does not have. It fills in the cashless form for them, which
+# is the same for all: see cashless-form.yaml. Some have changed their name, so both are here.
+cashless:
+  - {payer: star-health, name: Star Health, aliases: [Star Health]}
+  - {payer: hdfc-ergo, name: HDFC ERGO, aliases: [HDFC ERGO, HDFC]}
+  - {payer: icici-lombard, name: ICICI Lombard, aliases: [ICICI Lombard, ICICI]}
+  - {payer: niva-bupa, name: Niva Bupa, aliases: [Niva Bupa, Max Bupa]}
+  - {payer: care-health, name: Care Health, aliases: [Care Health, Care Insurance, Religare Health]}
+  - {payer: aditya-birla, name: Aditya Birla Health, aliases: [Aditya Birla]}
+  - {payer: manipal-cigna, name: ManipalCigna, aliases: [ManipalCigna, Manipal Cigna]}
+  - {payer: galaxy-health, name: Galaxy Health, aliases: [Galaxy Health]}
+  - {payer: bajaj, name: Bajaj General, aliases: [Bajaj General, Bajaj Allianz, Bajaj]}
+  - {payer: tata-aig, name: Tata AIG, aliases: [Tata AIG]}
+  - {payer: sbi-general, name: SBI General, aliases: [SBI General, SBI]}
+  - {payer: reliance, name: Reliance General, aliases: [Reliance General, Reliance, IndusInd General]}
+  - {payer: go-digit, name: Go Digit, aliases: [Go Digit, Digit Insurance]}
+  - {payer: acko, name: ACKO, aliases: [ACKO]}
+  - {payer: zurich-kotak, name: Zurich Kotak, aliases: [Zurich Kotak, Kotak]}
+  - {payer: cholamandalam, name: Cholamandalam MS, aliases: [Cholamandalam, Chola MS]}
+  - {payer: generali, name: Generali Central, aliases: [Generali Central, Future Generali]}
+  - {payer: iffco-tokio, name: IFFCO Tokio, aliases: [IFFCO Tokio, IFFCO]}
+  - {payer: liberty, name: Liberty General, aliases: [Liberty General]}
+  - {payer: magma, name: Magma General, aliases: [Magma General, Magma HDI]}
+  - {payer: navi, name: Navi General, aliases: [Navi General, Navi]}
+  - {payer: raheja-qbe, name: Raheja QBE, aliases: [Raheja QBE]}
+  - {payer: royal-sundaram, name: Royal Sundaram, aliases: [Royal Sundaram]}
+  - {payer: shriram, name: Shriram General, aliases: [Shriram General]}
+  - {payer: universal-sompo, name: Universal Sompo, aliases: [Universal Sompo]}
+  - {payer: zuno, name: Zuno General, aliases: [Zuno, Edelweiss General]}
+  - {payer: new-india, name: New India Assurance, aliases: [New India Assurance, New India]}
+  - {payer: national, name: National Insurance, aliases: [National Insurance]}
+  - {payer: oriental, name: Oriental Insurance, aliases: [Oriental Insurance]}
+  - {payer: united-india, name: United India Insurance, aliases: [United India]}
 
 # Plans that contain a name from above but follow other policies. Guessing would give an answer from
 # the wrong policy, so AuthPilot says that it does not have them.
@@ -24,3 +62,6 @@ not_covered:
   - UHC Community Plan
   - UnitedHealthcare Dual Complete
   - UHC Dual Complete
+  - Aarogyasri
+  - CGHS
+  - ECHS

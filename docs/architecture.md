@@ -56,6 +56,15 @@ flowchart TD
 | 8. Check each criterion | The model points at chart entries. Code compares dates, lengths and measurements, also in the explanation | Yes |
 | 9. Draft the request | A FHIR bundle, and a list of what is missing | No |
 
+**Private insurers in India** publish no criteria, but share one form for a cashless stay. For them the
+path is shorter:
+
+| Step | What does it | Uses a model |
+|---|---|---|
+| Read the request, read the chart | The same as steps 1 and 3 | Yes, for the request |
+| Pick the entries | Which condition is the treatment for, and which visits, tests and treatments are about it? | Yes, and it answers only with labels |
+| Fill in the form | Code copies the entries into the fields, and counts age and days. It reads the real chart, with name, phone and address | No, the model has finished |
+
 A request with a form instead of a sentence starts at step 2. A question without a patient ends after
 step 5, because there is no chart to check.
 
@@ -75,14 +84,16 @@ A prompt can be ignored by a model, so these are not left to one:
 6. An explanation with a number or a date that the chart does not hold is replaced by what the chart
    says.
 7. If a request cannot be written to the audit log, no answer is given.
+8. On the cashless form, an illness that is not in the chart stays open. It is never "No".
+9. Entries about HIV and sexually transmitted diseases reach neither the model nor the form.
 
 ## Parts
 
 | Folder | What is in it |
 |---|---|
-| `src/authpilot/ingest/` | Download and verify the policies, read PDFs and web pages into sections, split them into chunks, index them |
+| `src/authpilot/ingest/` | Download and verify the policies, read PDFs and web pages into sections, split them into chunks, index them. `pmjay.py` reads the documents of India's PM-JAY |
 | `src/authpilot/retrieval/` | The code lookup, dense and keyword search, the reranker, and the list of abbreviations |
-| `src/authpilot/agent/` | The nine steps, the parser for the payers' rules, and the comparisons in code |
+| `src/authpilot/agent/` | The nine steps, the parser for the payers' rules, the criteria from India's treatment guidelines, the entries for the cashless form, and the comparisons in code |
 | `src/authpilot/tools/` | Four MCP servers: `fhir`, `policy-search`, `code-lookup`, `request-drafter` |
 | `src/authpilot/fhir/` | Reading charts, and making the synthetic patients |
 | `src/authpilot/guardrails/` | Removing identifiers with rules and a small trained model, and cutting out instructions hidden in charts and policies |
@@ -93,6 +104,7 @@ A prompt can be ignored by a model, so these are not left to one:
 | `src/authpilot/web/` | The page for staff: one HTML file, one script and one style sheet, without a framework |
 | `src/authpilot/api.py`, `cli.py` | The API, which also serves the page, and the command line |
 | `src/authpilot/cache.py`, `routing.py`, `drafting.py` | The answer cache, which model does which task, and the draft |
+| `src/authpilot/cashless.py` | The cashless form, filled in from the picked entries |
 
 ## Settings
 
@@ -107,6 +119,7 @@ Everything that changes without a change in the code is in `configs/`:
 | `gateway.yaml` | Model servers, fallback, cache and limits of the gateway |
 | `budgets.yaml` | Model tokens per team and day |
 | `costs.yaml` | Estimated prices and measured speeds of the models |
+| `cashless-form.yaml` | The fields of the cashless form of India's insurers, in our own short words |
 | `gate.yaml` | How much worse a change may make the answers |
 
 Addresses, keys and passwords are in `.env`, which Git ignores.

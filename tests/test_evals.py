@@ -163,7 +163,10 @@ def test_bootstrap_interval_is_repeatable_and_contains_the_mean():
     assert metrics.bootstrap_interval(values) == (low, high)
 
 
-@pytest.fixture(scope="module", params=["cases.yaml", "cases-heldout.yaml", "cases-cigna.yaml"])
+CASE_FILES = ["cases.yaml", "cases-heldout.yaml", "cases-cigna.yaml", "cases-pmjay.yaml"]
+
+
+@pytest.fixture(scope="module", params=CASE_FILES)
 def golden(request, tmp_path_factory):
     folder = tmp_path_factory.mktemp("patients")
     write_patient_bundles(GOLDEN / "patients.yaml", folder)

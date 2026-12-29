@@ -11,6 +11,7 @@ The last two add a note for the person who reviews the answer. The model is aske
 descriptions mean the same thing, such as "breast cancer" and "a cancer diagnosis".
 """
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -49,6 +50,10 @@ from authpilot.schemas import (
 )
 
 CHECK_WITH_PAYER = "No in-force policy text settles this. Check with the payer."
+
+# "Mandatory for all packages for progressive extension of ... stay" is about longer stays only.
+_SPECIALTY_RULE = re.compile(r"Pre-authorization: Mandatory for all packages( for .+)?")
+_SPECIALTY_REMARKS = re.compile(r"Pre-authorization remarks: (.+)")
 
 SAME_THING = """\
 You compare two short descriptions from a prior authorization request. Answer yes if the first is \
@@ -101,6 +106,8 @@ class RequirementChecker:
             return not_found(" ".join(retrieval.facts)), [], Usage()
         if not named:
             return self._find_exclusion(request, rows)
+        if named[0].specialty:
+            return (*_by_specialty(request, named[0], rows), Usage())
         usage = Usage()
         decisions = []
         for row in named:
@@ -199,6 +206,28 @@ def not_found(reason: str = "") -> RequirementAnswer:
         rationale=f"{reason} {CHECK_WITH_PAYER}".strip(),
         citations=[],
     )
+
+
+def _by_specialty(
+    request: PARequest, listed: Chunk, rows: Sequence[Chunk]
+) -> tuple[RequirementAnswer, list[str]]:
+    """PM-JAY lists the codes in one document and rules on whole specialties in another."""
+    named = f"{listed.policy.title}, version {listed.policy.version}, {listed.locator}"
+    rules = [(row, found) for row in rows if (found := _SPECIALTY_RULE.search(row.text))]
+    if not rules:
+        reason = f"{named}, names code {request.code}, but no rule for its specialty was found."
+        return not_found(reason), []
+    row, found = rules[0]
+    answer = RequirementAnswer(
+        status=RequirementStatus.CONDITIONAL if found[1] else RequirementStatus.REQUIRED,
+        rationale=f'{_place(row)} says "{found[0].strip()}". {named}, names code {request.code}.',
+        citations=[PolicyCitation.of(row), PolicyCitation.of(listed)],
+    )
+    notes = ["States can change the rules of PM-JAY. Check those of your State Health Agency."]
+    remarks = _SPECIALTY_REMARKS.search(row.text)
+    if remarks and remarks[1].strip(" .") != "Nil":
+        notes.append(f'The user guidelines also say: "{remarks[1].strip()}"')
+    return answer, notes
 
 
 def _by_date(row: Chunk, dates: Dates, request: PARequest) -> Decision:

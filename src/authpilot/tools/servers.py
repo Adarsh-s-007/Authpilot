@@ -132,9 +132,10 @@ def code_lookup_server(codes: CodeBook) -> MCPServer:
     @server.tool()
     def find_code(
         procedure: Annotated[str, Field(description='Everyday name, such as "lumbar MRI"')],
+        payer: Annotated[str | None, Field(description="PM-JAY has codes of its own")] = None,
     ) -> CodeAnswer:
         """Find the code of a procedure. Only an exact name counts."""
-        return CodeAnswer(info=codes.find(procedure))
+        return CodeAnswer(info=codes.find(procedure, payer))
 
     return server
 

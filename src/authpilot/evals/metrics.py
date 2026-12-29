@@ -183,6 +183,18 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, flo
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
+def share(count: int, total: int) -> dict:
+    """A share with its 95% confidence interval, as the reports show it."""
+    if not total:
+        return {"value": None, "n": 0}
+    low, high = wilson_interval(count, total)
+    return {
+        "value": round(count / total, 4),
+        "ci95": [round(low, 4), round(high, 4)],
+        "n": total,
+    }
+
+
 def percentile(values: Sequence[float], q: float) -> float:
     """Nearest-rank percentile."""
     ordered = sorted(values)

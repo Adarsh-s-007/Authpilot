@@ -69,9 +69,18 @@ _PATTERNS = {
         rf"\b(\d+(?:,? {_WORD}){{1,6}}),? [A-Z]{{2}},? \d{{5}}\b",
         rf"\b(?:[Ll]ives|[Rr]esides|[Hh]ome visit|[Aa]ddress)(?: at|:)? (\d+(?: {_WORD}){{1,4}})",
         r"\b[A-Z]{2},? (\d{5}(?:-\d{4})?)\b",
+        r"\b(?i:pin(?: ?code)?)[ :-]{1,3}(\d{3} ?\d{3})\b",  # India's postal code
     ],
+    "PHONE": [r"(?<![\w-])((?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5})\b"],
     "BIRTH DATE": [rf"\b(?:DOB|[Dd]ate of birth|[Bb]orn(?: on)?):? ({_DAY})"],
     "ID": [
+        # India: Aadhaar, the tax number PAN, the health account ABHA and the card of PM-JAY.
+        r"(?i:\baadhaa?r|\buidai)[\w. ]{0,12}[ #:-]{1,3}(\d{4}[ -]?\d{4}[ -]?\d{4})\b",
+        r"\b([2-9]\d{3}([ -])\d{4}\2\d{4})\b(?![ -]?\d)",
+        r"\b([A-Z]{5}\d{4}[A-Z])\b",
+        r"\b(\d{2}-\d{4}-\d{4}-\d{4})\b",
+        r"(?i:\b(?:pm-?jay|ayushman(?: bharat)?|abha|ration) (?:card|id|number)(?: (?:no|number))?)"
+        r"\.?[ #:]{1,3}((?=[\w-]*\d)[\w-]{6,})",
         r"\b(?:MRN|[Mm]edical record(?: number)?|[Mm]ember(?: ID)?|[Pp]olicy(?: number)?|"
         r"[Ss]ubscriber(?: ID)?|[Aa]ccount(?: number)?|[Ll]icense(?: number)?)"
         r"[ #:]{1,3}((?=[\w-]*\d)[\w-]{5,})",
@@ -116,6 +125,8 @@ _PROCEDURE = re.compile(r"(?:scopic|scopy|tomy|plasty|gram|graphy|itis|osis)\b")
 # What else the language model finds: dates, amounts, places and so on.
 _OTHER_ENTITIES = "CARDINAL DATE EVENT FAC GPE LANGUAGE LAW LOC MONEY NORP ORDINAL ORG PERCENT"
 _OTHER_ENTITIES += " PRODUCT QUANTITY TIME WORK_OF_ART"
+# India's public insurance. Its first two words are also first names.
+_SCHEMES = re.compile(r"\b(?:Ayushman Bharat|Ayushman (?=[Cc]ard)|PM-?JAY)(?: PM-?JAY)?\b", re.I)
 _LABELS = {"PERSON": "NAME", "US_SSN": "SSN", "PHONE_NUMBER": "PHONE", "CREDIT_CARD": "CARD"}
 
 
@@ -280,7 +291,12 @@ class Redactor:
         spans += [
             (*span, "NAME") for span in self._name_finder(text) if _can_be_a_name(text, *span)
         ]
-        return spans
+        schemes = [match.span() for match in _SCHEMES.finditer(text)]
+        return [
+            (start, end, label)
+            for start, end, label in spans
+            if label != "NAME" or not any(a <= start and end <= b for a, b in schemes)
+        ]
 
 
 @dataclass

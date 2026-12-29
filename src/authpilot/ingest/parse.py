@@ -70,7 +70,19 @@ def _digest(path: Path) -> str:
 
 def _parse_layout(doc: SourceDocument, path: Path) -> list[Section]:
     try:
+        if doc.policy.kind is DocKind.TREATMENT_GUIDELINE:
+            from authpilot.ingest.pmjay import parse_guideline
+
+            return parse_guideline(path)
         if doc.policy.kind is DocKind.PA_LIST:
+            if doc.table == "packages":
+                from authpilot.ingest.pmjay import parse_package_list
+
+                return parse_package_list(path)
+            if doc.table == "specialties":
+                from authpilot.ingest.pmjay import parse_user_guidelines
+
+                return parse_user_guidelines(path)
             if doc.table == "dates":
                 from authpilot.ingest.dated_list import parse_dated_list
 

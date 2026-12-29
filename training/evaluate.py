@@ -12,11 +12,11 @@ from functools import cache
 from pathlib import Path
 
 import spacy
-from measure import score
 
 from authpilot.guardrails.name_finder import NameFinder
 from authpilot.guardrails.redaction import LANGUAGE_MODEL, Redactor
 from data import Note, fixed
+from measure import score
 
 RESULTS = Path(__file__).with_name("results")
 

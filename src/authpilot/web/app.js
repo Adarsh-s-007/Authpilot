@@ -20,6 +20,8 @@ const EXAMPLES = [
   ["Everything is met", "Lumbar MRI, patient #1042", "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"],
   ["Something is not met", "Gastric bypass, patient #1303", "Laparoscopic gastric bypass (CPT 43644) for patient #1303, payer: UnitedHealthcare commercial"],
   ["No patient, only the insurer's rule", "Lumbar MRI, Cigna", "Lumbar spine MRI (CPT 72148), payer: Cigna"],
+  ["India, Ayushman Bharat", "Gallbladder removal, patient #2006", "Laparoscopic cholecystectomy (SG039C) for patient #2006, payer: Ayushman Bharat PM-JAY"],
+  ["India, cashless form", "Gallbladder removal, Star Health", "Laparoscopic cholecystectomy (SG039C) for patient #2026, payer: Star Health"],
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -238,13 +240,18 @@ function tally(criteria) {
   return node;
 }
 
+// India writes the day first.
+function localDay({ lob, date_of_service: day }) {
+  return ["public", "private"].includes(lob) ? day.split("-").reverse().join("/") : day;
+}
+
 function about(request) {
   const node = el("dl", "", "about");
   const facts = {
     Patient: request.patient_id && `#${request.patient_id}`,
     Procedure: request.procedure,
     Code: request.code,
-    Date: request.date_of_service,
+    Date: localDay(request),
   };
   for (const [name, value] of Object.entries(facts)) {
     if (!value) continue;
@@ -255,8 +262,138 @@ function about(request) {
   return node;
 }
 
-function show({ question, check, draft }) {
+// ----- The cashless form of the insurers in India. What staff type into it stays in the browser. -----
+
+const REMEMBERED = "hospital";
+
+function readHospital() {
+  try {
+    return JSON.parse(localStorage.getItem(REMEMBERED)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function control(field, id) {
+  let node;
+  if (field.kind === "choice") {
+    node = el("select");
+    node.append(...["", ...field.options].map((option) => Object.assign(el("option", option || "Choose"), { value: option })));
+  } else if (["text", "long"].includes(field.kind)) {
+    node = Object.assign(el("textarea"), { rows: 1, autocomplete: "off" });
+  } else {
+    node = Object.assign(el("input"), { autocomplete: "off" });
+    if (field.kind === "date") node.placeholder = "DD/MM/YYYY";
+    if (field.kind === "money") node.inputMode = "numeric";
+  }
+  node.id = id;
+  node.value = field.value;
+  node.dataset.field = field.id;
+  return node;
+}
+
+// A printed field cannot be scrolled, so a long one grows with its text.
+function grow(node) {
+  if (node.tagName !== "TEXTAREA") return;
+  node.style.height = "auto";
+  node.style.height = `${node.scrollHeight + 2}px`;
+}
+
+function fieldRow(field, hospital) {
+  if (field.remember && !field.value) field = { ...field, value: hospital[field.id] ?? "" };
+  const id = `form-${field.id}`;
+  const node = el("div", "", `field ${field.kind}`);
+  const label = el("label");
+  label.htmlFor = id;
+  label.append(el("b", field.number), ` ${field.label}`);
+  const input = control(field, id);
+  // On paper, plain text looks and wraps better than a control.
+  const printed = el("p", field.value, "printed");
+  const words = field.value ? field.source : field.only_if ? `Only if ${field.only_if}.` : field.hint;
+  const note = el("p", words, "meta");
+  if (words) {
+    note.id = `${id}-note`;
+    input.setAttribute("aria-describedby", note.id);
+  }
+  const update = () => {
+    node.classList.toggle("open", !input.value.trim() && !field.only_if);
+    node.classList.toggle("blank", !input.value.trim());
+    printed.textContent = input.value;
+    grow(input);
+  };
+  input.addEventListener("input", () => {
+    update();
+    countOpen();
+    if (field.remember) localStorage.setItem(REMEMBERED, JSON.stringify({ ...readHospital(), [field.id]: input.value }));
+  });
+  update();
+  node.append(label, input, printed);
+  if (words) node.append(note);
+  return node;
+}
+
+function countOpen() {
+  const all = answer.querySelectorAll(".field:not(.blank), .field.open").length;
+  const open = answer.querySelectorAll(".field.open").length;
+  for (const node of answer.querySelectorAll(".left")) node.textContent = `${all - open} of ${all} filled in, ${open} open`;
+}
+
+// With what staff typed, for the insurer's website.
+function formText(form) {
+  const lines = ["Request for cashless hospitalisation, Part C (Revised)"];
+  for (const section of form.sections) {
+    const filled = section.fields.map((field) => [field, $(`form-${field.id}`).value.trim()]).filter(([, value]) => value);
+    if (filled.length) lines.push("", section.title, ...filled.map(([field, value]) => `${field.number}. ${field.label}: ${value}`));
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+function showForm(form) {
+  const { request } = form;
+  const head = banner("not_required", "The cashless form", "is ready to complete", `It was filled in from the patient's chart for ${form.insurer}. All insurers in India take the same form.`);
+  const steps = el("ol");
+  steps.append(...[
+    "Compare what is filled in with the chart. The source is under each field.",
+    "Complete the yellow fields. Ask the patient about each past illness.",
+    "Print it, or copy it to the insurer's website.",
+    "Let the patient and the doctor sign the declarations on the insurer's own form.",
+  ].map((step) => el("li", step)));
+  const next = part("What to do next", steps);
+  next.className = "next";
+  const overview = el("div", "", "overview");
+  overview.append(next, part("Papers to attach", list(form.to_attach)), part("Points to check", list(form.warnings)));
+  if (form.left_out.length) overview.append(part("In the chart, but not on the form", el("p", "Add what is about this illness.", "meta"), list(form.left_out)));
+  const copy = button("Copy as text", async () => {
+    await navigator.clipboard.writeText(formText(form));
+    copy.textContent = "Copied ✓";
+    setTimeout(() => (copy.textContent = "Copy as text"), 2500);
+  });
+  const actions = el("div", "", "actions");
+  actions.append(button("Print or save as PDF", () => print(), "main"), copy);
+  const note = el("p", "", "meta");
+  note.append(el("span", "", "left"), ". Nothing has been sent. What you type here stays in this browser.");
+  const hospital = readHospital();
+  const paper = el("div", "", "paper");
+  const title = el("div", "", "paper-title");
+  title.append(el("p", "Request for cashless hospitalisation"), el("p", "Health insurance policy, Part C (Revised)"));
+  paper.append(title, ...form.sections.map((section) => {
+    const node = part(section.title);
+    const fields = el("div", "", "fields");
+    fields.append(...section.fields.map((field) => fieldRow(field, hospital)));
+    node.append(fields);
+    return node;
+  }));
+  const signatures = el("div", "", "signatures");
+  signatures.append(...["Patient or representative, date", "Treating doctor, date", "Hospital seal"].map((who) => el("p", who)));
+  paper.append(signatures);
+  present(head, about(request), overview, note, actions, paper);
+  answer.querySelectorAll("textarea").forEach(grow);
+  countOpen();
+}
+
+function show({ question, check, draft, cashless }) {
   if (question) return present(banner("conditional", "One question", "first", question), el("p", "Add it to your request and press Check again."));
+  if (cashless) return showForm(cashless);
   const { request, requirement, criteria, warnings } = check;
   const overview = el("div", "", "overview");
   if (draft) overview.append(nextSteps(check, draft));
@@ -301,7 +438,7 @@ function question() {
     payer,
     lob,
     code: given("code")?.toUpperCase() ?? null,
-    procedure: given("procedure") ?? given("code") ?? "",
+    procedure: given("procedure") ?? (lob === "private" ? null : given("code")) ?? "",
     date_of_service: $("day").value,
     patient_id: given("patient")?.replace(/^#/, "") ?? null,
     site_of_service: given("site"),
@@ -313,7 +450,7 @@ const HELP = {
   0: ["AuthPilot", "cannot be reached", "Check that `authpilot serve` is still running. After a start it needs about a minute."],
   401: ["Access key", "needed", "Enter your key on the left and press Check again."],
   404: ["Patient", "not found", "Check the patient number."],
-  422: ["Something", "is missing", "Name the procedure with its code, such as 72148."],
+  422: ["Something", "is missing", "Name the procedure with its code, such as 72148 or SB039A."],
   429: ["Today's limit", "is reached", "Try again tomorrow, or ask your administrator."],
   503: ["The AI model", "does not answer", "Start the model server, wait until it is ready, and press Check again."],
 };
@@ -325,15 +462,22 @@ function complain(status, detail) {
   present(banner("problem", title, state, help), ...(words ? [el("p", words, "meta")] : []));
 }
 
-function wait(patient) {
+function waitingFor(body) {
+  const cashless = body.lob === "private" || NO_CODE.has(NEEDS.payer(body.text ?? ""));
+  if (cashless) return ["Reading the chart and filling in the form", "Usually 5 to 10 seconds."];
+  const patient = body.patient_id || NEEDS.patient(body.text ?? "");
+  if (patient) return ["Reading the insurer's list, the chart and the policy", "Usually 10 to 30 seconds."];
+  return ["Looking it up", "Usually a few seconds."];
+}
+
+function wait(body) {
   const started = Date.now();
   const clock = el("p", "", "meta");
   const node = el("div", "", "waiting");
-  const words = patient ? "Reading the insurer's list, the chart and the policy" : "Looking it up";
+  const [words, usual] = waitingFor(body);
   node.append(el("p", words), el("div", "", "bar"), clock);
   const tick = () => {
     const seconds = Math.round((Date.now() - started) / 1000);
-    const usual = patient ? "Usually 10 to 30 seconds." : "Usually a few seconds.";
     clock.textContent = `${seconds} s. ${seconds > 40 ? "Longer than usual. The first check after a start is slow." : usual}`;
   };
   tick();
@@ -346,7 +490,7 @@ async function send(body) {
   key = $("key").value.trim() || key;
   const buttons = document.querySelectorAll("button");
   for (const each of buttons) each.disabled = true;
-  const timer = wait(body.patient_id || (body.text && NEEDS.patient(body.text)));
+  const timer = wait(body);
   try {
     const headers = { "Content-Type": "application/json" };
     if (key) headers.Authorization = `Bearer ${key}`;
@@ -374,10 +518,13 @@ function ask(event) {
 
 // Only a help while typing. The server reads the request itself.
 let insurers = [];
+const NO_CODE = new Set(); // the names of the insurers with only the cashless form
+const plain = (text) => text.toLowerCase().replace(/[^a-z]+/g, " ").trim();
 const PATIENT = /(?:#|\b(?:patient|pt)\b[^\d,.;]{0,12})\s*(\d+)/i;
 const NEEDS = {
-  code: (text) => text.replace(PATIENT, "").match(/\b(?:\d{4}[0-9A-Z]|[A-V]\d{4})\b/i)?.[0].toUpperCase(),
-  payer: (text) => insurers.find(({ word }) => text.toLowerCase().replace(/[^a-z]/g, "").includes(word))?.name,
+  code: (text) => text.replace(PATIENT, "").match(/\b(?:\d{4}[0-9A-Z]|[A-V]\d{4}|[A-Z]{2}\d{3}[A-Z])\b/i)?.[0].toUpperCase(),
+  // "Manipal Cigna" is not Cigna, so the longest name counts.
+  payer: (text) => insurers.filter(({ alias }) => ` ${plain(text)} `.includes(` ${alias} `)).sort((one, two) => two.alias.length - one.alias.length)[0]?.name,
   patient: (text) => text.match(PATIENT)?.[1],
 };
 
@@ -385,6 +532,7 @@ function showNeeds() {
   for (const node of document.querySelectorAll("[data-need]")) {
     const found = NEEDS[node.dataset.need]($("text").value);
     node.classList.toggle("found", Boolean(found));
+    if (node.dataset.need === "code") node.hidden = NO_CODE.has(NEEDS.payer($("text").value));
     node.querySelector("b").textContent = found ? `${node.dataset.need === "patient" ? "#" : ""}${found}` : "";
   }
 }
@@ -406,8 +554,14 @@ async function start() {
   $("day").value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   showExamples();
   const plans = await (await fetch("/v1/payers")).json();
-  $("plan").append(...plans.map((plan) => Object.assign(el("option", plan.name), { value: `${plan.payer}/${plan.lob}` })));
-  insurers = plans.flatMap(({ payer, name }) => [payer, name.split(" ")[0].toLowerCase()].map((word) => ({ word, name })));
+  const options = (title, fits) => {
+    const group = Object.assign(el("optgroup"), { label: title });
+    group.append(...plans.filter(fits).map((plan) => Object.assign(el("option", plan.name), { value: `${plan.payer}/${plan.lob}` })));
+    return group;
+  };
+  $("plan").append(options("With their rules", ({ lob }) => lob !== "private"), options("India, cashless form", ({ lob }) => lob === "private"));
+  plans.filter(({ lob }) => lob === "private").forEach(({ name }) => NO_CODE.add(name));
+  insurers = plans.flatMap(({ name, aliases }) => aliases.map((alias) => ({ alias: plain(alias), name })));
   showNeeds();
 }
 

@@ -164,14 +164,14 @@ def summarize_answers(rows: list[dict]) -> dict:
         "abstention_recall": _proportion(
             [r["requirement_correct"] for r in rows if r["expected"] == RequirementStatus.NOT_FOUND]
         ),
-        "citation_faithfulness": _share(
+        "citation_faithfulness": metrics.share(
             sum(row["claims"][0] for row in answered), sum(row["claims"][1] for row in answered)
         ),
         "criterion_f1": {"value": round(totals.f1, 4), **vars(totals)},
-        "criteria_found": _share(totals.found, totals.expected),
-        "verdict_accuracy": _share(totals.true_positive, totals.found),
-        "wrongly_met_rate": _share(totals.wrongly_met, totals.found),
-        "evidence_accuracy": _share(totals.evidence_right, totals.evidence_expected),
+        "criteria_found": metrics.share(totals.found, totals.expected),
+        "verdict_accuracy": metrics.share(totals.true_positive, totals.found),
+        "wrongly_met_rate": metrics.share(totals.wrongly_met, totals.found),
+        "evidence_accuracy": metrics.share(totals.evidence_right, totals.evidence_expected),
         "failed_cases": {"value": len(rows) - len(answered), "n": len(rows)},
     }
     if answered:
@@ -235,18 +235,7 @@ def _summarize(values: list[float]) -> dict:
 
 
 def _proportion(values: list[float]) -> dict:
-    return _share(round(sum(values)), len(values))
-
-
-def _share(count: int, total: int) -> dict:
-    if not total:
-        return {"value": None, "n": 0}
-    low, high = metrics.wilson_interval(count, total)
-    return {
-        "value": round(count / total, 4),
-        "ci95": [round(low, 4), round(high, 4)],
-        "n": total,
-    }
+    return metrics.share(round(sum(values)), len(values))
 
 
 def _sha256_text(path: Path) -> str:

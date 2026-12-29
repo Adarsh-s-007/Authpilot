@@ -10,9 +10,17 @@ wants before some procedures. It does three things:
 Every answer names the policy, its version and page, and the chart entry that it rests on. **A person
 reviews and submits every request.** AuthPilot never approves, denies or sends anything.
 
-It knows 20 policy documents in 25 versions. For UnitedHealthcare commercial plans and Medicare it does
-all three steps, and for Cigna commercial plans it answers the first. This is a student project with
-synthetic patients, not for use with real ones.
+It knows 28 policy documents in 33 versions, from two countries:
+
+- **United States:** UnitedHealthcare commercial plans and Medicare with all three steps, and Cigna
+  commercial plans with the first.
+- **India:** Ayushman Bharat PM-JAY, the government's health insurance. It answers the first step for about
+  1,900 treatment codes, and does all three for [six operations](#india).
+
+For 30 private insurers in India, such as Star Health and HDFC ERGO, it
+[fills in the cashless form](#private-insurers-the-cashless-form) from the patient's chart.
+
+This is a student project with synthetic patients, not for use with real ones.
 
 ![The staff page with the answer for a lumbar MRI](docs/images/staff-page.png)
 
@@ -54,6 +62,49 @@ From separate tests:
 
 [The benchmark report](docs/report.md) has all numbers and targets, and how they were measured.
 
+## India
+
+### Government insurance: PM-JAY
+
+> Laparoscopic cholecystectomy (SG039C) for patient #2006, payer: Ayushman Bharat PM-JAY
+
+For a hospital in India, AuthPilot checks a planned operation before the request goes to PM-JAY:
+
+- **Is pre-authorization needed?** It looks up the treatment code in the national package list and the rule
+  of its specialty in the user guidelines.
+- **Are the papers there?** It goes through the documents that the official treatment guideline wants for
+  this code, such as an ultrasound and a liver function test.
+- **Do the answers fit?** It answers the guideline's own questions from the chart, such as "Is the stone
+  larger than 20 mm?".
+- **It drafts the request** and lists what is missing, and what the desk still has to add.
+
+This works for **knee replacement, hip replacement, gallbladder removal, cataract, inguinal hernia and
+kidney stones (PCNL)**. Aadhaar, PAN, ABHA and PM-JAY numbers are hidden before a text reaches the model.
+
+On 8 test cases written after the prompts were final, all 8 answers on pre-authorization are right, all 36
+papers and questions were found, and 33 of the 36 verdicts are right.
+
+### Private insurers: the cashless form
+
+> Laparoscopic cholecystectomy for patient #2026 on 22/12/2026, payer: Star Health
+
+Before a cashless stay, a hospital sends the insurer the same form everywhere in India: the "Request for cashless
+hospitalisation", Part C (Revised), set by the regulator IRDAI. AuthPilot fills in what the chart knows, in a few
+seconds:
+
+- **The illness and its history:** complaint, findings, diagnosis with its ICD-10 code, first consultation, days
+  since it began, and earlier treatment. Only what belongs to this illness is used.
+- **Past illnesses**, such as diabetes since 06/2014. What the chart does not say stays open, so that staff ask the
+  patient.
+- **The source is under each field**, and chart entries that were not used are listed.
+- **Staff complete the rest on the page**, such as the costs and the room, and print it, save it as a PDF or copy it.
+- **HIV is never filled in**, because Indian law wants the patient's written consent first.
+
+![The form, filled in for a synthetic patient](docs/images/cashless-form.png)
+
+On 20 test cases, 66 of the 68 chart entries that belong on the form are in the right field, none was added that does
+not belong there, and all 76 checked fields are right.
+
 ## How it works
 
 ```mermaid
@@ -74,7 +125,8 @@ flowchart LR
 - **Code also checks the model's explanations.** If a number of days or weeks in one does not fit the
   chart, the explanation is left out and the draft says why.
 - **The patient's name, address and ID numbers are removed** before a model sees the chart. Other people's
-  names are found by a small model that was trained for this project, see below.
+  names are found by a small model that was trained for this project, see below. The cashless form needs the
+  patient's name, so code adds it after the model has finished.
 - **Every change is tested.** A pull request that makes the answers worse is
   [blocked](https://github.com/Adarsh-s-007/Authpilot/pull/1).
 
@@ -106,7 +158,7 @@ py -3.11 -m venv $HOME\.venvs\authpilot
 & $HOME\.venvs\authpilot\Scripts\Activate.ps1
 pip install -e ".[dev,ingest]"
 
-authpilot fetch            # download the policies
+authpilot fetch            # download the policies, about 20 minutes because India's site is slow
 authpilot parse            # read them, 10 to 30 minutes, only once
 authpilot index            # split and embed them, about 3 minutes
 authpilot patients build   # make the synthetic patients
@@ -143,6 +195,7 @@ AUTHPILOT_LLM_TEMPERATURE=0
 ```powershell
 authpilot serve            # the staff page: http://127.0.0.1:8000
 authpilot request "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"
+authpilot request "Laparoscopic cholecystectomy for patient #2026, payer: Star Health"
 ```
 
 The page takes a sentence or a form. A full check usually takes about 20 seconds on a laptop. You
@@ -192,6 +245,8 @@ pytest                                          # the tests, no model needed
 authpilot eval                                  # the search, on the development cases
 authpilot eval --layer answer                   # full answers
 authpilot eval --layer answer --split cigna     # Cigna's list
+authpilot eval --layer answer --split pmjay     # India, PM-JAY
+authpilot eval --layer cashless                 # India, the cashless form
 authpilot ablate --split heldout                # what each stage of the search adds
 authpilot ablate --layer answer --split heldout # simple RAG against the agent
 authpilot bench                                 # small against large model
@@ -212,8 +267,10 @@ python training/evaluate.py
 
 AuthPilot is free to use, change and share under the [MIT license](LICENSE).
 
-The license covers this repository, not the policies that AuthPilot downloads. Those are copyrighted and
-contain procedure descriptions that belong to the American Medical Association. They are downloaded to
+The license covers this repository, not the policies that AuthPilot downloads. Those are copyrighted, and
+the American ones contain procedure descriptions that belong to the American Medical Association. The
+Indian ones were written by the National Health Authority and are published by the State Health Agency of
+Uttarakhand. They are downloaded to
 `data/`, which Git ignores, and must not be committed. This repository holds only codes, short search
 phrases, and names of procedures in plain words. The lists of people's names in
 `src/authpilot/guardrails/names` come from the 1990 US census and are in the public domain. The name finder is

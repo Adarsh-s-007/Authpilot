@@ -256,6 +256,41 @@ def reference_of(resource: dict) -> str:
     return f"{resource['resourceType']}/{resource['id']}"
 
 
+def name_of(resource: dict) -> str:
+    """What the entry is, without its code."""
+    concept = resource.get("code") or resource.get("medicationCodeableConcept") or {}
+    names = [coding["display"] for coding in concept.get("coding", []) if "display" in coding]
+    return concept.get("text") or next(iter(names), "unspecified")
+
+
+def codes_of(condition: dict) -> list[str]:
+    """The ICD-10 codes of a condition."""
+    codings = condition.get("code", {}).get("coding", [])
+    return [c["code"] for c in codings if "icd-10" in c.get("system", "") and "code" in c]
+
+
+def day_of(resource: dict) -> date | None:
+    """The day on which it took place or began."""
+    return _span(resource)[0]
+
+
+def last_day_of(resource: dict) -> date | None:
+    """Only if it went on for a while, such as physiotherapy."""
+    return _span(resource)[1]
+
+
+def details_of(resource: dict) -> list[str]:
+    """The result of a test, and the notes."""
+    parts = _values(resource)
+    for component in resource.get("component", []):
+        parts.append(f"{name_of(component)}: {', '.join(_values(component))}")
+    return [*parts, *(note["text"] for note in resource.get("note", []))]
+
+
+def is_active(condition: dict) -> bool:
+    return _status(condition) not in INACTIVE
+
+
 def _when(resource: dict) -> str | None:
     period = resource.get("performedPeriod") or resource.get("effectivePeriod") or {}
     return (

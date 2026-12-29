@@ -15,4 +15,6 @@ Exclusions: small # which rules elsewhere may exclude the patient?
 Denials: small # which entries does a later note contradict?
 Judgement: small # is one criterion met?
 ExclusionCheck: small # does one rule exclude the patient?
+FormReason: small # which condition is the treatment for? For the cashless form
+FormEntries: small # which chart entries are about that condition?
 DraftCheck: large # the single call of Phase 2, kept for comparison

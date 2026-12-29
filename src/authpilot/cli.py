@@ -25,7 +25,9 @@ GOLDEN_CASES = {
     "dev": Path("evals/golden/cases.yaml"),
     "heldout": Path("evals/golden/cases-heldout.yaml"),
     "cigna": Path("evals/golden/cases-cigna.yaml"),
+    "pmjay": Path("evals/golden/cases-pmjay.yaml"),
 }
+GOLDEN_FORMS = Path("evals/golden/cashless.yaml")
 GOLDEN_PATIENTS = Path("evals/golden/patients.yaml")
 BASELINES = Path("evals/baselines")
 SAVED_CALLS = Path("data/bench/calls.jsonl")
@@ -42,6 +44,7 @@ class Layer(StrEnum):
     RETRIEVAL = "retrieval"
     ANSWER = "answer"
     WORDING = "wording"
+    CASHLESS = "cashless"
 
 
 class Pipeline(StrEnum):
@@ -53,6 +56,7 @@ class Split(StrEnum):
     DEV = "dev"
     HELDOUT = "heldout"
     CIGNA = "cigna"
+    PMJAY = "pmjay"
     ALL = "all"
 
     @property
@@ -75,7 +79,8 @@ def fetch(force: Annotated[bool, typer.Option(help="Download again to detect cha
     settings = get_settings()
     manifest = load_manifest(settings.manifest_path)
     changed = fetch_corpus(manifest, settings.raw_dir, settings.lock_path, force=force)
-    typer.echo(f"{len(manifest.documents)} policy versions ready in {settings.raw_dir}")
+    ready = [doc for doc in manifest.documents if doc.raw_path(settings.raw_dir).exists()]
+    typer.echo(f"{len(ready)} policy versions ready in {settings.raw_dir}")
     if force or not settings.hcpcs_path.exists():
         count = fetch_hcpcs(settings.hcpcs_url, settings.hcpcs_path)
         typer.echo(f"{count} HCPCS code names in {settings.hcpcs_path}")
@@ -195,7 +200,7 @@ def draft_from_text(
     import asyncio
     import json
 
-    from authpilot.services import build_agent
+    from authpilot.services import build_agent, build_desk
 
     settings = get_settings()
     with _readable_errors():
@@ -203,6 +208,16 @@ def draft_from_text(
     if result.question:
         typer.echo(result.question)
         raise typer.Exit(2)
+    if picked := result.picked:
+        form = build_desk(settings).fill(picked)
+        folder = output or settings.drafts_dir / f"{picked.request.patient_id}-cashless"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "cashless-form.md").write_text(form.to_text(), encoding="utf-8")
+        typer.echo(form.to_text())
+        if form.left_out:
+            typer.echo(f"In the chart, but not on the form: {'; '.join(form.left_out)}\n")
+        typer.echo(f"Form saved in {folder}. Nothing was submitted.")
+        return
     check = result.check
     if not result.draft:
         typer.echo(f"{check.requirement.status}: {check.requirement.rationale}")
@@ -269,8 +284,8 @@ def evaluate(
     layer: Annotated[
         Layer,
         typer.Option(
-            help="What to score: the search, full `answer`s, or how requests written in words are "
-            "read (`wording`). The last two call the model."
+            help="What to score: the search, full `answer`s, how requests written in words are "
+            "read (`wording`), or the `cashless` form for India. All but the first call the model."
         ),
     ] = Layer.RETRIEVAL,
     split: SplitOption = Split.DEV,
@@ -288,6 +303,8 @@ def evaluate(
     from authpilot.services import build_agent
 
     settings = get_settings()
+    if layer is Layer.CASHLESS:
+        return _score_forms(settings, output or Path("evals/results/cashless.json"))
     cases, rag, chunks = _open_eval(split)
     config = _eval_config(settings, split)
     name = f"{layer}-{split}"
@@ -320,12 +337,36 @@ def evaluate(
         case_files=split.files,
         lock_path=settings.lock_path,
     )
+    _show_summary(name, section["summary"], path)
+
+
+def _show_summary(name: str, summary: dict, path: Path) -> None:
     typer.echo(f"\n{name}")
-    for metric, result in section["summary"].items():
+    for metric, result in summary.items():
         interval = result.get("ci95")
         suffix = f"  95% CI {interval[0]:.2f} to {interval[1]:.2f}" if interval else ""
         typer.echo(f"  {metric:<24}{result['value']!s:>8}{suffix}")
     typer.echo(f"\nReport: {path}")
+
+
+def _score_forms(settings: Settings, path: Path) -> None:
+    from authpilot.evals.cashless import load_cashless_cases, run_cashless
+    from authpilot.evals.run import write_report
+    from authpilot.services import build_desk, build_model, build_records
+
+    cases = load_cashless_cases(GOLDEN_FORMS)
+    with _readable_errors():
+        section = run_cashless(
+            cases, build_model(settings), build_records(settings), build_desk(settings), typer.echo
+        )
+    write_report(
+        path,
+        {"cashless": section},
+        config={"llm": settings.llm_model},
+        case_files=[GOLDEN_FORMS],
+        lock_path=settings.lock_path,
+    )
+    _show_summary("cashless", section["summary"], path)
 
 
 @app.command()

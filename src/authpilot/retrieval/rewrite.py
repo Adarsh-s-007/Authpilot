@@ -13,6 +13,7 @@ class Glossary(BaseModel):
     abbreviations: dict[str, str] = Field(default_factory=dict)
     synonyms: dict[str, str] = Field(default_factory=dict)
     procedures: dict[str, list[str]] = Field(default_factory=dict)
+    packages: dict[str, list[str]] = Field(default_factory=dict)  # PM-JAY's codes
 
     @classmethod
     def load(cls, path: Path) -> "Glossary":
@@ -29,12 +30,12 @@ class Glossary(BaseModel):
         ]
         return ", ".join([text, *dict.fromkeys(added)])
 
-    def code_for(self, procedure: str) -> str | None:
+    def code_for(self, procedure: str, in_india: bool = False) -> str | None:
         """The code of an exactly matching procedure name, if there is one."""
         wanted = _plain(procedure)
         codes = {
             code
-            for code, names in self.procedures.items()
+            for code, names in (self.packages if in_india else self.procedures).items()
             if any(_plain(name) == wanted for name in names)
         }
         return codes.pop() if len(codes) == 1 else None

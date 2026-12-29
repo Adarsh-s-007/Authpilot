@@ -239,6 +239,13 @@ tries with a deliberately bad change:
 - **One payer's criteria.** The scores are for UnitedHealthcare and Medicare. For Cigna only the list was
   added, after the measurements. Its 14 cases are all right, but nobody has reviewed them, and the same
   person wrote the cases and the code.
+- **India is not in these scores.** For India's PM-JAY there are 29 cases of its own, which nobody has reviewed.
+  On the 8 that were not used for tuning, all requirements and 33 of 36 verdicts are right. See
+  [the decisions](decisions.md#india-a-second-country).
+- **The cashless form is not in these scores either.** It has 20 cases of its own, which nobody has reviewed. It finds
+  66 of the 68 chart entries that belong on the form, and all 76 checked fields are right. 12 of the 20 were used
+  to write the prompts. Fields that the chart cannot fill, such as costs, are left to staff and are not counted. See
+  [the decisions](decisions.md#the-cashless-form-of-indias-private-insurers).
 - **The patients are synthetic.** Real charts are longer and messier, and much of them is free text.
 - **Quality depends on the machine.** With the same code and model file, criterion F1 on the development
   cases is 0.93 on the laptop's graphics card and 0.88 on GitHub's processors.

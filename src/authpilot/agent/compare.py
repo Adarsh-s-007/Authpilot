@@ -47,6 +47,11 @@ _FROM_AGE = re.compile(
     re.I,
 )
 _OVER_AGE = re.compile(r"\b(?:over|older than|above) (\d+) years|\bage [>] ?(\d+) years", re.I)
+# Eyesight of 6/24 sees at 6 metres what others see at 24, so a larger second number is worse.
+_WORSE_SIGHT = re.compile(r"< ?6/(\d+)")
+_SIGHT = re.compile(r"\b6/(\d+)\b")
+_LARGER_THAN = re.compile(r"> ?(\d+) mm\b")
+_SIZE = re.compile(r"\b(\d+(?:\.\d+)?) ?(mm|cm)\b")
 _FOR_A_SUBGROUP = re.compile(r" ?\(or [^()]*\bdescent\)", re.I)
 _AFTER_TREATMENT = re.compile(r"\bafter (?:the |a )?(?:treatment|trial|therapy)", re.I)
 
@@ -187,6 +192,39 @@ def excluded_by_age(
             reason = f"The patient is {entry.age}, which is over {max(limits)}."
             return Shortfall(Verdict.NOT_MET, reason, [entry])
     return None
+
+
+def below_limit(question: str, cited: Sequence[ChartEntry]) -> Shortfall | None:
+    """Whether eyesight or a stone does not pass the limit. 20 mm is not over 20 mm."""
+    if limit := _WORSE_SIGHT.search(question):
+        for entry in cited:
+            sight = _SIGHT.search(entry.text)
+            if sight and int(sight[1]) <= int(limit[1]):
+                reason = f"6/{sight[1]} is not worse than 6/{limit[1]}."
+                return Shortfall(Verdict.NOT_MET, reason, [entry])
+    if limit := _LARGER_THAN.search(question):
+        sizes = [
+            (float(number) * (10 if unit == "cm" else 1), entry)
+            for entry in cited
+            for number, unit in _SIZE.findall(entry.text)
+        ]
+        size, entry = max(sizes, key=lambda found: found[0], default=(None, None))
+        if size is not None and size <= int(limit[1]):
+            reason = f"{size:g} mm is not over {limit[1]} mm."
+            return Shortfall(Verdict.NOT_MET, reason, [entry])
+    return None
+
+
+def too_little(
+    question: str, cited: Sequence[ChartEntry], chart: Sequence[ChartEntry]
+) -> Shortfall | None:
+    """Whether the answer to "is the patient age >55 years?" is no, going by numbers."""
+    limits = [int(first or second) for first, second in _OVER_AGE.findall(question)]
+    for entry in chart:
+        if entry.age is not None and limits and entry.age <= min(limits):
+            reason = f"The patient is {entry.age}, which is not over {min(limits)}."
+            return Shortfall(Verdict.NOT_MET, reason, [entry])
+    return shortfall(question, cited, chart)
 
 
 _AFTER = "after the treatment ended"

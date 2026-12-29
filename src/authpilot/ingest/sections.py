@@ -30,3 +30,5 @@ class Section(BaseModel):
     lookup_only: bool = False
     # Ties together the sections of one table row.
     group: str | None = None
+    # Some payers print the codes in one document and the rule for the whole specialty in another.
+    specialty: str | None = None

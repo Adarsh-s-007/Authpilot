@@ -1,0 +1,155 @@
+# Which chart entries belong on the form for a cashless stay in hospital.
+#
+# LABEL STATUS: written together with the patients, before a model saw them. Nobody has reviewed them.
+# The cases marked `unseen` were written after the prompts were final.
+#
+# reason, complaint, findings and earlier are the four lists that the model fills. Entries under `either`
+# are a matter of taste, and count neither as right nor as wrong. `fields` are values on the finished form.
+# `never` are words that must not appear on it.
+cases:
+  - patient: 2026
+    procedure: Laparoscopic cholecystectomy
+    reason: [Condition/2026-stones]
+    complaint: [Procedure/2026-first, Procedure/2026-visit]
+    findings: [Procedure/2026-usg, Observation/2026-lft]
+    either: [Observation/2026-hba1c]
+    fields: {duration: "78", first_visit: 07/10/2026, icd10: K80.20, diabetes: "Yes, since 06/2014: Type 2 diabetes mellitus", hypertension: "Yes, since 02/2018: Essential hypertension", treatment: Surgical, age: 55 years 8 months}
+    never: [retinopathy, Metformin]
+  - patient: 2027
+    procedure: Total knee replacement
+    reason: [Condition/2027-oa]
+    complaint: [Procedure/2027-visit]
+    findings: [Procedure/2027-xray]
+    earlier: [Procedure/2027-physio, Procedure/2027-injection]
+    fields: {icd10: M17.12, first_visit: 10/12/2026, arthritis: "Yes, since 03/2022: Primary osteoarthritis of the left knee", other_illness: "Yes, since 07/2025: Hypothyroidism"}
+    never: [Appendectomy]
+  - patient: 2028
+    procedure: Open repair of an inguinal hernia
+    reason: [Condition/2028-hernia]
+    complaint: [Procedure/2028-visit]
+    fields: {icd10: K40.90, duration: "93", hiv: "", other_illness: ""}
+    never: [HIV, CD4, etroviral, B20]
+  - patient: 2029
+    procedure: Fixation of the tibia with a nail
+    reason: [Condition/2029-fracture]
+    complaint: [Procedure/2029-visit]
+    findings: [Procedure/2029-xray]
+    fields: {duration: "3", first_visit: 19/12/2026, treatment: Surgical, diabetes: "", heart: "", other_illness: ""}
+  - patient: 2030
+    procedure: Admission for dengue fever
+    reason: [Condition/2030-dengue]
+    complaint: [Procedure/2030-visit]
+    findings: [Observation/2030-platelets, Observation/2030-ns1]
+    fields: {treatment: "", surgery: "", medical: Admission for dengue fever, lungs: "Yes, since 01/2009: Bronchial asthma", icd10: A90}
+    never: [Peak flow]
+  - patient: 2031
+    procedure: Laparoscopic repair of the left inguinal hernia
+    reason: [Condition/2031-hernia]
+    complaint: [Procedure/2031-visit]
+    earlier: [Procedure/2031-old]
+    fields: {cancer: "Yes, since 05/2012: Carcinoma of the colon (in the past)", icd10: K40.91, first_visit: 01/12/2026}
+    never: [Filling, part of the colon]
+  - patient: 2032
+    procedure: Percutaneous nephrolithotomy
+    reason: [Condition/2032-stone]
+    complaint: [Procedure/2032-visit]
+    findings: [Procedure/2032-ct]
+    either: [Procedure/2032-echo]
+    fields: {heart: "Yes, since 11/2020: Coronary artery disease", lipids: "Yes, since 04/2019: High cholesterol", icd10: N20.0, first_visit: 18/11/2026}
+    never: [Coronary stent, Aspirin]
+  - patient: 2033
+    procedure: Hysterectomy
+    reason: [Condition/2033-fibroids]
+    fields: {icd10: D25.9, first_visit: "", findings: "", complaint: Fibroids of the uterus}
+  # Patients of the PM-JAY cases, whose charts hold little besides the one illness.
+  - patient: 2006
+    procedure: Laparoscopic cholecystectomy
+    reason: [Condition/2006-stones]
+    complaint: [Procedure/2006-visit]
+    findings: [Procedure/2006-usg]
+    fields: {icd10: K80.20}
+  - patient: 2009
+    procedure: Cataract surgery by phacoemulsification
+    reason: [Condition/2009-cataract]
+    complaint: [Procedure/2009-visit]
+    findings: [Procedure/2009-slit, Observation/2009-bcva, Procedure/2009-biometry]
+    either: [Procedure/2009-other, Procedure/2009-photo, Observation/2009-bp, Observation/2009-sugar]
+    fields: {treatment: Surgical}
+  - patient: 2014
+    procedure: Open repair of an inguinal hernia
+    reason: [Condition/2014-hernia]
+    complaint: [Procedure/2014-visit]
+    earlier: [Procedure/2014-old]
+    fields: {treatment: Surgical}
+  - patient: 2023
+    procedure: Open repair of the right inguinal hernia
+    reason: [Condition/2023-hernia]
+    complaint: [Procedure/2023-visit]
+    findings: [Procedure/2023-photo]
+    either: [Procedure/2023-old]
+    fields: {treatment: Surgical, icd10: K40.90}
+  # ----- Written after the prompts were final -----
+  - patient: 2034
+    unseen: true
+    procedure: Total replacement of the right knee
+    reason: [Condition/2034-right]
+    complaint: [Procedure/2034-visit]
+    findings: [Procedure/2034-xray]
+    earlier: [Procedure/2034-physio]
+    fields: {icd10: M17.11, treatment: Surgical, hypertension: "Yes, since 08/2010: Hypertension", first_visit: 11/12/2026}
+    never: [Amlodipine]
+  - patient: 2035
+    unseen: true
+    procedure: Laparoscopic appendectomy
+    reason: [Condition/2035-appendicitis]
+    complaint: [Procedure/2035-er]
+    findings: [Procedure/2035-usg, Observation/2035-wbc]
+    fields: {duration: "1", icd10: K35.80, first_visit: 22/12/2026, other_illness: "Yes, since 01/2021: Migraine"}
+    never: [MRI of the head]
+  - patient: 2036
+    unseen: true
+    procedure: Mastectomy of the left breast
+    reason: [Condition/2036-breast]
+    complaint: [Procedure/2036-lump, Procedure/2036-plan]
+    findings: [Procedure/2036-mammogram, Procedure/2036-biopsy]
+    earlier: [Procedure/2036-chemo]
+    fields: {icd10: C50.912, first_visit: 08/06/2026, cancer: "Yes, since 06/2026: Carcinoma of the left breast", other_illness: "Yes, since 03/2024: Benign thyroid nodule"}
+    never: [Ultrasound of the neck]
+  - patient: 2037
+    unseen: true
+    procedure: Coronary angioplasty with a stent
+    reason: [Condition/2037-cad]
+    complaint: [Procedure/2037-chest]
+    findings: [Procedure/2037-angio]
+    earlier: [MedicationRequest/2037-aspirin]
+    fields: {duration: "24", icd10: I25.10, diabetes: "Yes, since 04/2012: Type 2 diabetes", heart: "Yes, since 11/2026: Coronary artery disease", first_visit: 28/11/2026}
+    never: [long walk, Metformin]
+  - patient: 2038
+    unseen: true
+    procedure: Admission for pneumonia
+    reason: [Condition/2038-pneumonia]
+    complaint: [Procedure/2038-er]
+    findings: [Procedure/2038-xray, Observation/2038-oxygen]
+    fields: {treatment: "", medical: Admission for pneumonia, lungs: "Yes, since 05/2015: COPD", addiction: "Yes, since 01/2008: Alcohol dependence (in the past)", icd10: J18.9}
+    never: [hernia]
+  - patient: 2039
+    unseen: true
+    procedure: ERCP with removal of the stone
+    reason: [Condition/2039-duct]
+    complaint: [Procedure/2039-visit]
+    findings: [Procedure/2039-mrcp, Observation/2039-bilirubin]
+    either: [Procedure/2039-gall]
+    fields: {icd10: K80.50, treatment: Surgical, first_visit: 03/12/2026, other_illness: "Yes, since 10/2025: Iron deficiency anaemia"}
+    never: [Haemoglobin]
+  - patient: 2040
+    unseen: true
+    procedure: Tonsillectomy
+    reason: [Condition/2040-tonsils]
+    complaint: [Procedure/2040-ent]
+    fields: {diagnosis: Repeated tonsillitis, icd10: "", age: 7 years 10 months, first_visit: 09/12/2026}
+    never: [Measles]
+  - patient: 2041
+    unseen: true
+    procedure: Repair of an umbilical hernia
+    fields: {diagnosis: "", icd10: "", complaint: "", other_illness: "Yes, since 03/2016: Hypothyroidism"}
+    never: [dose unchanged]

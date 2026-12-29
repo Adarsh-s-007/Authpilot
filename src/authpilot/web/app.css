@@ -164,6 +164,21 @@ h3, .steps h2, .examples h2 { font: 500 1.2rem/1.3 var(--heading); text-transfor
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0; }
 pre { white-space: pre-wrap; font: .85rem/1.6 ui-monospace, Consolas, monospace; background: var(--field); border-radius: 8px; padding: 1rem; margin: .8rem 0 0; overflow-wrap: anywhere; }
 
+/* The cashless form */
+.overview + .meta { margin-top: 1.2rem; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1.4rem; margin-top: .4rem; }
+.field { min-width: 0; padding-left: .7rem; border-left: 3px solid var(--line); }
+.field.long { grid-column: 1 / -1; }
+.field label { margin: 0 0 .25rem; font-size: .88rem; }
+.field label b { display: inline-block; min-width: 1.6rem; color: var(--accent); }
+.field input, .field select, .field textarea { padding: .4rem .65rem; }
+.field textarea { min-height: 0; overflow: hidden; resize: none; }
+.field .meta { margin-top: .2rem; font-size: .78rem; line-height: 1.4; }
+.field.open { border-color: light-dark(#a87800, var(--butter)); }
+.field.open input, .field.open select, .field.open textarea { border-color: light-dark(#a87800, var(--butter)); }
+.printed, .paper-title, .signatures { display: none; }
+@container (max-width: 600px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+
 /* Here the text would lie on the bright cell, so only the calm side of the picture shows. */
 @media (max-width: 1240px) { body::before { background-position: 100% 0; background-size: max(270vw, 134vh); } }
 @media (max-width: 900px) {
@@ -177,3 +192,22 @@ pre { white-space: pre-wrap; font: .85rem/1.6 ui-monospace, Consolas, monospace;
 }
 @media (min-width: 901px) and (min-height: 860px) { #ask { position: sticky; top: 1rem; } }
 @media print { :root { color-scheme: light !important; } body { background: none; } body::before, .hero, header button, #ask, #answer button, .go-on { display: none; } main { display: block; } .card { border: 0; } }
+/* Only the form itself goes on paper, in at least 10 points as the regulator wants. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body:has(.paper) { background: #fff; color: #000; font: 10pt/1.4 "Times New Roman", serif; }
+  body:has(.paper) :is(header, #status), #answer:has(.paper) > :not(.paper) { display: none; }
+  #answer:has(.paper) { padding: 0; background: none; overflow: visible; container-type: normal; }
+  main:has(.paper) { padding: 0; max-width: none; }
+  .paper-title { display: block; text-align: center; font-weight: bold; text-transform: uppercase; }
+  #answer .paper section { margin-top: 4mm; }
+  #answer .paper h3 { margin: 0 0 1mm; padding: 1mm 0; font: bold 10pt/1.3 "Times New Roman", serif; border-bottom: 1px solid #000; break-after: avoid; }
+  .fields { grid-template-columns: 1fr 1fr; gap: 0 6mm; margin: 0; }
+  .field, .field.open { display: flex; gap: 2mm; padding: .8mm 0; border: 0; border-bottom: 1px dotted #777; break-inside: avoid; }
+  .field label { flex: 0 0 auto; max-width: 55%; margin: 0; padding-left: calc(9mm + .25em); text-indent: calc(-9mm - .25em); font-size: 10pt; font-weight: normal; }
+  .field label b { min-width: 9mm; text-indent: 0; color: #000; }
+  .field :is(input, select, textarea, .meta) { display: none; }
+  .printed { display: block; flex: 1; font-weight: bold; white-space: pre-line; overflow-wrap: anywhere; }
+  .signatures { display: flex; gap: 8mm; margin-top: 22mm; break-inside: avoid; }
+  .signatures p { flex: 1; padding-top: 1mm; border-top: 1px solid #000; }
+}

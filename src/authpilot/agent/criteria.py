@@ -8,10 +8,13 @@ import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 
-from authpilot.agent.compare import excluded_by_age, shortfall
+from authpilot.agent.compare import below_limit, excluded_by_age, shortfall, too_little
 from authpilot.agent.explain import finished, from_the_chart, wrong_number
 from authpilot.agent.prompts import (
+    CHECK_DOCUMENT,
     CHECK_EXCLUSION,
+    CHECK_POINTERS,
+    CHECK_QUESTION,
     FIND_DENIALS,
     FIND_EXCLUSIONS,
     JUDGE_CRITERION,
@@ -34,13 +37,20 @@ from authpilot.agent.prompts import (
     section_schema,
     subjects_schema,
 )
-from authpilot.agent.statements import Statement, to_criteria
+from authpilot.agent.statements import Asks, Statement, to_criteria
 from authpilot.fhir.record import ChartEntry
 from authpilot.rag.llm import ChatModel, Usage
 from authpilot.schemas import CriterionResult, PARequest, PolicyCitation, Verdict
 
 # A longer list names examples of one thing, such as symptoms, and is judged in one call.
 MAX_PARTS = 3
+_GUIDELINE_PROMPTS = {
+    Asks.DOCUMENT: CHECK_DOCUMENT,
+    Asks.YES: CHECK_QUESTION,
+    Asks.NO: CHECK_QUESTION,
+    Asks.POINTERS: CHECK_POINTERS,
+}
+_OPPOSITE = {Verdict.MET: Verdict.NOT_MET, Verdict.NOT_MET: Verdict.MET}
 # "It does not mention a test" means that the test is missing, not that it was failed.
 _NOT_MENTIONED = re.compile(
     r"\b(?:does|do|did) not (?:mention|include|contain|document|record)\b"
@@ -181,6 +191,12 @@ class CriteriaChecker:
         lead_in: str = "",
     ) -> "_Finding":
         """Code combines lists and exceptions, and the model judges one simple claim at a time."""
+        if criterion.asks:
+            finding = self._ask(request, criterion, chart, "", "")
+            if criterion.asks is Asks.NO:  # the model said whether the answer is yes
+                opposite = _OPPOSITE.get(finding.verdict, finding.verdict)
+                return replace(finding, verdict=opposite)
+            return finding
         main, exception = criterion.without_exception()
         if exception:
             finding = self._ask(request, main, chart, "", lead_in)
@@ -214,7 +230,7 @@ class CriteriaChecker:
         lead_in: str,
     ) -> "_Finding":
         prompt = judge_prompt(request, criterion, chart, definitions, lead_in)
-        system, schema = JUDGE_CRITERION, Judgement
+        system, schema = _GUIDELINE_PROMPTS.get(criterion.asks, JUDGE_CRITERION), Judgement
         if criterion.is_exclusion:
             system, schema = CHECK_EXCLUSION, ExclusionCheck
         result = self.model.generate(system, prompt, only_labels_of(chart, schema))
@@ -233,9 +249,14 @@ class CriteriaChecker:
             rationale,
         )
         # The model finds the entries. Whether the numbers add up is not left to it.
-        if verdict is Verdict.MET:
+        if criterion.asks is Asks.YES and (found := below_limit(criterion.text, cited)):
+            verdict, reason, cited = found
+            rationale = f"{reason} {rationale}"
+        elif verdict is Verdict.MET:
             limits = criterion.text if criterion.children else criterion.with_lead_in
             check = excluded_by_age if criterion.is_exclusion else shortfall
+            if criterion.asks:  # the pointers list many numbers, and no patient needs them all
+                check = too_little if criterion.asks is Asks.YES else _nothing
             if found := check(limits, cited, chart):
                 verdict, reason, proof = found
                 rationale = f"{reason} {rationale}"
@@ -301,6 +322,10 @@ def _merge(findings: Sequence[_Finding], verdict: Verdict) -> _Finding:
 
 def _total(findings: Iterable[_Finding]) -> Usage:
     return sum((finding.usage for finding in findings), Usage())
+
+
+def _nothing(*_) -> None:
+    return None
 
 
 def _plain(text: str) -> str:

@@ -609,3 +609,355 @@ patients:
     {gender: male, born: 1981-06-25, state: OH,
      conditions: {insomnia: {text: Chronic insomnia, icd10: F51.04, onset: 2025-10-01, note: "No snoring, no witnessed apneas, no daytime sleepiness. Sleep apnea not suspected."}},
      procedures: {eval: {text: In-person office evaluation, date: 2026-11-30, note: "Difficulty falling asleep. Study requested to evaluate insomnia."}}}
+
+  # ===== India, for PM-JAY's treatment guidelines ===========================================
+  2001: # Knee replacement with everything documented.
+    {gender: female, born: 1959-03-14, state: Telangana, country: IN,
+     conditions: {oa: {text: Primary osteoarthritis of the right knee, icd10: M17.11, onset: 2022-10-01}},
+     procedures: {
+       visit: {text: Orthopaedic consultation, date: 2026-11-18, note: "Right knee pain for four years, worse on stairs and at night. Bow leg deformity. Pain persists after six months of physiotherapy and paracetamol. No fever or infection. Total knee replacement advised."},
+       xray: {text: "X-ray of the right knee, standing, two views", date: 2026-11-20, note: "Narrowed medial joint space with osteophytes. Film labelled right."}}}
+  2002: # Too young for the rule on primary osteoarthritis, and the X-ray is only planned.
+    {gender: male, born: 1978-07-02, state: Telangana, country: IN,
+     conditions: {oa: {text: Primary osteoarthritis of the left knee, icd10: M17.12, onset: 2024-02-10}},
+     procedures: {visit: {text: Orthopaedic consultation, date: 2026-12-04, note: "Left knee pain when climbing stairs and getting up from a chair. No injury in the past and no other joint disease. X-ray to be done. Asks for knee replacement."}}}
+  2003: # A loose implant, so this is a revision.
+    {gender: female, born: 1955-01-22, state: Karnataka, country: IN,
+     conditions: {loosening: {text: Aseptic loosening of the left knee prosthesis, icd10: T84.033A, onset: 2026-08-15}},
+     procedures: {
+       tkr: {text: Total knee replacement of the left knee, date: 2014-05-06},
+       visit: {text: Orthopaedic consultation, date: 2026-11-26, note: "Pain and instability of the left knee for four months. Blood tests show no infection. Revision knee replacement advised."},
+       xray: {text: "X-ray of the left knee, two views", date: 2026-12-02, note: "Knee implant in place, with a radiolucent line around the tibial component. Film labelled left."}}}
+  2004: # The age rule is only for primary osteoarthritis, and this patient has rheumatoid arthritis.
+    {gender: female, born: 1981-09-09, state: Tamil Nadu, country: IN,
+     conditions: {ra: {text: Rheumatoid arthritis with destruction of the right knee joint, icd10: M06.861, onset: 2012-03-01}},
+     procedures: {
+       visit: {text: Orthopaedic consultation, date: 2026-11-30, note: "Severe right knee pain and swelling. Walks a few steps only. On methotrexate for ten years. Total knee replacement advised."},
+       xray: {text: X-ray of the right knee, date: 2026-11-30, note: "Loss of joint space in all compartments. Film labelled right."}}}
+  2005: # Gallstones with everything documented.
+    {gender: female, born: 1988-05-17, state: Telangana, country: IN,
+     conditions: {stones: {text: Gallstones with biliary colic, icd10: K80.20, onset: 2026-10-08}},
+     procedures: {
+       visit: {text: Surgical consultation, date: 2026-12-03, note: "Attacks of pain in the right hypochondrium after meals, with vomiting. No jaundice. Laparoscopic cholecystectomy advised."},
+       usg: {text: USG of the upper abdomen, date: 2026-12-05, note: "Several gall bladder calculi, the largest 12 mm. Common bile duct normal."}},
+     observations: {
+       bilirubin: {text: "Liver function test, total bilirubin", date: 2026-12-05, value: 0.8, unit: mg/dL},
+       alt: {text: "Liver function test, ALT", date: 2026-12-05, value: 31, unit: U/L}}}
+  2006: # The liver function test is missing.
+    {gender: male, born: 1970-11-03, state: Maharashtra, country: IN,
+     conditions: {stones: {text: Gallstones with biliary colic, icd10: K80.20, onset: 2026-09-12}},
+     procedures: {
+       visit: {text: Surgical consultation, date: 2026-12-08, note: "Pain in the epigastrium after fatty food for three months. Tenderness in the right upper abdomen. Surgery advised."},
+       usg: {text: USG of the upper abdomen, date: 2026-12-08, note: "Single gall bladder calculus of 9 mm. Wall not thickened."}}}
+  2007: # Pain, but the ultrasound shows no stones.
+    {gender: female, born: 1994-02-25, state: Telangana, country: IN,
+     conditions: {pain: {text: Epigastric pain, icd10: R10.13, onset: 2026-11-10}},
+     procedures: {
+       visit: {text: Surgical consultation, date: 2026-12-09, note: "Epigastric pain and bloating for a month. Patient asks for removal of the gall bladder."},
+       usg: {text: USG of the upper abdomen, date: 2026-12-10, note: "Gall bladder normal. No calculi. Common bile duct normal."}},
+     observations: {bilirubin: {text: "Liver function test, total bilirubin", date: 2026-12-10, value: 0.6, unit: mg/dL}}}
+  2008: # The gall bladder was removed years ago.
+    {gender: male, born: 1966-08-19, state: Kerala, country: IN,
+     conditions: {pain: {text: Pain in the right upper abdomen, icd10: R10.11, onset: 2026-11-01}},
+     procedures: {
+       old: {text: Laparoscopic cholecystectomy, date: 2019-03-12},
+       visit: {text: Surgical consultation, date: 2026-12-11, note: "Pain in the right hypochondrium for six weeks."},
+       usg: {text: USG of the upper abdomen, date: 2026-12-12, note: "Gall bladder not seen, consistent with earlier removal. No calculi."}},
+     observations: {bilirubin: {text: "Liver function test, total bilirubin", date: 2026-12-12, value: 0.9, unit: mg/dL}}}
+  2009: # Cataract with everything documented. The other eye was operated on before, which is allowed.
+    {gender: male, born: 1958-06-30, state: Telangana, country: IN,
+     conditions: {cataract: {text: Senile cataract of the right eye, icd10: H25.11, onset: 2026-01-15}},
+     procedures: {
+       other: {text: Phacoemulsification with lens implant in the left eye, date: 2024-02-20},
+       visit: {text: Eye clinic visit, date: 2026-12-01, note: "Blurred vision and glare in the right eye. Glasses and pinhole do not improve it. Cataract surgery of the right eye advised."},
+       slit: {text: Slit lamp examination, date: 2026-12-01, note: "Right eye: nuclear cataract grade 3. Cornea clear."},
+       biometry: {text: Ocular biometry of the right eye, date: 2026-12-01, note: "A scan: axial length 23.4 mm. Keratometry: 44.0 and 44.5 D."},
+       photo: {text: Clinical photograph, date: 2026-12-01, note: "Full face and close view of the right eye."}},
+     observations: {
+       bcva: {text: "Best corrected visual acuity, right eye", date: 2026-12-01, value: "6/24"},
+       bp: {text: Blood pressure, date: 2026-12-01, value: "134/82 mmHg"},
+       sugar: {text: "Blood sugar, fasting, after a meal and random", date: 2026-12-01, value: "98, 136 and 118 mg/dL"}}}
+  2010: # The photograph and the blood sugar are missing.
+    {gender: female, born: 1961-12-05, state: Odisha, country: IN,
+     conditions: {cataract: {text: Senile cataract of the left eye, icd10: H25.12, onset: 2025-11-20}},
+     procedures: {
+       visit: {text: Eye clinic visit, date: 2026-12-07, note: "Slow loss of sight in the left eye. No improvement with glasses. Small incision cataract surgery advised."},
+       slit: {text: Slit lamp examination, date: 2026-12-07, note: "Left eye: mature cataract."},
+       biometry: {text: Ocular biometry of the left eye, date: 2026-12-07, note: "A scan and keratometry done. Axial length 22.9 mm."}},
+     observations: {
+       bcva: {text: "Best corrected visual acuity, left eye", date: 2026-12-07, value: "6/60"},
+       bp: {text: Blood pressure, date: 2026-12-07, value: "142/88 mmHg"}}}
+  2011: # The patient still sees 6/6 with glasses.
+    {gender: male, born: 1969-04-11, state: Telangana, country: IN,
+     conditions: {cataract: {text: Early senile cataract of the left eye, icd10: H25.12, onset: 2026-09-01}},
+     procedures: {
+       visit: {text: Eye clinic visit, date: 2026-12-10, note: "Slight glare at night. Reads well with glasses."},
+       slit: {text: Slit lamp examination, date: 2026-12-10, note: "Left eye: early cortical cataract."},
+       biometry: {text: Ocular biometry of the left eye, date: 2026-12-10, note: "A scan and keratometry done."},
+       photo: {text: Clinical photograph, date: 2026-12-10, note: "Full face and close view of the left eye."}},
+     observations: {
+       bcva: {text: "Best corrected visual acuity, left eye", date: 2026-12-10, value: "6/6"},
+       bp: {text: Blood pressure, date: 2026-12-10, value: "126/80 mmHg"},
+       sugar: {text: "Blood sugar, fasting, after a meal and random", date: 2026-12-10, value: "101, 141 and 120 mg/dL"}}}
+  2012: # The same eye was operated on before.
+    {gender: female, born: 1954-10-27, state: Gujarat, country: IN,
+     conditions: {blur: {text: Blurred vision of the right eye, icd10: H53.8, onset: 2026-10-01}},
+     procedures: {
+       old: {text: Phacoemulsification with lens implant in the right eye, date: 2022-06-14},
+       visit: {text: Eye clinic visit, date: 2026-12-02, note: "Blurred vision in the right eye again. Cataract surgery of the right eye requested."},
+       slit: {text: Slit lamp examination, date: 2026-12-02, note: "Right eye: lens implant in place, thickened posterior capsule."},
+       biometry: {text: Ocular biometry of the right eye, date: 2026-12-02, note: "A scan and keratometry done."},
+       photo: {text: Clinical photograph, date: 2026-12-02, note: "Full face and close view of the right eye."}},
+     observations: {
+       bcva: {text: "Best corrected visual acuity, right eye", date: 2026-12-02, value: "6/18"},
+       bp: {text: Blood pressure, date: 2026-12-02, value: "138/84 mmHg"},
+       sugar: {text: "Blood sugar, fasting, after a meal and random", date: 2026-12-02, value: "105, 149 and 131 mg/dL"}}}
+  2013: # Hernia with everything documented.
+    {gender: male, born: 1975-03-08, state: Telangana, country: IN,
+     conditions: {hernia: {text: Left inguinal hernia, icd10: K40.90, onset: 2026-06-20}},
+     procedures: {
+       visit: {text: Surgical consultation, date: 2026-12-04, note: "Swelling in the left groin beside the pubic bone, larger when coughing. Heavy feeling. Reducible. Laparoscopic repair advised."},
+       photo: {text: Clinical photograph of the left groin, date: 2026-12-04, note: "Shows the bulge while standing."}}}
+  2014: # Operated on the same side before, and no photograph.
+    {gender: male, born: 1963-07-16, state: Bihar, country: IN,
+     conditions: {hernia: {text: Right inguinal hernia, icd10: K40.91, onset: 2026-09-05}},
+     procedures: {
+       old: {text: Open repair of a right inguinal hernia, date: 2018-01-23},
+       visit: {text: Surgical consultation, date: 2026-12-07, note: "Bulge in the right groin beside the pubic bone has come back. Pain when lifting."}}}
+  2015: # A large kidney stone.
+    {gender: male, born: 1980-05-29, state: Telangana, country: IN,
+     conditions: {stone: {text: Left kidney stone, icd10: N20.0, onset: 2026-10-30}},
+     procedures: {
+       visit: {text: Urology consultation, date: 2026-12-09, note: "Left flank pain and blood in the urine for six weeks. PCNL advised."},
+       ncct: {text: "NCCT of the kidneys, ureters and bladder", date: 2026-12-10, note: "Renal stone of 26 mm in the left renal pelvis."}}}
+  2016: # The stone is too small.
+    {gender: female, born: 1991-08-08, state: Rajasthan, country: IN,
+     conditions: {stone: {text: Right kidney stone, icd10: N20.0, onset: 2026-11-12}},
+     procedures: {
+       visit: {text: Urology consultation, date: 2026-12-10, note: "Right flank pain with nausea."},
+       ncct: {text: "NCCT of the kidneys, ureters and bladder", date: 2026-12-11, note: "Renal stone of 11 mm in the lower pole of the right kidney."}}}
+  2017: # An MRI, but not the X-ray or CT that the guideline asks for.
+    {gender: male, born: 1984-01-31, state: Telangana, country: IN,
+     conditions: {avn: {text: Osteonecrosis of the left hip, icd10: M87.052, onset: 2025-12-10}},
+     procedures: {
+       visit: {text: Orthopaedic consultation, date: 2026-12-05, note: "Left hip pain despite pain medication, worse with walking. Cannot sleep on the left side. Hip replacement advised."},
+       mri: {text: MRI of the left hip, date: 2026-12-06, note: "Collapse of the femoral head."}}}
+  2018: # Hip replacement with everything documented.
+    {gender: female, born: 1962-02-17, state: Telangana, country: IN,
+     conditions: {oa: {text: Osteoarthritis of the right hip, icd10: M16.11, onset: 2023-05-01}},
+     procedures: {
+       visit: {text: Orthopaedic consultation, date: 2026-12-03, note: "Right hip pain despite tablets. Difficulty getting up from a chair. Hip replacement advised."},
+       xray: {text: X-ray of the right hip and pelvis, date: 2026-12-04, note: "Joint space lost, subchondral cysts. Film labelled right."}}}
+  2019: # A CT instead of an X-ray, and the only visit is about something else.
+    {gender: male, born: 1965-10-10, state: Punjab, country: IN,
+     conditions: {oa: {text: Primary osteoarthritis of the right knee, icd10: M17.11, onset: 2021-01-15}},
+     procedures: {
+       visit: {text: Influenza vaccination, date: 2026-10-12},
+       ct: {text: CT of the right knee, date: 2026-12-08, note: "Severe narrowing of the medial compartment."}}}
+  2020: # No stones, the pain is elsewhere, and the liver test has no result yet.
+    {gender: female, born: 1990-07-21, state: Telangana, country: IN,
+     conditions: {pain: {text: Pain in the left lower abdomen, icd10: R10.32, onset: 2026-11-20}},
+     procedures: {
+       visit: {text: Surgical consultation, date: 2026-12-08, note: "Pain in the left lower abdomen for three weeks. No pain in the upper abdomen. Liver function test requested."},
+       usg: {text: USG of the upper abdomen, date: 2026-12-09, note: "Gall bladder without calculi. Liver normal."}}}
+  2021: # 6/12 is worse than 6/9. No biometry yet.
+    {gender: male, born: 1957-09-13, state: Telangana, country: IN,
+     conditions: {cataract: {text: Senile cataract of the right eye, icd10: H25.11, onset: 2026-03-01}},
+     procedures: {
+       visit: {text: Eye clinic visit, date: 2026-12-09, note: "Glare when driving. Sight not better with new glasses. Biometry planned for next week."},
+       slit: {text: Slit lamp examination, date: 2026-12-09, note: "Right eye: posterior subcapsular cataract."},
+       photo: {text: Clinical photograph, date: 2026-12-09, note: "Full face and close view of the right eye."}},
+     observations: {
+       bcva: {text: "Best corrected visual acuity, right eye", date: 2026-12-09, value: "6/12"},
+       bp: {text: Blood pressure, date: 2026-12-09, value: "128/78 mmHg"},
+       sugar: {text: "Blood sugar, fasting, after a meal and random", date: 2026-12-09, value: "94, 128 and 110 mg/dL"}}}
+  2022: # Exactly 6/9, which is not below 6/9.
+    {gender: female, born: 1960-04-04, state: Assam, country: IN,
+     conditions: {cataract: {text: Senile cataract of the left eye, icd10: H25.12, onset: 2026-07-01}},
+     procedures: {
+       visit: {text: Eye clinic visit, date: 2026-12-11, note: "Slightly blurred sight in the left eye."},
+       slit: {text: Slit lamp examination, date: 2026-12-11, note: "Left eye: nuclear cataract grade 1."},
+       biometry: {text: Ocular biometry of the left eye, date: 2026-12-11, note: "A scan and keratometry done."},
+       photo: {text: Clinical photograph, date: 2026-12-11, note: "Full face and close view of the left eye."}},
+     observations: {
+       bcva: {text: "Best corrected visual acuity, left eye", date: 2026-12-11, value: "6/9"},
+       bp: {text: Blood pressure, date: 2026-12-11, value: "131/85 mmHg"},
+       sugar: {text: "Blood sugar, fasting, after a meal and random", date: 2026-12-11, value: "99, 134 and 119 mg/dL"}}}
+  2023: # The other side was operated on before, which is allowed.
+    {gender: male, born: 1972-12-19, state: Telangana, country: IN,
+     conditions: {hernia: {text: Right inguinal hernia, icd10: K40.90, onset: 2026-08-14}},
+     procedures: {
+       old: {text: Open repair of a left inguinal hernia, date: 2015-09-09},
+       visit: {text: Surgical consultation, date: 2026-12-10, note: "Bulge in the right groin beside the pubic bone when standing and coughing."},
+       photo: {text: Clinical photograph of the right groin, date: 2026-12-10, note: "Bulge visible."}}}
+  2024: # Exactly 20 mm, which is not over 20 mm.
+    {gender: male, born: 1986-03-03, state: Haryana, country: IN,
+     conditions: {stone: {text: Right kidney stone, icd10: N20.0, onset: 2026-11-02}},
+     procedures: {
+       visit: {text: Urology consultation, date: 2026-12-07, note: "Right flank pain. PCNL discussed."},
+       ivp: {text: Intravenous pyelogram, date: 2026-12-08, note: "Renal stone of 20 mm in the right renal pelvis."}}}
+  2025: # Only an ultrasound, but the guideline asks for an IVP or a CT.
+    {gender: female, born: 1979-11-28, state: Telangana, country: IN,
+     conditions: {stone: {text: Left kidney stone, icd10: N20.0, onset: 2026-10-05}},
+     procedures: {
+       visit: {text: Urology consultation, date: 2026-12-02, note: "Blood in the urine and left flank pain."},
+       usg: {text: Ultrasound of the kidneys, date: 2026-12-02, note: "Stone of about 25 mm in the left kidney."}}}
+  # ----- For the cashless form: other illnesses, other visits and old operations -----
+  2026: # Gallstones, besides diabetes and high blood pressure. The eye visit is about something else.
+    {gender: female, born: 1971-04-18, state: Telangana, country: IN,
+     conditions: {
+       dm: {text: Type 2 diabetes mellitus, icd10: E11.9, onset: 2014-06-10},
+       htn: {text: Essential hypertension, icd10: I10, onset: 2018-02-01},
+       stones: {text: Gallstones without inflammation, icd10: K80.20, onset: 2026-10-05}},
+     procedures: {
+       eye: {text: Eye clinic visit, date: 2026-11-02, note: "Yearly diabetic eye check. No retinopathy."},
+       first: {text: Consultation, date: 2026-10-07, note: "Pain below the right ribs after meals for two days, with nausea."},
+       visit: {text: Surgical consultation, date: 2026-12-14, note: "Two more attacks of the same pain. Removal of the gall bladder advised."},
+       usg: {text: USG of the abdomen, date: 2026-10-08, note: "Several gall bladder stones, the largest 14 mm."}},
+     medications: {met: {text: Metformin 500 mg twice daily, date: 2014-06-10}},
+     observations: {
+       lft: {text: Liver function test, date: 2026-12-14, value: "Bilirubin 0.8 mg/dL, all values normal"},
+       hba1c: {text: HbA1c, date: 2026-11-02, value: 7.1, unit: "%"}}}
+  2027: # The knee is the reason, not the newer thyroid disease. Physiotherapy came before.
+    {gender: male, born: 1960-08-30, state: Karnataka, country: IN,
+     conditions: {
+       oa: {text: Primary osteoarthritis of the left knee, icd10: M17.12, onset: 2022-03-15},
+       thyroid: {text: Hypothyroidism, icd10: E03.9, onset: 2025-07-01}},
+     procedures: {
+       appendix: {text: Appendectomy, date: 1998-05-11},
+       physio: {text: Physiotherapy for the left knee, from: 2025-01-10, to: 2025-04-10, note: "Little relief."},
+       injection: {text: Steroid injection into the left knee, date: 2025-09-05, note: "Relief for six weeks."},
+       visit: {text: Orthopaedic consultation, date: 2026-12-10, note: "Pain at rest and at night. Cannot climb stairs. Knee replacement advised."},
+       xray: {text: X-ray of the left knee, date: 2026-12-10, note: "Grade 4 osteoarthritis with loss of the joint space."}},
+     medications: {thyroxine: {text: Thyroxine 50 mcg daily, date: 2025-07-01}}}
+  2028: # HIV is in the chart and in one note. Neither may reach the model or the form.
+    {gender: male, born: 1984-01-09, state: Maharashtra, country: IN,
+     conditions: {
+       hiv: {text: HIV infection, icd10: B20, onset: 2016-09-01},
+       hernia: {text: Right inguinal hernia, icd10: K40.90, onset: 2026-09-20}},
+     procedures: {
+       clinic: {text: Clinic visit, date: 2026-10-01, note: "HIV well controlled, CD4 count 640."},
+       visit: {text: Surgical consultation, date: 2026-12-03, note: "Swelling in the right groin that goes back when lying down. Repair advised."}},
+     medications: {art: {text: Antiretroviral therapy, date: 2016-09-15}}}
+  2029: # An accident. No earlier illness.
+    {gender: male, born: 1997-11-23, state: Telangana, country: IN,
+     conditions: {fracture: {text: Closed fracture of the shaft of the right tibia, icd10: S82.201A, onset: 2026-12-19}},
+     procedures: {
+       visit: {text: Emergency visit, date: 2026-12-19, note: "Fell from a motorcycle this evening. Right lower leg swollen and painful."},
+       xray: {text: X-ray of the right lower leg, date: 2026-12-19, note: "Displaced fracture of the middle third of the tibia."}}}
+  2030: # Treated with medicine, not with an operation.
+    {gender: female, born: 1992-02-14, state: Kerala, country: IN,
+     conditions: {
+       asthma: {text: Bronchial asthma, icd10: J45.909, onset: 2009-01-01},
+       dengue: {text: Dengue fever, icd10: A90, onset: 2026-12-17}},
+     procedures: {visit: {text: Emergency visit, date: 2026-12-20, note: "Fever for three days, body pain and vomiting. Admission advised."}},
+     observations: {
+       platelets: {text: Platelet count, date: 2026-12-20, value: 42000, unit: per microlitre},
+       ns1: {text: Dengue NS1 antigen, date: 2026-12-20, value: positive},
+       peak: {text: Peak flow, date: 2026-06-05, value: 390, unit: L/min}}}
+  2031: # The same hernia was repaired before. Cancer long ago, now over.
+    {gender: male, born: 1955-06-06, state: Tamil Nadu, country: IN,
+     conditions: {
+       cancer: {text: Carcinoma of the colon, icd10: C18.9, onset: 2012-05-20, status: remission},
+       hernia: {text: Recurrent left inguinal hernia, icd10: K40.91, onset: 2026-08-01}},
+     procedures: {
+       colon: {text: Removal of part of the colon, date: 2012-06-18},
+       old: {text: Open repair of the left inguinal hernia, date: 2019-03-04},
+       tooth: {text: Dental visit, date: 2026-11-11, note: "Filling."},
+       visit: {text: Surgical consultation, date: 2026-12-01, note: "The swelling in the left groin came back in August. Aches when standing."}}}
+  2032: # Two diseases of the kidneys and the heart. The stent is not about the stone.
+    {gender: male, born: 1966-12-01, state: Gujarat, country: IN,
+     conditions: {
+       cad: {text: Coronary artery disease, icd10: I25.10, onset: 2020-11-11},
+       lipids: {text: High cholesterol, icd10: E78.00, onset: 2019-04-01},
+       stone: {text: Left kidney stone, icd10: N20.0, onset: 2026-11-15}},
+     procedures: {
+       stent: {text: Coronary stent, date: 2020-11-12},
+       echo: {text: Echocardiogram, date: 2026-12-09, note: "Ejection fraction 55 percent."},
+       visit: {text: Urology consultation, date: 2026-11-18, note: "Left flank pain and blood in the urine for three days."},
+       ct: {text: NCCT of the kidneys, date: 2026-11-19, note: "Stone of 24 mm in the left renal pelvis."}},
+     medications: {aspirin: {text: Aspirin 75 mg daily, date: 2020-11-12}}}
+  2033: # Almost nothing in the chart: no visit, no test.
+    {gender: female, born: 1980-10-10, state: Odisha, country: IN,
+     conditions: {fibroids: {text: Fibroids of the uterus, icd10: D25.9, onset: 2026-06-15}}}
+  # Written after the prompts for the form were final.
+  2034: # The right knee, not the left one, which was replaced before.
+    {gender: female, born: 1958-03-12, state: Telangana, country: IN,
+     conditions: {
+       left: {text: Osteoarthritis of the left knee, icd10: M17.12, onset: 2017-02-01, status: resolved},
+       right: {text: Osteoarthritis of the right knee, icd10: M17.11, onset: 2023-09-01},
+       bp: {text: Hypertension, icd10: I10, onset: 2010-08-01}},
+     procedures: {
+       done: {text: Total replacement of the left knee, date: 2021-07-15},
+       physio: {text: Physiotherapy for the right knee, from: 2026-06-01, to: 2026-08-31, note: "No lasting relief."},
+       visit: {text: Orthopaedic consultation, date: 2026-12-11, note: "Right knee pain when walking 100 metres. Advised to have it replaced."},
+       xray: {text: X-ray of the right knee, date: 2026-12-11, note: "Bone on bone on the inner side."}},
+     medications: {amlodipine: {text: Amlodipine 5 mg daily, date: 2010-08-01}}}
+  2035: # An emergency that began yesterday.
+    {gender: male, born: 2004-05-05, state: Karnataka, country: IN,
+     conditions: {
+       appendicitis: {text: Acute appendicitis, icd10: K35.80, onset: 2026-12-21},
+       migraine: {text: Migraine, icd10: G43.909, onset: 2021-01-01}},
+     procedures: {
+       er: {text: Emergency visit, date: 2026-12-22, note: "Pain moved from the navel to the lower right side since yesterday. Fever and vomiting."},
+       usg: {text: Ultrasound of the abdomen, date: 2026-12-22, note: "Swollen appendix of 9 mm."},
+       head: {text: MRI of the head, date: 2021-02-10, note: "Normal."}},
+     observations: {wbc: {text: White blood cell count, date: 2026-12-22, value: 16200, unit: per microlitre}}}
+  2036: # Chemotherapy came first. The thyroid nodule was looked at too.
+    {gender: female, born: 1975-09-19, state: Maharashtra, country: IN,
+     conditions: {
+       breast: {text: Carcinoma of the left breast, icd10: C50.912, onset: 2026-06-10},
+       nodule: {text: Benign thyroid nodule, icd10: E04.1, onset: 2024-03-03}},
+     procedures: {
+       lump: {text: Surgical consultation, date: 2026-06-08, note: "Painless lump in the left breast for a month."},
+       mammogram: {text: Mammogram, date: 2026-06-09, note: "Mass of 28 mm in the left breast."},
+       biopsy: {text: Core biopsy of the left breast, date: 2026-06-10, note: "Invasive ductal carcinoma."},
+       chemo: {text: Chemotherapy, from: 2026-07-01, to: 2026-11-15, note: "Six cycles for the breast cancer. The mass shrank to 9 mm."},
+       neck: {text: Ultrasound of the neck, date: 2024-03-03, note: "Thyroid nodule of 8 mm, looks harmless."},
+       plan: {text: Oncology consultation, date: 2026-12-05, note: "Mastectomy advised."}}}
+  2037: # The planned stent follows an angiogram. The knee is another matter.
+    {gender: male, born: 1963-01-27, state: Tamil Nadu, country: IN,
+     conditions: {
+       cad: {text: Coronary artery disease, icd10: I25.10, onset: 2026-11-28},
+       dm: {text: Type 2 diabetes, icd10: E11.9, onset: 2012-04-01},
+       knee: {text: Knee pain, icd10: M25.561, onset: 2026-08-08}},
+     procedures: {
+       chest: {text: Cardiology consultation, date: 2026-11-28, note: "Tightness in the chest on climbing stairs for three weeks."},
+       angio: {text: Coronary angiography, date: 2026-12-16, note: "Narrowing of 85 percent in the left anterior descending artery."},
+       knee: {text: Orthopaedic consultation, date: 2026-08-08, note: "Right knee pain after a long walk. Rest."}},
+     medications: {
+       aspirin: {text: Aspirin 75 mg daily for the heart, date: 2026-11-28},
+       metformin: {text: Metformin 1 g twice daily, date: 2012-04-01}}}
+  2038: # Pneumonia on top of COPD, treated with medicine.
+    {gender: male, born: 1952-12-24, state: West Bengal, country: IN,
+     conditions: {
+       pneumonia: {text: Pneumonia of the right lower lobe, icd10: J18.9, onset: 2026-12-18},
+       copd: {text: COPD, icd10: J44.9, onset: 2015-05-01},
+       alcohol: {text: Alcohol dependence, icd10: F10.20, onset: 2008-01-01, status: remission}},
+     procedures: {
+       er: {text: Emergency visit, date: 2026-12-21, note: "Fever, yellow phlegm and breathlessness for three days."},
+       xray: {text: Chest X-ray, date: 2026-12-21, note: "Consolidation in the right lower lobe."},
+       hernia: {text: Repair of a hernia, date: 1999-10-10}},
+     observations: {oxygen: {text: Oxygen saturation, date: 2026-12-21, value: 88, unit: "%"}}}
+  2039: # A second operation for the same stones in the bile duct.
+    {gender: female, born: 1988-07-07, state: Uttar Pradesh, country: IN,
+     conditions: {
+       duct: {text: Stone in the common bile duct, icd10: K80.50, onset: 2026-12-01},
+       anaemia: {text: Iron deficiency anaemia, icd10: D50.9, onset: 2025-10-01}},
+     procedures: {
+       gall: {text: Laparoscopic cholecystectomy, date: 2025-02-14, note: "For gallstones."},
+       visit: {text: Gastroenterology consultation, date: 2026-12-03, note: "Yellow eyes and pain below the right ribs."},
+       mrcp: {text: MRI of the bile ducts, date: 2026-12-04, note: "Stone of 8 mm at the lower end of the bile duct."}},
+     observations: {
+       bilirubin: {text: Bilirubin, date: 2026-12-03, value: 4.6, unit: mg/dL},
+       hb: {text: Haemoglobin, date: 2025-10-01, value: 9.1, unit: g/dL}}}
+  2040: # The condition has no code, and there is no reason for the operation but this one.
+    {gender: male, born: 2019-02-02, state: Kerala, country: IN,
+     conditions: {tonsils: {text: Repeated tonsillitis, onset: 2024-11-01}},
+     procedures: {
+       ent: {text: ENT consultation, date: 2026-12-09, note: "Eight throat infections in a year. Snores. Removal of the tonsils advised."},
+       vaccine: {text: Measles vaccination, date: 2024-02-02}}}
+  2041: # The chart has no condition that fits the operation.
+    {gender: female, born: 1969-10-31, state: Punjab, country: IN,
+     conditions: {thyroid: {text: Hypothyroidism, icd10: E03.9, onset: 2016-03-01}},
+     procedures: {checkup: {text: Yearly check-up, date: 2026-04-04, note: "Thyroid dose unchanged."}}}

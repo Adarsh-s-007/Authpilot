@@ -21,7 +21,8 @@ SECTION_CHARS = 1800
 CRITERIA_SET_CHARS = 2600  # a set or table stays whole up to this size
 CODE_RUN_CHARS = 600
 
-CODE_PATTERN = re.compile(r"\b(?:\d{5}|\d{4}[A-Z]|[A-Z]\d{4})\b")
+# CPT and HCPCS codes, and the package codes of PM-JAY such as SB039A.
+CODE_PATTERN = re.compile(r"\b(?:\d{5}|\d{4}[A-Z]|[A-Z]\d{4}|[A-Z]{2}\d{3}[A-Z])\b")
 _CODE_RANGE = re.compile(r"\b([A-Z])(\d{4}) ?[-–] ?\1(\d{4})\b")
 _DIAGNOSIS = r"[A-Z]\d[0-9A-Z](?:\.[0-9A-Z]{1,4})?"
 DIAGNOSIS_PATTERN = re.compile(rf"\b{_DIAGNOSIS}\b")
@@ -51,6 +52,7 @@ def chunk_sections(policy: PolicyVersion, sections: list[Section]) -> list[Chunk
                     diagnoses=_diagnoses(text) if section.group else [],
                     code_table=section.code_table,
                     lookup_only=section.lookup_only,
+                    specialty=section.specialty,
                     group=section.group and f"{policy.doc_id}@{policy.version}#{section.group}",
                     content_hash=_hash(policy.title, text),
                 )
@@ -188,7 +190,7 @@ def _batches(lines: list[str], size: int) -> list[list[str]]:
 
 
 def _codes(text: str) -> list[str]:
-    """CPT and HCPCS codes, with ranges such as "J9000-J9999" written out."""
+    """Procedure codes, with ranges such as "J9000-J9999" written out."""
     found = set(CODE_PATTERN.findall(text))
     for letter, first, last in _CODE_RANGE.findall(text):
         found |= {f"{letter}{number:04d}" for number in range(int(first), int(last) + 1)}

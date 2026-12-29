@@ -98,10 +98,10 @@ def test_the_page_finds_its_fields_and_its_examples_are_complete(client):
 
     examples = re.findall(r'^  \[".+", "(.+)"\],$', script, re.MULTILINE)
     payers = PayerDirectory.load(Path("configs/payers.yaml"))
-    assert len(examples) == 4
+    assert len(examples) == 6
     assert all(len(codes_in(text)) == 1 for text in examples)
     assert all(isinstance(payers.find(text), Payer) for text in examples)
-    assert [len(patient_numbers(text)) for text in examples] == [1, 1, 1, 0]
+    assert [len(patient_numbers(text)) for text in examples] == [1, 1, 1, 0, 1, 1]
 
 
 def test_unknown_patient_is_404(client):

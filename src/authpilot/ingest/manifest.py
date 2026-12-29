@@ -17,8 +17,12 @@ class SourceDocument:
     policy: PolicyVersion
     expect: tuple[str, ...] = ()
     pages: tuple[int, int] | None = None
-    # How a payer's list is printed: "rules" with several codes each, or "dates" for every code.
+    # How a payer's list is printed: "rules" with several codes each, "dates" for every code, or
+    # PM-JAY's "packages" and the "specialties" that hold the rules for them.
     table: str = "rules"
+    member: str | None = None  # the name of the file, if the URL is a zip archive
+    # The site does not answer from everywhere. Without its files, the other payers still work.
+    optional: bool = False
 
     @property
     def key(self) -> str:
@@ -68,6 +72,8 @@ def load_manifest(path: Path) -> Manifest:
                     expect=tuple(version.get("expect", ())),
                     pages=(pages[0], pages[1]) if pages else None,
                     table=doc.get("table", "rules"),
+                    member=version.get("member"),
+                    optional=payer.get("optional", False),
                 )
             )
     _check_versions(documents)

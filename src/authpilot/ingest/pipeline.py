@@ -32,7 +32,7 @@ def parse_corpus(
     manifest: Manifest, settings: Settings, log: Callable[[str], None] = print
 ) -> None:
     """Parse every policy that is new or changed, and save the sections."""
-    for doc in manifest.documents:
+    for doc in _available(manifest, settings.raw_dir, log):
         sections = load_sections(doc, _raw_file(doc, settings.raw_dir), settings.parsed_dir)
         log(f"parsed {doc.key}: {len(sections)} sections")
 
@@ -46,7 +46,7 @@ def index_corpus(
 ) -> IndexReport:
     report = IndexReport()
     live_ids: set[str] = set()
-    for doc in manifest.documents:
+    for doc in _available(manifest, settings.raw_dir, log):
         chunks = build_chunks(doc, settings, chunking)
         stored = index.upsert(chunks)
         live_ids.update(chunk.chunk_id for chunk in chunks)
@@ -60,6 +60,19 @@ def index_corpus(
         )
     report.deleted = index.delete_except(live_ids)
     return report
+
+
+def _available(
+    manifest: Manifest, raw_dir: Path, log: Callable[[str], None]
+) -> list[SourceDocument]:
+    """All documents, without the optional ones that could not be downloaded."""
+    found = []
+    for doc in manifest.documents:
+        if doc.optional and not doc.raw_path(raw_dir).exists():
+            log(f"skip   {doc.key}: not downloaded")
+        else:
+            found.append(doc)
+    return found
 
 
 def _raw_file(doc: SourceDocument, raw_dir: Path) -> Path:

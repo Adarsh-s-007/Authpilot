@@ -22,7 +22,7 @@ REQUESTS = Counter(
 REQUEST_SECONDS = Histogram(
     "authpilot_request_seconds",
     "Time to an answer. A lookup has no patient, and a cached answer needed no search or model",
-    ["kind"],  # lookup, full_check, cached, question or search
+    ["kind"],  # lookup, full_check, cached, question, form or search
     buckets=_SECONDS,
 )
 IN_PROGRESS = Gauge("authpilot_requests_in_progress", "Requests that wait for an answer")
@@ -61,6 +61,7 @@ ROUTES = ("check", "requests", "search")
 OUTCOMES = (
     "answered",
     "question",
+    "form",
     "refused",
     "AuditError",
     "LLMNotConfiguredError",
@@ -78,7 +79,7 @@ for _status in RequirementStatus:
     REQUIREMENTS.labels(_status.value)
 for _verdict in Verdict:
     VERDICTS.labels(_verdict.value)
-for _kind in ("lookup", "full_check", "cached", "question", "search"):
+for _kind in ("lookup", "full_check", "cached", "question", "form", "search"):
     REQUEST_SECONDS.labels(_kind)
 for _result in ("hit", "miss"):
     ANSWER_CACHE.labels(_result)

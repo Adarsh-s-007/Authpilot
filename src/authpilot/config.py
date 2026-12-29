@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     lock_path: Path = Path("configs/corpus.lock.json")
     glossary_path: Path = Path("configs/glossary.yaml")
     payers_path: Path = Path("configs/payers.yaml")
+    cashless_path: Path = Path("configs/cashless-form.yaml")
     routing_path: Path = Path("configs/routing.yaml")
     costs_path: Path = Path("configs/costs.yaml")
     gate_path: Path = Path("configs/gate.yaml")

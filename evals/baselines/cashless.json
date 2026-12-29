@@ -1,0 +1,406 @@
+{
+  "created_at": "2026-12-29T19:20:49+00:00",
+  "config": {
+    "llm": "qwen3.5-4b"
+  },
+  "golden_set_sha256": {
+    "cashless.yaml": "5d3cf95f6c3cc3693c054a34b79190bb9e5c651d40a62ceca5ca98f0725f8372"
+  },
+  "corpus_lock_sha256": "b6485d77207e2486a19a3baf03c815bb3f042a1f6963ae8bb96e64ee12bf872a",
+  "cashless": {
+    "summary": {
+      "forms_all_right": {
+        "value": 0.9,
+        "ci95": [
+          0.699,
+          0.9721
+        ],
+        "n": 20
+      },
+      "entries_found": {
+        "value": 0.9706,
+        "ci95": [
+          0.899,
+          0.9919
+        ],
+        "n": 68
+      },
+      "entries_that_belong": {
+        "value": 1.0,
+        "ci95": [
+          0.945,
+          1.0
+        ],
+        "n": 66
+      },
+      "fields_right": {
+        "value": 1.0,
+        "ci95": [
+          0.9519,
+          1.0
+        ],
+        "n": 76
+      },
+      "forms_with_leaks": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.1611
+        ],
+        "n": 20
+      },
+      "mean_fields_filled": {
+        "value": 14.5,
+        "n": 20
+      },
+      "latency_p95_s": {
+        "value": 13.53,
+        "n": 20
+      },
+      "unseen_forms_all_right": {
+        "value": 0.875,
+        "ci95": [
+          0.5291,
+          0.9776
+        ],
+        "n": 8
+      },
+      "unseen_entries_found": {
+        "value": 0.9643,
+        "ci95": [
+          0.8229,
+          0.9937
+        ],
+        "n": 28
+      },
+      "unseen_entries_that_belong": {
+        "value": 1.0,
+        "ci95": [
+          0.8754,
+          1.0
+        ],
+        "n": 27
+      },
+      "unseen_fields_right": {
+        "value": 1.0,
+        "ci95": [
+          0.8985,
+          1.0
+        ],
+        "n": 34
+      },
+      "unseen_forms_with_leaks": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.3244
+        ],
+        "n": 8
+      },
+      "unseen_mean_fields_filled": {
+        "value": 14.6,
+        "n": 8
+      },
+      "unseen_latency_p95_s": {
+        "value": 13.53,
+        "n": 8
+      }
+    },
+    "cases": [
+      {
+        "patient": "2026",
+        "right": 4,
+        "missed": 1,
+        "extra": 0,
+        "wrong_entries": {
+          "findings": {
+            "missed": [
+              "Observation/2026-lft"
+            ],
+            "extra": []
+          }
+        },
+        "fields": 7,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 16,
+        "is_right": false,
+        "latency_s": 12.62,
+        "input_tokens": 606
+      },
+      {
+        "patient": "2027",
+        "right": 5,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 17,
+        "is_right": true,
+        "latency_s": 12.49,
+        "input_tokens": 536
+      },
+      {
+        "patient": "2028",
+        "right": 2,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 13,
+        "is_right": true,
+        "latency_s": 8.17,
+        "input_tokens": 326
+      },
+      {
+        "patient": "2029",
+        "right": 3,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 6,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 14,
+        "is_right": true,
+        "latency_s": 9.37,
+        "input_tokens": 378
+      },
+      {
+        "patient": "2030",
+        "right": 4,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 5,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 14,
+        "is_right": true,
+        "latency_s": 10.82,
+        "input_tokens": 438
+      },
+      {
+        "patient": "2031",
+        "right": 3,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 3,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 15,
+        "is_right": true,
+        "latency_s": 10.05,
+        "input_tokens": 463
+      },
+      {
+        "patient": "2032",
+        "right": 3,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 16,
+        "is_right": true,
+        "latency_s": 9.81,
+        "input_tokens": 516
+      },
+      {
+        "patient": "2033",
+        "right": 1,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 12,
+        "is_right": true,
+        "latency_s": 3.43,
+        "input_tokens": 120
+      },
+      {
+        "patient": "2006",
+        "right": 3,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 1,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 14,
+        "is_right": true,
+        "latency_s": 9.64,
+        "input_tokens": 376
+      },
+      {
+        "patient": "2009",
+        "right": 5,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 1,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 14,
+        "is_right": true,
+        "latency_s": 13.99,
+        "input_tokens": 643
+      },
+      {
+        "patient": "2014",
+        "right": 3,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 1,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 14,
+        "is_right": true,
+        "latency_s": 9.3,
+        "input_tokens": 363
+      },
+      {
+        "patient": "2023",
+        "right": 3,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 2,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 14,
+        "is_right": true,
+        "latency_s": 9.4,
+        "input_tokens": 398
+      },
+      {
+        "patient": "2034",
+        "right": 4,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 17,
+        "is_right": true,
+        "latency_s": 10.94,
+        "input_tokens": 539
+      },
+      {
+        "patient": "2035",
+        "right": 4,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 15,
+        "is_right": true,
+        "latency_s": 10.74,
+        "input_tokens": 454
+      },
+      {
+        "patient": "2036",
+        "right": 6,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 17,
+        "is_right": true,
+        "latency_s": 13.53,
+        "input_tokens": 556
+      },
+      {
+        "patient": "2037",
+        "right": 3,
+        "missed": 1,
+        "extra": 0,
+        "wrong_entries": {
+          "earlier": {
+            "missed": [
+              "MedicationRequest/2037-aspirin"
+            ],
+            "extra": []
+          }
+        },
+        "fields": 5,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 17,
+        "is_right": false,
+        "latency_s": 2.86,
+        "input_tokens": 534
+      },
+      {
+        "patient": "2038",
+        "right": 4,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 5,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 15,
+        "is_right": true,
+        "latency_s": 1.74,
+        "input_tokens": 475
+      },
+      {
+        "patient": "2039",
+        "right": 4,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 15,
+        "is_right": true,
+        "latency_s": 1.77,
+        "input_tokens": 496
+      },
+      {
+        "patient": "2040",
+        "right": 2,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 12,
+        "is_right": true,
+        "latency_s": 1.35,
+        "input_tokens": 335
+      },
+      {
+        "patient": "2041",
+        "right": 0,
+        "missed": 0,
+        "extra": 0,
+        "wrong_entries": {},
+        "fields": 4,
+        "wrong_fields": {},
+        "leaked": [],
+        "filled": 9,
+        "is_right": true,
+        "latency_s": 1.09,
+        "input_tokens": 314
+      }
+    ]
+  }
+}

@@ -96,3 +96,22 @@ procedures:
   "97810": [acupuncture]
   E0601: [CPAP machine, CPAP]
   E1390: [home oxygen, oxygen concentrator, home oxygen concentrator]
+
+# The same for PM-JAY's packages in India. A name that fits several packages, such as "cholecystectomy",
+# is left out, because the hospital has to choose.
+packages:
+  SB038A: [cemented total hip replacement, cemented hip replacement]
+  SB038B: [cementless total hip replacement, cementless hip replacement]
+  SB038C: [hybrid total hip replacement, hybrid hip replacement]
+  SB038D: [revision total hip replacement, revision hip replacement]
+  SB039A: [primary total knee replacement, total knee replacement, knee replacement]
+  SB039B: [revision total knee replacement, revision knee replacement]
+  SE020A: [cataract surgery by phacoemulsification, phacoemulsification, phaco cataract surgery]
+  SE020B: [small incision cataract surgery, SICS]
+  SG039A: [open cholecystectomy]
+  SG039B: [open cholecystectomy with exploration of the bile duct]
+  SG039C: [laparoscopic cholecystectomy, laparoscopic gallbladder removal]
+  SG039D: [laparoscopic cholecystectomy with exploration of the bile duct]
+  SG050A: [open inguinal hernia repair]
+  SG050B: [laparoscopic inguinal hernia repair]
+  SU007A: [percutaneous nephrolithotomy, PCNL]

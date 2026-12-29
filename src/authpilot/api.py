@@ -17,6 +17,7 @@ from sqlalchemy import Engine
 from authpilot import __version__
 from authpilot.agent.graph import AgentResult, PriorAuthAgent
 from authpilot.agent.intake import patient_numbers
+from authpilot.cashless import CashlessDesk, Picked
 from authpilot.codes import UnknownProcedureError
 from authpilot.config import get_settings
 from authpilot.fhir.record import PatientNotFoundError
@@ -28,7 +29,7 @@ from authpilot.ops.tracing import describe, span, start_tracing, trace_id
 from authpilot.rag.llm import LLMNotConfiguredError, LLMOutputError, LLMUnavailableError
 from authpilot.rag.pipeline import RAGPipeline
 from authpilot.schemas import CheckResult, LineOfBusiness, PARequest, Retrieval
-from authpilot.services import build_agent, build_cache, build_rag
+from authpilot.services import build_agent, build_cache, build_desk, build_rag
 
 
 class RequestText(BaseModel):
@@ -40,8 +41,9 @@ class RequestText(BaseModel):
 
 class Plan(BaseModel):
     payer: str
-    lob: LineOfBusiness
+    lob: LineOfBusiness = Field(description="`private` means only the cashless form, no policies")
     name: str
+    aliases: list[str]
 
 
 # The page for staff. The browser runs only our own files and talks only to this server.
@@ -85,6 +87,7 @@ def create_app(
     rag: RAGPipeline | None = None,
     agent: PriorAuthAgent | None = None,
     database: Engine | None = None,
+    desk: CashlessDesk | None = None,
 ) -> FastAPI:
     settings = get_settings()
 
@@ -97,6 +100,7 @@ def create_app(
         app.state.budgets = Budgets.load(settings.budgets_path)
         app.state.rag = rag or build_rag(settings)
         app.state.agent = agent or build_agent(settings, app.state.rag.retriever)
+        app.state.desk = desk or build_desk(settings)
         if not agent:
             app.state.agent.cache = build_cache(settings, app.state.rag.retriever.index)
         yield
@@ -131,8 +135,9 @@ def create_app(
 
     @app.get("/v1/payers")
     def payers(request: Request) -> list[Plan]:
-        """The plans that AuthPilot has policies for."""
-        return [Plan(**dict(plan)) for plan in request.app.state.agent.payers.payers]
+        """The plans that AuthPilot has policies for, and the insurers with the cashless form."""
+        known = request.app.state.agent.payers
+        return [Plan(**dict(plan)) for plan in [*known.payers, *known.cashless]]
 
     @app.get("/health")
     def health(request: Request) -> dict:
@@ -170,6 +175,8 @@ def create_app(
         body: PARequest, request: Request, caller: Annotated[Caller, Depends(find_caller)]
     ) -> CheckResult:
         """Check a structured request."""
+        if body.lob is LineOfBusiness.PRIVATE:
+            raise HTTPException(422, "No policies to check. Use /v1/requests for the form")
         return _run(request, caller, "check", body).check
 
     @app.post("/v1/requests")
@@ -179,6 +186,8 @@ def create_app(
         caller: Annotated[Caller, Depends(find_caller)],
     ) -> AgentResult:
         """Check a request, as a sentence or a form, and draft it for a person to review.
+
+        For a private insurer in India, the answer is the cashless form, filled in from the chart.
 
         Nothing is submitted. If the text leaves out the payer or the procedure, the answer is a
         question.
@@ -211,11 +220,22 @@ def _run(request: Request, caller: Caller, route: str, question: PARequest | str
         result = asyncio.run(state.agent.run(question))
         if result.check:
             entry.answer(result.check)
+        elif result.picked:
+            _log_form(entry, result.picked)
+            form = state.desk.fill(result.picked)
+            result = result.model_copy(update={"cashless": form})
         else:
             entry.outcome = "question"
     if result.check:
         metrics.checked(result.check)
     return result
+
+
+def _log_form(entry: Entry, picked: Picked) -> None:
+    """That a form was made, for whom and with which model, but nothing that is in it."""
+    entry.about(picked.request)
+    entry.outcome, entry.model = "form", picked.model
+    entry.tokens = sum(c.input_tokens + c.output_tokens for c in picked.calls if not c.cached)
 
 
 @contextmanager
@@ -254,8 +274,8 @@ def _logged(request: Request, caller: Caller, route: str) -> Iterator[Entry]:
 def _kind(entry: Entry) -> str:
     if entry.route == "search":
         return "search"
-    if entry.outcome == "question":
-        return "question"
+    if entry.outcome in ("question", "form"):
+        return entry.outcome
     if entry.from_cache:
         return "cached"
     return "full_check" if entry.patient_id else "lookup"

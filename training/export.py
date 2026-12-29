@@ -15,8 +15,9 @@ import tempfile
 from pathlib import Path
 
 import torch
-from measure import score
 from onnxruntime.quantization import QuantType, quantize_dynamic
+
+from measure import score
 
 # Otherwise transformers asks the hub for faster code at every step, and would run what it gets.
 os.environ["USE_HUB_KERNELS"] = "NO"

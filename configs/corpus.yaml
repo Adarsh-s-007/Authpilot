@@ -19,6 +19,11 @@ payers:
     name: Medicare (CMS)
     lob: medicare
     base_url: https://api.coverage.cms.gov/v1/data
+  pmjay:
+    name: Ayushman Bharat PM-JAY (India)
+    lob: public
+    base_url: https://sha.uk.gov.in/ScannedDocs/WebSite/Uploads
+    optional: true # The site is slow, and may not answer from every country.
 
 documents:
   # --- Which codes need prior authorization -------------------------------------------------
@@ -217,3 +222,88 @@ documents:
     title: NCD 230.18 Sacral Nerve Stimulation for Urinary Incontinence
     versions:
       - {version: "1", effective_date: 2002-01-01, path: "/ncd?ncdid=249&ncdver=1", expect: ["230.18"]}
+
+  # --- India: PM-JAY (Ayushman Bharat) ------------------------------------------------------
+  # The National Health Authority writes these, and the State Health Agency of Uttarakhand publishes
+  # them. The effective dates are the dates of release. The guidelines come in zip archives, so
+  # `member` names the file. States can change the rules.
+  - doc_id: pmjay/user-guidelines
+    payer: pmjay
+    kind: pa_list
+    table: specialties
+    title: PM-JAY Benefit Package User Guidelines
+    versions:
+      - version: "2.2"
+        effective_date: 2021-11-01
+        path: /HBP/HBP-2.2-manual.pdf
+        expect: ["Benefit Package 2.2", "Mandatory for all packages"]
+  - doc_id: pmjay/packages
+    payer: pmjay
+    kind: pa_list
+    table: packages
+    title: PM-JAY Health Benefit Packages
+    versions:
+      - version: "2022"
+        effective_date: 2022-04-06
+        path: /HBP/HBP%202022%20..pdf
+        expect: ["SB039A"]
+  - doc_id: pmjay/knee-replacement
+    payer: pmjay
+    kind: treatment_guideline
+    title: "PM-JAY Treatment Guideline: Total Knee Replacement"
+    versions:
+      - version: "1.1"
+        effective_date: 2020-08-15
+        path: /STAND_TREAT/1st-set-of-STG.zip
+        member: Total Knee Replacement_PPD.CPD.pdf
+        expect: ["Version 1.1", "SB039A"]
+  - doc_id: pmjay/cataract
+    payer: pmjay
+    kind: treatment_guideline
+    title: "PM-JAY Treatment Guideline: Cataract Surgery"
+    versions:
+      - version: "1.1"
+        effective_date: 2020-08-15
+        path: /STAND_TREAT/1st-set-of-STG.zip
+        member: Cataract Surgery (Phaco and SICS)_PPD.CPD.pdf
+        expect: ["Version 1.1", "SE020A"]
+  - doc_id: pmjay/hip-replacement
+    payer: pmjay
+    kind: treatment_guideline
+    title: "PM-JAY Treatment Guideline: Total Hip Replacement"
+    versions:
+      - version: "1.1"
+        effective_date: 2020-08-28
+        path: /STAND_TREAT/2nd-set-of-10-STGs.zip
+        member: Total Hip Replacement_PPD.CPD.pdf
+        expect: ["Version 1.1", "SB038A"]
+  - doc_id: pmjay/cholecystectomy
+    payer: pmjay
+    kind: treatment_guideline
+    title: "PM-JAY Treatment Guideline: Cholecystectomy"
+    versions:
+      - version: "1.1"
+        effective_date: 2020-08-28
+        path: /STAND_TREAT/2nd-set-of-10-STGs.zip
+        member: Cholecystectomy_PPD.CPD.pdf
+        expect: ["Version 1.1", "SG039A"]
+  - doc_id: pmjay/inguinal-hernia
+    payer: pmjay
+    kind: treatment_guideline
+    title: "PM-JAY Treatment Guideline: Inguinal Hernia"
+    versions:
+      - version: "1.1"
+        effective_date: 2020-08-28
+        path: /STAND_TREAT/2nd-set-of-10-STGs.zip
+        member: Inguinal Hernia_PPD.CPD.pdf
+        expect: ["Version 1.1", "SG050A"]
+  - doc_id: pmjay/pcnl
+    payer: pmjay
+    kind: treatment_guideline
+    title: "PM-JAY Treatment Guideline: Percutaneous Nephrolithotomy (PCNL)"
+    versions:
+      - version: "1.1"
+        effective_date: 2020-08-28
+        path: /STAND_TREAT/2nd-set-of-10-STGs.zip
+        member: PCNL_PPD.CPD.pdf
+        expect: ["Version 1.1", "SU007A"]

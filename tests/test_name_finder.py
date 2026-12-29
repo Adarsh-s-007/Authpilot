@@ -11,9 +11,8 @@ from authpilot.guardrails.name_finder import FOLDER, NameFinder, spans_of
 TRAINING = Path(__file__).parents[1] / "training"
 sys.path.insert(0, str(TRAINING))
 
-from measure import score  # noqa: E402
-
 from data import Writer, fixed, sentences  # noqa: E402
+from measure import score  # noqa: E402
 
 find = NameFinder()
 

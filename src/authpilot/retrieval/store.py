@@ -233,6 +233,7 @@ class Scope:
     code: str | None = None
     diagnoses: tuple[str, ...] = ()
     groups: tuple[str, ...] = ()
+    specialty: str | None = None
 
     def to_filter(self) -> models.Filter:
         must: list[models.Condition] = []
@@ -241,6 +242,7 @@ class Scope:
             ("chunk.policy.lob", self.lob and self.lob.value),
             ("chunk.codes", self.code),
             ("chunk.code_table", self.code_table),
+            ("chunk.specialty", self.specialty),
         ):
             if value is not None:
                 must.append(models.FieldCondition(key=key, match=models.MatchValue(value=value)))

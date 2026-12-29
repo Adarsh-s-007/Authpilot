@@ -18,21 +18,27 @@ from pydantic import BaseModel, Field
 from authpilot.ingest.fetch import USER_AGENT
 from authpilot.retrieval.rewrite import Glossary
 
+PMJAY = "pmjay"
+
 
 class UnknownProcedureError(ValueError):
-    def __init__(self, procedure: str):
-        super().__init__(f"No code is known for {procedure!r}. Give the CPT or HCPCS code.")
+    def __init__(self, procedure: str, payer: str = ""):
+        wanted = "PM-JAY package code, such as SB039A" if payer == PMJAY else "CPT or HCPCS code"
+        super().__init__(f"No code is known for {procedure!r}. Give the {wanted}.")
 
 
 class CodeSystem(StrEnum):
     CPT = "CPT"
     HCPCS = "HCPCS"
+    PMJAY = "PM-JAY"
 
     @property
     def uri(self) -> str:
         return {
             "CPT": "http://www.ama-assn.org/go/cpt",
             "HCPCS": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+            # No official address is known for the package codes.
+            "PM-JAY": "https://authpilot.example/pm-jay-packages",
         }[self.value]
 
 
@@ -55,18 +61,20 @@ class CodeBook:
             system = CodeSystem.CPT
         elif re.fullmatch(r"[A-V]\d{4}", code):
             system = CodeSystem.HCPCS
+        elif re.fullmatch(r"[A-Z]{2}\d{3}[A-Z]", code):
+            system = CodeSystem.PMJAY
         else:
             return None
         if name := self.hcpcs.get(code):
             return CodeInfo(code=code, system=system, name=name, source="CMS HCPCS Level II file")
-        names = self.glossary.procedures.get(code)
+        names = self.glossary.procedures.get(code) or self.glossary.packages.get(code)
         if names:
             return CodeInfo(code=code, system=system, name=names[0], source="AuthPilot glossary")
         return CodeInfo(code=code, system=system)
 
-    def find(self, procedure: str) -> CodeInfo | None:
+    def find(self, procedure: str, payer: str | None = None) -> CodeInfo | None:
         """The code of a procedure, if the name matches a glossary entry exactly."""
-        code = self.glossary.code_for(procedure)
+        code = self.glossary.code_for(procedure, in_india=payer == PMJAY)
         return self.describe(code) if code else None
 
 

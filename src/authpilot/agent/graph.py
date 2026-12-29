@@ -4,8 +4,12 @@
         -> search the policies -> find the criteria -> check each criterion -> draft the request
 
 The chart comes before the search because the diagnosis helps to find the right section. A question
-without a patient ends after the payer's list. Data comes only through the MCP servers. There is no
-step or tool that submits anything.
+without a patient ends after the payer's list. Private insurers in India publish no criteria, but
+share one form for a cashless stay. For them the plan is shorter:
+
+    read the request -> read the chart -> pick the entries for the form
+
+Data comes only through the MCP servers. There is no step or tool that submits anything.
 """
 
 import asyncio
@@ -19,6 +23,8 @@ from langgraph.types import Send
 from pydantic import BaseModel, Field
 
 from authpilot.agent.criteria import CriteriaChecker
+from authpilot.agent.form import pick_entries
+from authpilot.agent.guideline import guideline_criteria
 from authpilot.agent.intake import Intake, codes_in, patient_numbers, read_request
 from authpilot.agent.requirement import Facts, RequirementChecker
 from authpilot.agent.rules import sites_in
@@ -30,6 +36,7 @@ from authpilot.agent.statements import (
     uses_licensed_criteria,
 )
 from authpilot.cache import Question, SemanticCache
+from authpilot.cashless import CashlessForm, Picked, without_sensitive
 from authpilot.codes import UnknownProcedureError
 from authpilot.drafting import RequestDraft
 from authpilot.fhir.record import PatientNotFoundError, PatientRecord, reference_of
@@ -42,6 +49,7 @@ from authpilot.schemas import (
     CheckResult,
     CriterionResult,
     DocKind,
+    LineOfBusiness,
     PARequest,
     RequirementAnswer,
     RequirementStatus,
@@ -55,13 +63,18 @@ NEEDS_REQUEST = (RequirementStatus.REQUIRED, RequirementStatus.CONDITIONAL)
 
 
 class AgentResult(BaseModel):
-    """Either a question for the person, or an answer with a draft if a request is needed."""
+    """A question for the person, an answer with a draft if one is needed, or a cashless form."""
 
     question: str | None = None
     check: CheckResult | None = None
     draft: RequestDraft | None = Field(
         default=None, description="Only when authorization is, or may be, required"
     )
+    cashless: CashlessForm | None = Field(
+        default=None, description="For a private insurer in India, instead of a check"
+    )
+    # What the form is made from. The last step fills it in, where no model reads it.
+    picked: Picked | None = Field(default=None, exclude=True)
 
 
 class Checked(NamedTuple):
@@ -75,7 +88,9 @@ class State(TypedDict, total=False):
     cleaned: str  # the text without identifiers
     question: str
     request: PARequest
+    dated: bool
     record: PatientRecord | None
+    picked: Picked
     retrieval: Retrieval
     requirement: RequirementAnswer
     criteria: list[Statement]
@@ -127,6 +142,8 @@ class PriorAuthAgent:
         state = await self._graph.ainvoke(start)
         if back := state.get("question"):
             return AgentResult(question=back)
+        if picked := state.get("picked"):
+            return AgentResult(picked=picked)
         check = self._result(state)
         if question:
             await asyncio.to_thread(self.cache.store, question, check)
@@ -176,20 +193,26 @@ class PriorAuthAgent:
             ("find_criteria", self._find_criteria),
             ("check_criterion", self._check_criterion),
             ("draft_request", self._draft_request),
+            ("pick_entries", self._pick_entries),
         ):
             graph.add_node(name, traced(name, step))
         graph.add_conditional_edges(
             START,
-            lambda state: "read_request" if "text" in state else "resolve_code",
-            ["read_request", "resolve_code"],
+            lambda state: "read_request" if "text" in state else _second_step(state),
+            ["read_request", "resolve_code", "read_chart"],
         )
         graph.add_conditional_edges(
             "read_request",
-            lambda state: END if state.get("question") else "resolve_code",
-            ["resolve_code", END],
+            lambda state: END if state.get("question") else _second_step(state),
+            ["resolve_code", "read_chart", END],
         )
         graph.add_edge("resolve_code", "read_chart")
-        graph.add_edge("read_chart", "read_list")
+        graph.add_conditional_edges(
+            "read_chart",
+            lambda state: "pick_entries" if _is_private(state) else "read_list",
+            ["pick_entries", "read_list"],
+        )
+        graph.add_edge("pick_entries", END)
         graph.add_edge("read_list", "check_requirement")
         graph.add_conditional_edges(
             "check_requirement",
@@ -210,17 +233,22 @@ class PriorAuthAgent:
         )
         if intake.question:
             return {"question": intake.question, "usage": intake.usage}
-        return {"request": intake.request, "warnings": intake.warnings, "usage": intake.usage}
+        return {
+            "request": intake.request,
+            "dated": intake.dated,
+            "warnings": intake.warnings,
+            "usage": intake.usage,
+        }
 
     async def _resolve_code(self, state: State) -> State:
         request = state["request"]
         if request.code:
             return {}
         found = await self.tools.call(
-            "code-lookup", "find_code", CodeAnswer, procedure=request.procedure
+            "code-lookup", "find_code", CodeAnswer, procedure=request.procedure, payer=request.payer
         )
         if not found.info:
-            raise UnknownProcedureError(request.procedure)
+            raise UnknownProcedureError(request.procedure, request.payer)
         return {
             "request": request.model_copy(update={"code": found.info.code}),
             "warnings": [f"Code {found.info.code} was taken from the procedure name. Confirm it."],
@@ -243,6 +271,28 @@ class PriorAuthAgent:
         return {
             "record": chart.to_record(),
             "warnings": [WARNING.format(where=reference) for reference in changed],
+        }
+
+    async def _pick_entries(self, state: State) -> State:
+        request, record = state["request"], state["record"]
+        if not record:
+            return {"question": "Which patient is it? The form is filled in from the chart."}
+        chart = without_sensitive(record).entries(request.date_of_service)
+        picked, notes, usage = await asyncio.to_thread(
+            pick_entries, self.model, request.procedure, chart
+        )
+        insurer = self.payers.name_of(request)
+        note = f"AuthPilot does not know the rules of {insurer}, so it cannot say what they pay."
+        return {
+            "picked": Picked(
+                request=request,
+                insurer=insurer,
+                admission=request.date_of_service if state.get("dated", True) else None,
+                **picked,
+                warnings=[*state["warnings"], *notes, note],
+                model=self.model_name,
+                calls=[*state["usage"].calls, *usage.calls],
+            )
         }
 
     async def _read_list(self, state: State) -> State:
@@ -297,8 +347,17 @@ class PriorAuthAgent:
             return {
                 "criteria": [],
                 "warnings": [
-                    f"AuthPilot has no coverage policies of {payer}, only its list. "
+                    f"AuthPilot has no coverage policies of {payer} for this, only its list. "
                     "Look up the criteria yourself."
+                ],
+            }
+        if excerpts[0].policy.kind is DocKind.TREATMENT_GUIDELINE:
+            changed = {c.policy.title: c for c in excerpts if was_screened(c.text)}
+            return {
+                "criteria": guideline_criteria(excerpts, request.code),
+                "warnings": [
+                    *(WARNING.format(where=title) for title in changed),
+                    *state["disputed"].values(),
                 ],
             }
         sections, licensed = read_sections(excerpts, on, age), uses_licensed_criteria(excerpts)
@@ -402,6 +461,14 @@ class PriorAuthAgent:
             output_tokens=state["usage"].output_tokens,
             calls=list(state["usage"].calls),
         )
+
+
+def _is_private(state: State) -> bool:
+    return state["request"].lob is LineOfBusiness.PRIVATE
+
+
+def _second_step(state: State) -> str:
+    return "read_chart" if _is_private(state) else "resolve_code"  # that form needs no code
 
 
 def _has_criteria_to_check(state: State) -> bool:
