@@ -76,13 +76,17 @@ def test_the_page_for_staff_loads_only_our_own_files(client):
     with client() as http:
         page = http.get("/")
         files = re.findall(r'(?:src|href)="([^"]+)"', page.text)
-        assert files == ["/app.css", "/app.js"]
+        assert files == ["/app.css", "/app.js", "/"]
         assert all(http.get(file).status_code == 200 for file in files)
+        used = re.findall(r"url\(([^)]+)\)", http.get("/app.css").text)
+        kinds = [http.get(file).headers["Content-Type"] for file in used]
+        assert sorted(kinds) == ["font/woff2"] * 5 + ["image/webp"] * 2
         script = http.get("/app.js").text
         assert {"payer": "uhc", "lob": "commercial"}.items() <= http.get("/v1/payers").json()[
             0
         ].items()
     assert "script-src 'self'" in page.headers["Content-Security-Policy"]
+    assert "font-src 'self'; img-src 'self'" in page.headers["Content-Security-Policy"]
     # Text from policies, charts and models must never be read as HTML.
     assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(", script)
 

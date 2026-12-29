@@ -47,10 +47,18 @@ class Plan(BaseModel):
 # The page for staff. The browser runs only our own files and talks only to this server.
 _WEB = Path(__file__).with_name("web")
 _PAGE = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css"}
+_PAGE |= {
+    f"/{file.parent.name}/{file.name}": f"{file.parent.name}/{file.name}"
+    for kind in ("fonts/*.woff2", "images/*.webp")
+    for file in _WEB.glob(kind)
+}
+# Windows does not know these types.
+_TYPES = {".woff2": "font/woff2", ".webp": "image/webp"}
 _ONLY_OURS = {
     "Content-Security-Policy": (
-        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
+        "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+        "frame-ancestors 'none'"
     ),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
@@ -114,11 +122,12 @@ def create_app(
             raise HTTPException(401, "Send your access key as a bearer token")
         return caller
 
-    @app.get("/", include_in_schema=False)
-    @app.get("/app.js", include_in_schema=False)
-    @app.get("/app.css", include_in_schema=False)
     def page(request: Request) -> FileResponse:
-        return FileResponse(_WEB / _PAGE[request.url.path], headers=_ONLY_OURS)
+        file = _WEB / _PAGE[request.url.path]
+        return FileResponse(file, media_type=_TYPES.get(file.suffix), headers=_ONLY_OURS)
+
+    for path in _PAGE:
+        app.add_api_route(path, page, include_in_schema=False)
 
     @app.get("/v1/payers")
     def payers(request: Request) -> list[Plan]:

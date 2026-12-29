@@ -4,10 +4,10 @@
 // answers are not to be trusted.
 
 const STATUS = {
-  required: ["Prior authorization is required", "The insurer must approve this before it is done."],
-  not_required: ["No prior authorization needed", "According to the insurer's list, you do not have to send a request."],
-  conditional: ["It depends", "The insurer's rule needs something that the request leaves out. See the points to check."],
-  not_found: ["Not settled", "The insurer's documents do not answer this. Ask the insurer."],
+  required: ["Prior authorization", "is required", "The insurer must approve this before it is done."],
+  not_required: ["Prior authorization", "is not needed", "According to the insurer's list, you do not have to send a request."],
+  conditional: ["Prior authorization", "may be required", "The insurer's rule needs something that the request leaves out. See the points to check."],
+  not_found: ["This is", "not settled", "The insurer's documents do not answer this. Ask the insurer."],
 };
 // What needs work comes first.
 const VERDICT = {
@@ -16,9 +16,9 @@ const VERDICT = {
   met: ["✓", "Met"],
 };
 const EXAMPLES = [
-  ["A document is missing", "Lumbar MRI", "Lumbar spine MRI (CPT 72148) for patient #1043, payer: UnitedHealthcare commercial"],
-  ["Everything is met", "Lumbar MRI", "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"],
-  ["Something is not met", "Gastric bypass", "Laparoscopic gastric bypass (CPT 43644) for patient #1303, payer: UnitedHealthcare commercial"],
+  ["A document is missing", "Lumbar MRI, patient #1043", "Lumbar spine MRI (CPT 72148) for patient #1043, payer: UnitedHealthcare commercial"],
+  ["Everything is met", "Lumbar MRI, patient #1042", "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"],
+  ["Something is not met", "Gastric bypass, patient #1303", "Laparoscopic gastric bypass (CPT 43644) for patient #1303, payer: UnitedHealthcare commercial"],
   ["No patient, only the insurer's rule", "Lumbar MRI, Cigna", "Lumbar spine MRI (CPT 72148), payer: Cigna"],
 ];
 
@@ -42,15 +42,6 @@ function list(items) {
 function part(title, ...nodes) {
   const node = el("section");
   node.append(el("h3", title), ...nodes);
-  return node;
-}
-
-// Clinics file paper charts with one colored label per digit, so that a wrong folder stands out.
-function digits(number) {
-  const node = el("span", "", "digits");
-  const labels = [...number].map((digit) => el("span", digit, /\d/.test(digit) ? `d${digit}` : ""));
-  for (const label of labels) label.setAttribute("aria-hidden", "true");
-  node.append(el("span", `#${number}`, "hidden"), ...labels);
   return node;
 }
 
@@ -226,9 +217,10 @@ function patientPart(request) {
   return node;
 }
 
-function banner(kind, title, words) {
+function banner(kind, title, state, words) {
   const node = el("div", "", `banner ${kind}`);
-  const heading = el("h2", title);
+  const heading = el("h2", `${title} `);
+  heading.append(el("span", state));
   heading.tabIndex = -1;
   node.append(heading, el("p", words));
   return node;
@@ -249,7 +241,7 @@ function tally(criteria) {
 function about(request) {
   const node = el("dl", "", "about");
   const facts = {
-    Patient: request.patient_id && digits(request.patient_id),
+    Patient: request.patient_id && `#${request.patient_id}`,
     Procedure: request.procedure,
     Code: request.code,
     Date: request.date_of_service,
@@ -257,16 +249,14 @@ function about(request) {
   for (const [name, value] of Object.entries(facts)) {
     if (!value) continue;
     const pair = el("div");
-    const shown = el("dd");
-    shown.append(value);
-    pair.append(el("dt", name), shown);
+    pair.append(el("dt", name), el("dd", value));
     node.append(pair);
   }
   return node;
 }
 
 function show({ question, check, draft }) {
-  if (question) return present(banner("conditional", "One question first", question), el("p", "Add it to your request and press Check again."));
+  if (question) return present(banner("conditional", "One question", "first", question), el("p", "Add it to your request and press Check again."));
   const { request, requirement, criteria, warnings } = check;
   const overview = el("div", "", "overview");
   if (draft) overview.append(nextSteps(check, draft));
@@ -320,19 +310,19 @@ function question() {
 }
 
 const HELP = {
-  0: ["AuthPilot cannot be reached", "Check that `authpilot serve` is still running. After a start it needs about a minute."],
-  401: ["An access key is needed", "Enter your key on the left and press Check again."],
-  404: ["Patient not found", "Check the patient number."],
-  422: ["Something is missing", "Name the procedure with its code, such as 72148."],
-  429: ["The limit for today is reached", "Try again tomorrow, or ask your administrator."],
-  503: ["The AI model does not answer", "Start the model server, wait until it is ready, and press Check again."],
+  0: ["AuthPilot", "cannot be reached", "Check that `authpilot serve` is still running. After a start it needs about a minute."],
+  401: ["Access key", "needed", "Enter your key on the left and press Check again."],
+  404: ["Patient", "not found", "Check the patient number."],
+  422: ["Something", "is missing", "Name the procedure with its code, such as 72148."],
+  429: ["Today's limit", "is reached", "Try again tomorrow, or ask your administrator."],
+  503: ["The AI model", "does not answer", "Start the model server, wait until it is ready, and press Check again."],
 };
 
 function complain(status, detail) {
-  const [title, help] = HELP[status] ?? ["Something went wrong", "Try again."];
+  const [title, state, help] = HELP[status] ?? ["Something", "went wrong", "Try again."];
   // FastAPI describes a wrong field as a list.
   const words = Array.isArray(detail) ? detail.map((item) => `${item.loc.at(-1)}: ${item.msg}`).join("; ") : detail;
-  present(banner("problem", title, help), ...(words ? [el("p", words, "meta")] : []));
+  present(banner("problem", title, state, help), ...(words ? [el("p", words, "meta")] : []));
 }
 
 function wait(patient) {
@@ -395,7 +385,7 @@ function showNeeds() {
   for (const node of document.querySelectorAll("[data-need]")) {
     const found = NEEDS[node.dataset.need]($("text").value);
     node.classList.toggle("found", Boolean(found));
-    node.querySelector("b").replaceChildren(node.dataset.need === "patient" && found ? digits(found) : found ?? "");
+    node.querySelector("b").textContent = found ? `${node.dataset.need === "patient" ? "#" : ""}${found}` : "";
   }
 }
 
@@ -406,9 +396,7 @@ function showExamples() {
       showNeeds();
       $("go").focus();
     }, "example");
-    const patient = NEEDS.patient(text);
     node.append(el("strong", title), el("small", short));
-    if (patient) node.append(digits(patient));
     return node;
   }));
 }
@@ -422,6 +410,14 @@ async function start() {
   insurers = plans.flatMap(({ payer, name }) => [payer, name.split(" ")[0].toLowerCase()].map((word) => ({ word, name })));
   showNeeds();
 }
+
+// Follows the computer until somebody presses the button.
+const theme = document.documentElement.dataset;
+theme.theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+$("theme").addEventListener("click", () => {
+  theme.theme = theme.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", theme.theme);
+});
 
 for (const choice of document.querySelectorAll("[name=mode]")) {
   choice.addEventListener("change", () => {

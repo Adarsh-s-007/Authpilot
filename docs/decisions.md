@@ -952,10 +952,12 @@ number, got "required", and could not tell that there is also a chart check and 
 insurer and the patient number while somebody types, offers examples, and asks for a missing patient
 number under the answer. A full answer starts with what to do next, and what needs work comes first.
 
-The look comes from a clinic's paper files. The question is a manila folder with two tabs, and what the
-chart shows has the same manila tint. Conditions carry the green, yellow or pink of a form copy. The
-patient number has one colored label per digit, as on paper charts, so a mistyped number is easier to
-notice. Every color also has words next to it.
+The look is a poster in front of a microscope picture: large condensed headings with one line in outline,
+deep blue, and two nerve cells behind the page. Coral marks what to do, green what is met, yellow what is
+missing, and pink what is not met. Every color also has words next to it. No text stands on a bright part
+of the picture, and a phone shows its calm side. There is a light version, and a button that remembers the
+choice. The fonts and the picture are free to use and lie in `src/authpilot/web`, so the page asks no
+other server for them.
 
 It is three files of plain HTML, CSS and JavaScript without a framework, so nothing has to be built or
 downloaded. The page may load only its own files and may talk only to AuthPilot. The access key stays in

@@ -192,4 +192,7 @@ The license covers this repository, not the policies that AuthPilot downloads. T
 contain procedure descriptions that belong to the American Medical Association. They are downloaded to
 `data/`, which Git ignores, and must not be committed. This repository holds only codes, short search
 phrases, and names of procedures in plain words. The lists of people's names in
-`src/authpilot/guardrails/names` come from the 1990 US census and are in the public domain.
+`src/authpilot/guardrails/names` come from the 1990 US census and are in the public domain. The fonts in
+`src/authpilot/web/fonts` are under the SIL Open Font License, and their licenses are next to them. The
+background is made from [Neurones connecting](https://wellcomecollection.org/works/af25gh35) by Stephen
+Magrath (Wellcome Collection, CC0).
