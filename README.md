@@ -184,10 +184,12 @@ authpilot bench                                 # small against large model
 
 Tune on the development cases only. A held-out case that led to a change is no longer held out.
 
-## Data and licenses
+## License and data
 
-The policies are copyrighted and contain procedure descriptions that belong to the American Medical
-Association. They are downloaded to `data/`, which Git ignores, and must not be committed. This
-repository holds only codes, short search phrases, and names of procedures in plain words. The lists of
-people's names in `src/authpilot/guardrails/names` come from the 1990 US census and are in the public
-domain.
+AuthPilot is free to use, change and share under the [MIT license](LICENSE).
+
+The license covers this repository, not the policies that AuthPilot downloads. Those are copyrighted and
+contain procedure descriptions that belong to the American Medical Association. They are downloaded to
+`data/`, which Git ignores, and must not be committed. This repository holds only codes, short search
+phrases, and names of procedures in plain words. The lists of people's names in
+`src/authpilot/guardrails/names` come from the 1990 US census and are in the public domain.

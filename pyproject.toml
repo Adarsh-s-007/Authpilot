@@ -7,6 +7,7 @@ name = "authpilot"
 version = "0.1.0"
 description = "RAG copilot for prior authorization: cited requirement answers and criteria checks."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
