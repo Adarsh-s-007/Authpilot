@@ -85,7 +85,8 @@ A prompt can be ignored by a model, so these are not left to one:
 | `src/authpilot/agent/` | The nine steps, the parser for the payers' rules, and the comparisons in code |
 | `src/authpilot/tools/` | Four MCP servers: `fhir`, `policy-search`, `code-lookup`, `request-drafter` |
 | `src/authpilot/fhir/` | Reading charts, and making the synthetic patients |
-| `src/authpilot/guardrails/` | Removing identifiers, and cutting out instructions hidden in charts and policies |
+| `src/authpilot/guardrails/` | Removing identifiers with rules and a small trained model, and cutting out instructions hidden in charts and policies |
+| `training/` | Making the notes for that model, training it, and measuring it. The results are in `notebooks/` |
 | `src/authpilot/rag/` | The model client, and the single call of Phase 2, kept for comparison |
 | `src/authpilot/ops/` | Audit log, access keys, budgets, metrics and traces |
 | `src/authpilot/evals/` | Test cases, scores, comparisons and the evaluation gate |

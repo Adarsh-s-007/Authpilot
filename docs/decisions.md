@@ -484,7 +484,7 @@ from the patient's own record, and from cues such as "Dr." or "daughter".
 | Other people and contact details with a cue, in chart notes | 1,905 of 1,905 | |
 | The patient, in a message with a patient number | 508 of 508 | |
 | A name in a message without a patient number | 354 of 508 | Presidio's name finder alone |
-| Another person's name in a chart, without any cue | 0 of 254 | **Known gap**, [smaller now](#names-are-found-by-where-they-stand) |
+| Another person's name in a chart, without any cue | 0 of 254 | **Known gap**, [much smaller now](#a-trained-model-finds-the-names-that-no-list-has) |
 
 These are 127 synthetic people in sentences that we wrote, so expect less on real notes. No evidence
 was lost: none of 415 golden chart entries, 414 synthetic clinical terms and 380 phrases such as
@@ -889,13 +889,43 @@ in many forms. The rules were changed on one half, and the other half was scored
 
 - **The patient's own name is safe in both cases that matter most.** It is known from the record, so all 508
   of 508 are hidden in chart notes, and in messages with a patient number.
-- **People with a name that is rare in the US are protected less.** That is unfair, and a larger list or a
-  better model is needed to change it.
+- **People with a name that is rare in the US are protected less.** That is unfair, and it is the reason
+  for the trained model in the next section.
 - **Hardly any evidence is lost.** None of 415 golden chart entries, 414 synthetic clinical terms, 380
   phrases such as "Failed Levetiracetam", 1,959 sentences from the policies and 201 messages without a name
   changed. The old rules had taken "Requesting Laparoscopic" for a person.
 - A brand that is also a first name can still be hidden after a word in lower case, such as "started
   Camila". The staff page shows the chart entry as the model saw it, so the gap is visible.
+
+## A trained model finds the names that no list has
+
+A list can never hold every name in the world, and rules cannot foresee every sentence. So a small language
+model now marks names too. It is [Ettin 17M](https://huggingface.co/jhu-clsp/ettin-encoder-17m), fine-tuned on
+1,925 made-up sentences with about 26,000 names from many countries. The code is in `training/`, and
+[the notebook](../notebooks/name-finder.ipynb) shows the data, the curves, the results and the mistakes.
+
+| Names hidden | Rules and lists | With the model |
+|---|---:|---:|
+| New test: other names, other topics, another writer | 344 of 1,128 (30%) | **1,075 of 1,128 (95%)** |
+| Of these, names that are rare in the US | 21 of 564 (4%) | **541 of 564 (96%)** |
+| The test above, chart notes, rare names | 130 of 344 (38%) | **330 of 344 (96%)** |
+| The test above, chart notes, usual names | 251 of 344 (73%) | **331 of 344 (96%)** |
+| The test above, messages, rare names | 224 of 296 (76%) | **278 of 296 (94%)** |
+
+- **No evidence was lost** in 415 chart entries of the test patients, 414 clinical terms, 380 phrases such as
+  "Failed Levetiracetam" and 201 messages without a name. In 1,378 policy sentences it marks eight that name the
+  authors of a study, which is right, and one with the abbreviation "NASS".
+- **The rules stay.** They find a few names that the model misses. Code also overrules the model for insurers,
+  months, numbers, words in lower case, and names that a test or a disease is called after.
+- **The smaller of two models was chosen.** DistilBERT has four times as many weights and scored the same: F1
+  0.987 ± 0.004 against 0.989 ± 0.001 on the validation notes, in three runs each.
+- **It runs without PyTorch.** The file has 30 MB and reads a note in about 5 ms on the processor. Only the table
+  of word pieces is stored in one byte per weight. With all weights in one byte, recall fell from 99% to 93%.
+- **Training sentences count more than their number.** Half of them give the same result. What helped was adding
+  the kinds that were missing: capital letters, notes that begin with an adjective, and lists of drugs.
+- **The new test was scored twice.** The first time it was 94.0% for the model alone, and now 94.9%. In between, the
+  training notes were changed because the model hid "Able" in two chart entries, not because of the test.
+- **Everything is made up**, so expect less on real notes. One name in twenty is still missed.
 
 ## A second payer's list, with dates instead of rules
 
@@ -1015,8 +1045,8 @@ requirements are right, F1 is 0.92 instead of 0.93, and the difference is one ca
   because the time is spent on several short model calls.
 - **The two models are not compared on held-out cases.** The small model may look better than it is.
   With both recorded, `authpilot bench --split heldout` scores them. Do not pick the routing by it.
-- **Some names stay in charts.** A quarter of the names of people who are not the patient are missed, and
-  more than half if the name is rare in the US.
+- **Some names stay in charts.** About one in twenty names of people who are not the patient is missed in the
+  tests, and nobody has measured it on real notes.
 - **Cigna's coverage policies are missing.** AuthPilot answers for Cigna only whether authorization is
   required. Someone also has to read the 14 cases in `cases-cigna.yaml`, which nobody has reviewed.
 - **The Kubernetes chart has never run with real vLLM servers**, only with stand-ins.

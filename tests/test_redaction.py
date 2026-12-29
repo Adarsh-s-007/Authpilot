@@ -64,6 +64,35 @@ def test_names_that_the_census_lists_are_hidden_without_a_cue(text, name):
 
 
 @pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("Nkosi mentioned that the patient sleeps better.", "Nkosi"),
+        ("The consent form was given to Zeynep Demir yesterday.", "Zeynep Demir"),
+    ],
+)
+def test_the_trained_model_hides_names_that_the_rules_miss(text, name):
+    assert Redactor(name_finder=lambda text: [])(text) == text
+    assert redact(text) == text.replace(name, "<NAME>")
+
+
+def test_code_overrules_the_model_where_it_knows_better():
+    words = ("Kellgren", "Hoffmann", "mirabegron", "22548", "Medicare")
+
+    def takes_everything_for_a_name(text):
+        return [(text.index(word), text.index(word) + len(word)) for word in words if word in text]
+
+    careful = Redactor(name_finder=takes_everything_for_a_name)
+    for text in (
+        "Kellgren Lawrence grade 3 on both knees",
+        "Hoffmann's sign on the left",
+        "Started mirabegron in May",
+        "22548 | Arthrodesis",
+        "Medicare covers it",
+    ):
+        assert careful(text) == text
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "Beck Depression Inventory 24",

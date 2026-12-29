@@ -4,14 +4,15 @@ Only patient text goes through here: chart entries and what a coordinator types.
 state stay, because the policies depend on them, so the result is not de-identified under HIPAA.
 
 In a chart, the patient's name is known from the record. Other names are found by a cue such as
-"Dr." or "daughter", or because the census lists them and they stand where a name can stand.
+"Dr." or "daughter", because the census lists them and they stand where a name can stand, or by
+AuthPilot's own trained model, which also knows names that are rare in the US.
 Presidio's name finder is not used there. It took "J44.9", "L5-S1" and "Failed Levetiracetam" for
 people, and hiding those removes evidence. It does read a coordinator's message, which holds none.
 """
 
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import cache, cached_property
 from pathlib import Path
@@ -28,6 +29,7 @@ from presidio_analyzer.predefined_recognizers import (
 
 from authpilot.agent.rules import STATES
 from authpilot.fhir.record import PatientNotFoundError, PatientRecord, RecordSource
+from authpilot.guardrails.name_finder import NameFinder
 
 LANGUAGE_MODEL = "en_core_web_sm"
 
@@ -189,6 +191,18 @@ def _in_a_sentence(text: str, start: int) -> bool:
     return bool(re.search(r"\b[a-z]+ $", text[:start]))
 
 
+def _can_be_a_name(text: str, start: int, end: int) -> bool:
+    """What the trained model finds, without the few things that code knows better."""
+    found = text[start:end]
+    after = re.compile("['’]s?").match(text, end)
+    return (
+        found[0].isupper()
+        and not re.search(r"\d", found)
+        and not _is_ordinary(found)
+        and not _NAMED_AFTER.match(text, after.end() if after else end)
+    )
+
+
 class LanguageModelMissingError(RuntimeError):
     def __init__(self):
         super().__init__(
@@ -198,6 +212,10 @@ class LanguageModelMissingError(RuntimeError):
 
 
 class Redactor:
+    def __init__(self, name_finder: Callable[[str], list[tuple[int, int]]] | None = None):
+        """`name_finder` replaces the trained model."""
+        self._name_finder = name_finder or NameFinder()
+
     @cached_property
     def _analyzer(self) -> AnalyzerEngine:
         import spacy.util
@@ -232,6 +250,12 @@ class Redactor:
 
         `find_names` finds more names, and sometimes hides a word that is no name.
         """
+        return _hide(text, self.spans(text, known, find_names=find_names))
+
+    def spans(
+        self, text: str, known: Iterable[str] = (), *, find_names: bool = False
+    ) -> list[tuple[int, int, str]]:
+        """Start, end and kind of everything to hide. They can overlap."""
         spans = [
             (*match.span(1), label)
             for label, patterns in _PATTERNS.items()
@@ -253,7 +277,10 @@ class Redactor:
                 and not _PROCEDURE.search(text, found.start, found.end)
             ):
                 spans.append((found.start, found.end, _LABELS[found.entity_type]))
-        return _hide(text, spans)
+        spans += [
+            (*span, "NAME") for span in self._name_finder(text) if _can_be_a_name(text, *span)
+        ]
+        return spans
 
 
 @dataclass

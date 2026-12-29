@@ -1,0 +1,1493 @@
+{
+ "writer": "qwen3.5-4b",
+ "sentences": [
+  {
+   "text": "A PATIENT REQUESTED A SUBSTITUTION FOR THE STANDARD DENTAL SCAPE WIPER FLUID TODAY.",
+   "name": "none"
+  },
+  {
+   "text": "A new prescription for PREGABALIN has been entered into our electronic health records.",
+   "name": "none"
+  },
+  {
+   "text": "A partial shipment of LEVODOPA has arrived and is being stored in the backroom.",
+   "name": "none"
+  },
+  {
+   "text": "A refill for CIPROFLOXACIN was requested and approved for immediate shipping.",
+   "name": "none"
+  },
+  {
+   "text": "ADMINISTER 100MG IV VIGORAN AS PRESPECIFIED FOR PAIN MANAGEMENT.",
+   "name": "none"
+  },
+  {
+   "text": "ADMINISTER 1500MG PO VITAMIN C COMPLEX FOR IMMUNE SUPPORT THERAPY.",
+   "name": "none"
+  },
+  {
+   "text": "ADMINISTER 300MG PO VITAMIN D3 SUPPLEMENT DAILY FOR OSTEO POROSITY.",
+   "name": "none"
+  },
+  {
+   "text": "ADMINISTER 75MG IV LIDOCAINE FOR NEURALGIC SHOOTING PAIN RELIEF.",
+   "name": "none"
+  },
+  {
+   "text": "According to the log, [NAME] is currently coordinating transport to the rehabilitation center.",
+   "name": "full name"
+  },
+  {
+   "text": "According to the referral log, [NAME] received a new assignment regarding the community outreach program this week.",
+   "name": "first name"
+  },
+  {
+   "text": "According to your file, [NAME] is currently responsible for managing the inventory of adaptive equipment in the lobby.",
+   "name": "first name"
+  },
+  {
+   "text": "Administer ZENASED intravenously for severe headaches.",
+   "name": "none"
+  },
+  {
+   "text": "Administered 100mg TARGEX orally with lunch.",
+   "name": "none"
+  },
+  {
+   "text": "Administered 15mg OMEGA tablets with water this morning.",
+   "name": "none"
+  },
+  {
+   "text": "Administered 30mg BREVEX inhaler four times daily.",
+   "name": "none"
+  },
+  {
+   "text": "Administered 40mg CALIFIX with water this morning.",
+   "name": "none"
+  },
+  {
+   "text": "Administered 500mg OFloxacin to the patient before morning rounds.",
+   "name": "none"
+  },
+  {
+   "text": "Administering the 'Taylor' medication via the newport line now.",
+   "name": "none"
+  },
+  {
+   "text": "Allergist noted a rash following contact with NEONATE CREAM.",
+   "name": "none"
+  },
+  {
+   "text": "Allergy test showed reaction to PENICILLIN but not SULPHATE.",
+   "name": "none"
+  },
+  {
+   "text": "Attention discharge planning: [NAME] wants to meet with his cousin to discuss the care plan before he returns home next week.",
+   "name": "first name"
+  },
+  {
+   "text": "Attention reception: [NAME] called to say his grandmother prefers to be called 'Grandma Rose' when speaking to the nurse over the intercom.",
+   "name": "first name"
+  },
+  {
+   "text": "Awaiting results from the 'Miller' blood test before discharge planning.",
+   "name": "none"
+  },
+  {
+   "text": "Case manager [NAME] called today at noon.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] confirmed the appointment.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] coordinated the therapy session.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] explained the benefits package.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] filed the paperwork.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] has approved the referral.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] has been assigned to handle the follow-up appointments for the next two weeks.",
+   "name": "full name"
+  },
+  {
+   "text": "Case manager [NAME] is assigned to this account.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] is currently in the staff break room reviewing the intake files.",
+   "name": "full name"
+  },
+  {
+   "text": "Case manager [NAME] is expecting a call from social services regarding the housing application.",
+   "name": "full name"
+  },
+  {
+   "text": "Case manager [NAME] is responsible for coordinating the physical therapy sessions starting Monday.",
+   "name": "full name"
+  },
+  {
+   "text": "Case manager [NAME] reviewed the discharge summary.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] scheduled the follow-up.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] sent the invoice.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] updated the progress notes.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] verified the insurance status.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] will be present at the discharge meeting at 15:30 to discuss costs.",
+   "name": "full name"
+  },
+  {
+   "text": "Case manager [NAME] will contact the patient soon.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] will discuss the plan next week.",
+   "name": "last name"
+  },
+  {
+   "text": "Case manager [NAME] will review the file.",
+   "name": "last name"
+  },
+  {
+   "text": "Cousin [NAME] brought her little brother along for his immunization shot today.",
+   "name": "first name"
+  },
+  {
+   "text": "Cousin [NAME] dropped off the prescription refill at the front desk this morning.",
+   "name": "first name"
+  },
+  {
+   "text": "Cousin [NAME] is staying at the hospital suite next door while recovering.",
+   "name": "first name"
+  },
+  {
+   "text": "Cousin [NAME] signed the consent form for the minor patient today.",
+   "name": "first name"
+  },
+  {
+   "text": "DISCHARGE MEDICATION LIST INCLUDES 40MG EXTENDED-RELEASE NIFEDIPINE.",
+   "name": "none"
+  },
+  {
+   "text": "Dear clinic, [NAME] is currently on the phone with his grandmother discussing the final details of the procedure and needs a break.",
+   "name": "first name"
+  },
+  {
+   "text": "Dear clinic, we are writing to inform you that [NAME] has recently begun working on patient intake forms for your new rehabilitation wing.",
+   "name": "first name"
+  },
+  {
+   "text": "Dear staff, [NAME] wrote me a note stating that he would like to see his cousin tomorrow morning before leaving for the weekend.",
+   "name": "first name"
+  },
+  {
+   "text": "Dear team, [NAME] called to report that his grandmother's blood pressure readings are conflicting with what I found in the medical history.",
+   "name": "first name"
+  },
+  {
+   "text": "Dear team, [NAME] has asked me to clarify that he does not need a grandparent's signature for the surgery consent form, only his cousin's.",
+   "name": "first name"
+  },
+  {
+   "text": "Dispense FRESHLIVE syrup for seasonal allergies.",
+   "name": "none"
+  },
+  {
+   "text": "Dispense KALENIX multivitamins for general wellness.",
+   "name": "none"
+  },
+  {
+   "text": "Dispense two CORTAID tablets after bedtime.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor ORDERED two capsules of PRESCRIBED PAIN RELIEF.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor noted BRIGHTNEX was effective for sore throats.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor ordered HYDROBENZ to treat mild dehydration.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor prescribed LUNARITE gel for wound healing.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor requested GLOWSKIN ointment application twice daily.",
+   "name": "none"
+  },
+  {
+   "text": "Dose of 800mg AZIDEX given intravenously per protocol.",
+   "name": "none"
+  },
+  {
+   "text": "During the shift change, discuss the patient's dietary restrictions with case manager [NAME].",
+   "name": "full name"
+  },
+  {
+   "text": "During the shift change, it was observed that [NAME] was finalizing the discharge summaries for five clients.",
+   "name": "first name"
+  },
+  {
+   "text": "Ensure that [NAME] understands the new telehealth instructions before the call.",
+   "name": "full name"
+  },
+  {
+   "text": "Evidence suggests [NAME] recently updated the digital records to reflect the latest compliance standards.",
+   "name": "first name"
+  },
+  {
+   "text": "Fill the prescription for BRIGHTNEX eye drops.",
+   "name": "none"
+  },
+  {
+   "text": "Finalizing the records, it seems [NAME] will be closing the case file on the third patient before the evening shift ends.",
+   "name": "first name"
+  },
+  {
+   "text": "Grandma [NAME] asked if the physical therapy equipment could be delivered to her.",
+   "name": "first name"
+  },
+  {
+   "text": "Grandma [NAME] is driving up from the state to bring her grandson for surgery.",
+   "name": "first name"
+  },
+  {
+   "text": "Grandma [NAME] requested the discharge papers be faxed to her home immediately.",
+   "name": "first name"
+  },
+  {
+   "text": "Hello clinic, [NAME] is asking me to verify his grandmother's allergy history because she was not listed in the initial pediatric chart.",
+   "name": "first name"
+  },
+  {
+   "text": "Hello colleagues, [NAME] is currently visiting his cousin in the recovery room and may need a brief extension on his discharge paperwork.",
+   "name": "first name"
+  },
+  {
+   "text": "Hello, [NAME] mentioned in our intake call that his cousin works in the radiology department and can provide a witness statement if needed.",
+   "name": "first name"
+  },
+  {
+   "text": "Hello, please update the file to show that [NAME] is now staying with his cousin until his grandmother recovers from the flu.",
+   "name": "first name"
+  },
+  {
+   "text": "I am transferring the patient's chart to case manager [NAME] for their initial assessment.",
+   "name": "full name"
+  },
+  {
+   "text": "I have already informed [NAME] that the social worker will call them at 4 PM.",
+   "name": "full name"
+  },
+  {
+   "text": "I told [NAME] yesterday that their follow-up session has been moved to Monday.",
+   "name": "full name"
+  },
+  {
+   "text": "I will escort case manager [NAME] to the conference room where the insurance team is waiting.",
+   "name": "full name"
+  },
+  {
+   "text": "IV drip of 350mg NEXAMINE ongoing.",
+   "name": "none"
+  },
+  {
+   "text": "IV infusion of 200mg PENVICAN running until 0830.",
+   "name": "none"
+  },
+  {
+   "text": "IV push of 10mg OFTAN completed at 0900 hours as ordered.",
+   "name": "none"
+  },
+  {
+   "text": "IV push of 50mg ACETISOL completed quickly.",
+   "name": "none"
+  },
+  {
+   "text": "IV push of 75mg NEUTRIMED completed at shift handover.",
+   "name": "none"
+  },
+  {
+   "text": "If [NAME] experiences increased pain, the occupational therapist should be notified immediately.",
+   "name": "full name"
+  },
+  {
+   "text": "If [NAME] is unable to attend tomorrow, the nurse needs to know immediately.",
+   "name": "full name"
+  },
+  {
+   "text": "If case manager [NAME] asks about the medication schedule, refer them to the latest administration log.",
+   "name": "full name"
+  },
+  {
+   "text": "If you need clarification on the intake timeline, contact our case manager [NAME].",
+   "name": "first name"
+  },
+  {
+   "text": "In the incident report, [NAME] documented a minor equipment malfunction that was resolved immediately.",
+   "name": "first name"
+  },
+  {
+   "text": "Insurance approved the claim for OVER THE COUNTER HEALING OINTMENT.",
+   "name": "none"
+  },
+  {
+   "text": "It appears [NAME] has already completed the required training modules for the pediatric division.",
+   "name": "first name"
+  },
+  {
+   "text": "It appears [NAME] has been asked to draft the new patient education pamphlets regarding home exercises.",
+   "name": "first name"
+  },
+  {
+   "text": "It is noted in our records that [NAME] submitted a request for additional staffing during the morning shift yesterday.",
+   "name": "first name"
+  },
+  {
+   "text": "It is recorded that [NAME] participated in the interdisciplinary meeting to discuss the new protocol for mobility aids.",
+   "name": "first name"
+  },
+  {
+   "text": "Lab results indicate normal levels of MAGNESIUM and ZINC.",
+   "name": "none"
+  },
+  {
+   "text": "Mr. [NAME] asked if his father could come to the hospital to pick him up.",
+   "name": "full name"
+  },
+  {
+   "text": "Mr. [NAME] expressed concern about his nephew falling while playing in the garden.",
+   "name": "full name"
+  },
+  {
+   "text": "Mr. [NAME] is staying for observation while his brother undergoes the same treatment.",
+   "name": "full name"
+  },
+  {
+   "text": "Mr. [NAME] is too tired to leave the room without his son's assistance.",
+   "name": "full name"
+  },
+  {
+   "text": "Mr. [NAME] was administered the evening dose of insulin by the charge nurse.",
+   "name": "full name"
+  },
+  {
+   "text": "Mr. [NAME] was sent home with instructions to call his sister if his pain gets worse.",
+   "name": "full name"
+  },
+  {
+   "text": "Mrs. [NAME] is being monitored for signs of infection from her cousin's recent wound.",
+   "name": "full name"
+  },
+  {
+   "text": "Mrs. [NAME] is currently resting after the physical therapy session with her daughter.",
+   "name": "full name"
+  },
+  {
+   "text": "Mrs. [NAME] was told by the discharge planner that her aunt can drive her to the pharmacy.",
+   "name": "full name"
+  },
+  {
+   "text": "Ms. [NAME] is confused and needs her cousin to help her remember the medication schedule.",
+   "name": "full name"
+  },
+  {
+   "text": "Ms. [NAME] needs a sedative before she can talk to her mother about the surgery.",
+   "name": "full name"
+  },
+  {
+   "text": "Ms. [NAME] reported that her brother feels uncomfortable when she is not nearby.",
+   "name": "full name"
+  },
+  {
+   "text": "Ms. [NAME] requested that her uncle be allowed to visit before discharge.",
+   "name": "full name"
+  },
+  {
+   "text": "Ms. [NAME] wants her grandfather to sign the consent form before the procedure starts.",
+   "name": "full name"
+  },
+  {
+   "text": "NOTE: 100MG IV LIDOCAINE TO BE ADMINISTERED ONLY WITH CARDIOMONITORING.",
+   "name": "none"
+  },
+  {
+   "text": "Notes from the team meeting reveal that [NAME] proposed a new protocol for occupational assessments.",
+   "name": "first name"
+  },
+  {
+   "text": "Nurse dispensed a bottle of OTC HYPOALLERGENIC SOAP.",
+   "name": "none"
+  },
+  {
+   "text": "OUR ARCHIVE CONTAINS NO RECORDS OF THE FIVE UNBOXED UNITS OF ULTRA-MIX SERUM.",
+   "name": "none"
+  },
+  {
+   "text": "OUR DOCTOR PRESCRIBED THE VAPOR-INDUCED SILICON GEL FOR THE PATIENT'S THROAT.",
+   "name": "none"
+  },
+  {
+   "text": "Occupational therapist [NAME] confirmed that all adaptive devices are functioning correctly prior to the patient leaving.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] expressed concern about the patient's frustration level when selecting daily activities.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] has documented the patient's ability to transfer safely in the morning report.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] has placed the discharge instructions and equipment list on the patient's chart.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] is currently observing the patient practice fine motor tasks in the therapy lounge.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] is discussing the return-to-work timeline with the patient's family during the handover.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] is scheduled to bring in the new sensory integration equipment for the afternoon.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] noted a significant improvement in the patient's self-feeding skills during the last session.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] recorded the patient's participation in the group craft workshop in the progress notes.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] requested a follow-up session to address the new splinting requirements.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] suggests modifying the bathing routine due to recent changes in the patient's dexterity.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] verified that the patient understands the home exercise program before the session ended.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] will be reviewing the patient's upper extremity function before discharge planning.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] will be taking the patient for the final evaluation before the physical therapist.",
+   "name": "full name"
+  },
+  {
+   "text": "Occupational therapist [NAME] will need to coordinate with the dietitian regarding the adaptive utensil demonstration.",
+   "name": "full name"
+  },
+  {
+   "text": "Oral administration of 125mg ZOLTRA finished.",
+   "name": "none"
+  },
+  {
+   "text": "Oral dose of 20mg VIGOR tablet administered.",
+   "name": "none"
+  },
+  {
+   "text": "Our case manager noted that [NAME] successfully completed the required health education session yesterday.",
+   "name": "first name"
+  },
+  {
+   "text": "Our inventory logs indicate a surplus of IBUPROFEN currently available for dispensing.",
+   "name": "none"
+  },
+  {
+   "text": "Our logs indicate that [NAME] assisted in coordinating therapy sessions for the elderly care unit this week.",
+   "name": "first name"
+  },
+  {
+   "text": "Our pharmacy team is preparing the final count for RIVAROXABAN this afternoon.",
+   "name": "none"
+  },
+  {
+   "text": "Our records confirm that [NAME] was assigned to lead the group therapy session focused on stress management last Friday.",
+   "name": "first name"
+  },
+  {
+   "text": "Our team has confirmed the availability of ZOLPIDEM for the upcoming morning schedule.",
+   "name": "none"
+  },
+  {
+   "text": "Our team is assisting [NAME] so the case manager can focus on coordinating the specialist referrals.",
+   "name": "first name"
+  },
+  {
+   "text": "PLEASE ACKNOWLEDGE RECEIPT OF THE BROKEN FRAGMENTS OF THE RED LIGHT LASER ARRAY.",
+   "name": "none"
+  },
+  {
+   "text": "PLEASE RETURN THE EXPIRED BATCH OF THE SONIC-WAVE REPAIR PASTE IMMEDIATELY.",
+   "name": "none"
+  },
+  {
+   "text": "PLEASE VERIFY THE STORAGE STATUS FOR THE ENTIRE STOCK OF INJECTABLE HYDRAULIC SOLUTION.",
+   "name": "none"
+  },
+  {
+   "text": "PREPARE 400MG TABLETS OF ASA FOR PRE-PROCEDURE THROMBOPROPHYLAXIS.",
+   "name": "none"
+  },
+  {
+   "text": "PREPARE 5MG IV MIDAZOLAM FOR ANXIOLYSIS DURING RADIOLOGY SCAN.",
+   "name": "none"
+  },
+  {
+   "text": "PRESCRIBED 500MG PO CIPROFLOXACIN FOR LOWER EXTREMITY CELLULITIS.",
+   "name": "none"
+  },
+  {
+   "text": "Patient RECEIVED a single dose of VITAMIN C today.",
+   "name": "none"
+  },
+  {
+   "text": "Patient missed two doses of VACCINATION BOOSTER.",
+   "name": "none"
+  },
+  {
+   "text": "Patient received 450mg OXYVIT after breakfast.",
+   "name": "none"
+  },
+  {
+   "text": "Patient received 600mg MEGARON subcutaneously.",
+   "name": "none"
+  },
+  {
+   "text": "Patient received 900mg SUPRAVIT liquid supplement.",
+   "name": "none"
+  },
+  {
+   "text": "Patient received HOTSPOT patch for localized pain relief.",
+   "name": "none"
+  },
+  {
+   "text": "Patient received KALENTIN supplements for vitamin deficiency.",
+   "name": "none"
+  },
+  {
+   "text": "Patient reported severe discomfort after taking ACETAMINOPHEN.",
+   "name": "none"
+  },
+  {
+   "text": "Patient returned with a new request for DEEP BREATHING AEROSOL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient should NOT consume JUMPSHOT energy drink before surgery.",
+   "name": "none"
+  },
+  {
+   "text": "Patient should avoid ALPHAXIN while operating heavy machinery.",
+   "name": "none"
+  },
+  {
+   "text": "Patient tolerated 25mg SYMBIOTIC capsule well.",
+   "name": "none"
+  },
+  {
+   "text": "Patient took 55mg DECOVIT capsules as scheduled.",
+   "name": "none"
+  },
+  {
+   "text": "Patient took 75mg CORTAFLEX in the morning.",
+   "name": "none"
+  },
+  {
+   "text": "Patient took EASYRELAX tablets following doctor's instructions.",
+   "name": "none"
+  },
+  {
+   "text": "Patient voided urine after drinking a cup of DECAFINE COFFEE.",
+   "name": "none"
+  },
+  {
+   "text": "Patient was prescribed VITALIX for anxiety management.",
+   "name": "none"
+  },
+  {
+   "text": "Pharmacy confirmed receipt of a script for SERUM INJECTION.",
+   "name": "none"
+  },
+  {
+   "text": "Physician explained that the allergy patch contains NO STERIODS.",
+   "name": "none"
+  },
+  {
+   "text": "Physician recommended switching from ASPIRIN to another NSAID.",
+   "name": "none"
+  },
+  {
+   "text": "Please advise the billing department that [NAME] is traveling to meet his grandmother for the upcoming follow-up appointment next Tuesday.",
+   "name": "first name"
+  },
+  {
+   "text": "Please advise the case manager immediately if [NAME] expresses any concerns about the treatment plan.",
+   "name": "first name"
+  },
+  {
+   "text": "Please ask [NAME] to complete the intake survey before the next shift starts.",
+   "name": "full name"
+  },
+  {
+   "text": "Please be advised that [NAME] will be reviewing the updated discharge summaries starting next Monday to ensure compliance.",
+   "name": "first name"
+  },
+  {
+   "text": "Please check with the case manager before [NAME] arrives tomorrow to verify the parking pass is still active.",
+   "name": "first name"
+  },
+  {
+   "text": "Please direct [NAME] to the waiting room where the insurance rep is waiting.",
+   "name": "full name"
+  },
+  {
+   "text": "Please direct any urgent inquiries about the scheduling software to case manager [NAME].",
+   "name": "first name"
+  },
+  {
+   "text": "Please ensure [NAME] receives the updated discharge paperwork before they leave the unit.",
+   "name": "full name"
+  },
+  {
+   "text": "Please inform [NAME] that the case manager has scheduled a follow-up appointment for next Tuesday.",
+   "name": "first name"
+  },
+  {
+   "text": "Please let the case manager know if [NAME] prefers to schedule the next appointment online instead of in person.",
+   "name": "first name"
+  },
+  {
+   "text": "Please monitor the patient for any reactions to the 'Davison' patch application.",
+   "name": "none"
+  },
+  {
+   "text": "Please note that [NAME] will be unavailable for patient assessments between 2 PM and 4 PM due to scheduled meetings.",
+   "name": "first name"
+  },
+  {
+   "text": "Please note that the dosage for ACETAMINOPHEN has been verified by our lead pharmacist.",
+   "name": "none"
+  },
+  {
+   "text": "Please note the Halloway restriction applies to all patients post-op today.",
+   "name": "none"
+  },
+  {
+   "text": "Please notify case manager [NAME] immediately if the patient's vitals deviate from the baseline.",
+   "name": "full name"
+  },
+  {
+   "text": "Please remind [NAME] that his next appointment with the occupational therapist is at 3 PM.",
+   "name": "full name"
+  },
+  {
+   "text": "Please remind [NAME] to sign the new consent forms prior to the next appointment.",
+   "name": "full name"
+  },
+  {
+   "text": "Please send the signed consent form directly to case manager [NAME] by EOD.",
+   "name": "first name"
+  },
+  {
+   "text": "Please verify that [NAME] has the correct identification for the benefits portal.",
+   "name": "full name"
+  },
+  {
+   "text": "Please verify the Halloway consent forms for all new admissions.",
+   "name": "none"
+  },
+  {
+   "text": "Prepping the room for the 'Rivera' MRI scan; IV access is confirmed.",
+   "name": "none"
+  },
+  {
+   "text": "Prescribe DURASEED capsules for digestive discomfort.",
+   "name": "none"
+  },
+  {
+   "text": "Prescribe IMPULSEFREE inhaler for respiratory support.",
+   "name": "none"
+  },
+  {
+   "text": "Prescribe MEDIPLEX cream for minor skin irritation.",
+   "name": "none"
+  },
+  {
+   "text": "Prescription for IRON SUPPLEMENT expires on the 30th.",
+   "name": "none"
+  },
+  {
+   "text": "RECORD ADMINISTRATION OF 50MG SUBCUTANEOUS MELATONIN FOR SLEEP CYCLE SUPPORT.",
+   "name": "none"
+  },
+  {
+   "text": "Receptionist asked if the patient had any other MEDICATION needs.",
+   "name": "none"
+  },
+  {
+   "text": "Records indicate that [NAME] was scheduled to review the sensory integration files before the lunch break.",
+   "name": "first name"
+  },
+  {
+   "text": "Refill status for CALCIUM TABLETS is currently ON HOLD.",
+   "name": "none"
+  },
+  {
+   "text": "Refill the bottle of SOFTENOL immediately upon request.",
+   "name": "none"
+  },
+  {
+   "text": "Reminder: The 'Peterson' consultation with the specialist is in two hours.",
+   "name": "none"
+  },
+  {
+   "text": "Reviewing the 'Young' genetic screening reports before the surgery.",
+   "name": "none"
+  },
+  {
+   "text": "SCHEDULE NEXT DOSE OF 20MG IV MAGNESIUM SULFATE FOR CONVULSION PREVENTION.",
+   "name": "none"
+  },
+  {
+   "text": "Scheduling the 'Vance' follow-up appointment for next Monday.",
+   "name": "none"
+  },
+  {
+   "text": "THE DIAGNOSTIC SCAN REQUIRED THE INSTALMENT OF THREE QUARTS OF PURE GLASS SLUDGE.",
+   "name": "none"
+  },
+  {
+   "text": "THE DOCTORS AT YOUR FACILITY ARE OVERORDERING THE HEAVY METAL ZINC CAPSULES.",
+   "name": "none"
+  },
+  {
+   "text": "THE EMERGENCY KITS CONTAINED ONLY EMPTY SHELLS FOR THE NOISE-CANCELING BOLT DRILLS.",
+   "name": "none"
+  },
+  {
+   "text": "THE FINAL RECORD INDICATES THAT THE PATIENT WAS STABLE AFTER THE DROPLET OF PURE VOID ENERGY.",
+   "name": "none"
+  },
+  {
+   "text": "THE INVENTORY SHOWS A SIGNIFICANT SHORTAGE OF THE HYDRO-CYCLIC PROTEIN CIGARS.",
+   "name": "none"
+  },
+  {
+   "text": "THE NURSES ADVISED THAT THE VACCINE FOR THE SILENT-STATIC VIRUS WAS NOT READY.",
+   "name": "none"
+  },
+  {
+   "text": "THE PRESCRIPTION FOR THE ANTI-VIBRATORY OIL PUMP WAS FULFILLED AT 0900 HOURS YESTERDAY.",
+   "name": "none"
+  },
+  {
+   "text": "THE RECEIPT CONFIRMED THE DISCHARGE OF THE HEAT-SINKING OIL FROM THE PATIENT'S SKIN.",
+   "name": "none"
+  },
+  {
+   "text": "THE SURGEON ADVISED AGAINST THE ADMINISTRATION OF THE FLAMMABLE STARCH POWDER.",
+   "name": "none"
+  },
+  {
+   "text": "THE VENDOR CLAIMED THAT THE DELIVERY OF THE QUANTUM-LEVEL ALGORITHM PILL WAS FAILED.",
+   "name": "none"
+  },
+  {
+   "text": "TO: REGIONAL CLINIC HUB RE: MEDICATION TRANSFER FILE 1. YOUR PATIENT RECEIVED A SINGLE DOSE OF OXYGEN CATALYST VIAL DURING THE AFTERNOON SHIFT.",
+   "name": "none"
+  },
+  {
+   "text": "Take ONECALM drops daily to reduce stress levels.",
+   "name": "none"
+  },
+  {
+   "text": "Technician PREPARED a vial of ANTIBIOTIC FOR injection.",
+   "name": "none"
+  },
+  {
+   "text": "Technician noted that the IV line contained SODIUM CHLORIDE.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Baker' pain management protocol has been implemented.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Calloway' rehabilitation plan is in progress with the OT team.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Harrison' injection was administered to the child; vital signs are stable.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Lee' psychiatric evaluation suggests the patient is ready for group therapy.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Mullins' chemotherapy infusion is running smoothly, 45 minutes left.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Nguyen' orthopedic consult is pending; please flag the chart.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Owens' cast removal was successful, and the limb is now being wrapped.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Quinn' dietary assessment indicates the patient can resume full solids.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Stone' therapy session has concluded; patient reports significant relief.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Underwood' physical exam is complete; no fractures detected.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Wright' wound care dressing was changed successfully.",
+   "name": "none"
+  },
+  {
+   "text": "The 'Zhang' immunization drive has been completed for the entire ward.",
+   "name": "none"
+  },
+  {
+   "text": "The Halloway infusion pump has been programmed with a new rate.",
+   "name": "none"
+  },
+  {
+   "text": "The Halloway procedure is scheduled for 0800 hours in Room 4B.",
+   "name": "none"
+  },
+  {
+   "text": "The Halloway schedule has been adjusted due to equipment maintenance.",
+   "name": "none"
+  },
+  {
+   "text": "The Halloway team has flagged three cases requiring second opinions.",
+   "name": "none"
+  },
+  {
+   "text": "The Halloway technician reports a shortage of specific supplies.",
+   "name": "none"
+  },
+  {
+   "text": "The Halloway ward is currently at full capacity with no overflow beds.",
+   "name": "none"
+  },
+  {
+   "text": "The automated system flagged a duplicate entry for SIBUTRAMINE in our logs.",
+   "name": "none"
+  },
+  {
+   "text": "The case manager [NAME] has flagged the follow-up call as urgent on the tracking system.",
+   "name": "full name"
+  },
+  {
+   "text": "The case manager [NAME] is currently holding a group meeting in room 204.",
+   "name": "full name"
+  },
+  {
+   "text": "The case manager [NAME] is scheduled to arrive with the dietary plan at 2:00 PM.",
+   "name": "full name"
+  },
+  {
+   "text": "The case manager [NAME] is scheduled to review the discharge summary at 14:00 in Room 204.",
+   "name": "full name"
+  },
+  {
+   "text": "The case manager [NAME] needs to sign the consent form before the patient leaves for home.",
+   "name": "full name"
+  },
+  {
+   "text": "The case manager [NAME] requested an immediate update on the medication list.",
+   "name": "full name"
+  },
+  {
+   "text": "The case manager [NAME] will be reviewing the patient's file during the break.",
+   "name": "full name"
+  },
+  {
+   "text": "The case manager asked [NAME] to describe any new symptoms they have experienced since the last visit.",
+   "name": "first name"
+  },
+  {
+   "text": "The case manager assigned [NAME] to the new program.",
+   "name": "last name"
+  },
+  {
+   "text": "The case manager emphasized to [NAME] the importance of keeping all follow-up appointments strictly on time.",
+   "name": "first name"
+  },
+  {
+   "text": "The case manager has placed [NAME] on a waiting list for the specialized counseling services we offer.",
+   "name": "first name"
+  },
+  {
+   "text": "The case manager informed [NAME] of the medication change.",
+   "name": "last name"
+  },
+  {
+   "text": "The case manager instructed [NAME] to sign the consent form prior to leaving the clinic hallway.",
+   "name": "first name"
+  },
+  {
+   "text": "The case manager is currently reviewing [NAME]'s progress notes to prepare for the quarterly review.",
+   "name": "first name"
+  },
+  {
+   "text": "The case manager is currently updating the file regarding [NAME]'s recent medication adjustments.",
+   "name": "first name"
+  },
+  {
+   "text": "The case manager is meeting with [NAME] this afternoon.",
+   "name": "last name"
+  },
+  {
+   "text": "The case manager notified [NAME] about the upcoming appointment.",
+   "name": "last name"
+  },
+  {
+   "text": "The case manager requested that [NAME] bring all previous records to the intake desk this morning.",
+   "name": "first name"
+  },
+  {
+   "text": "The case manager scheduled a follow-up with [NAME].",
+   "name": "last name"
+  },
+  {
+   "text": "The case manager updated [NAME] on therapy progress.",
+   "name": "last name"
+  },
+  {
+   "text": "The case manager visited [NAME] at home yesterday.",
+   "name": "last name"
+  },
+  {
+   "text": "The cross-reference check for GLIMEPIRIDE indicates a match with the insurance plan.",
+   "name": "none"
+  },
+  {
+   "text": "The digital transmission of MOXIFLOXACIN orders has been confirmed successfully.",
+   "name": "none"
+  },
+  {
+   "text": "The dispensing of QUININE sulfate requires further review before it is released.",
+   "name": "none"
+  },
+  {
+   "text": "The end-of-day log confirms that [NAME] closed the occupational therapy suite in perfect condition.",
+   "name": "first name"
+  },
+  {
+   "text": "The initial order for NAPROXEN has been placed and tracking numbers are generated.",
+   "name": "none"
+  },
+  {
+   "text": "The intake form indicates that [NAME] will be the specialist overseeing the rehabilitation phase next month.",
+   "name": "first name"
+  },
+  {
+   "text": "The occupational therapist has documented [NAME]'s progress in the electronic health record.",
+   "name": "full name"
+  },
+  {
+   "text": "The occupational therapist has just finished her session with [NAME].",
+   "name": "full name"
+  },
+  {
+   "text": "The occupational therapist is conducting a home visit with [NAME] on Friday.",
+   "name": "full name"
+  },
+  {
+   "text": "The occupational therapist noted that [NAME] showed significant improvement in self-care activities.",
+   "name": "full name"
+  },
+  {
+   "text": "The occupational therapist reported that [NAME] struggled with fine motor tasks today.",
+   "name": "full name"
+  },
+  {
+   "text": "The occupational therapist suggested that [NAME] focus on upper extremity strengthening exercises.",
+   "name": "full name"
+  },
+  {
+   "text": "The occupational therapy department notes that [NAME] successfully adapted the workstation layout for the morning shift.",
+   "name": "first name"
+  },
+  {
+   "text": "The order for ASPIRIN was processed and is awaiting distribution to the pharmacy.",
+   "name": "none"
+  },
+  {
+   "text": "The requisition for VALDECOXIB was submitted yesterday and is under review.",
+   "name": "none"
+  },
+  {
+   "text": "The schedule shows that [NAME] is currently managing the equipment inventory for the afternoon sessions.",
+   "name": "first name"
+  },
+  {
+   "text": "The staffing roster lists [NAME] as the primary contact for all physical therapy inquiries today.",
+   "name": "first name"
+  },
+  {
+   "text": "The team at Sterling's clinic will be performing the initial assessment before transferring to our center.",
+   "name": "none"
+  },
+  {
+   "text": "The team has observed that [NAME] was present during the emergency drill simulation scheduled for the afternoon.",
+   "name": "first name"
+  },
+  {
+   "text": "The transfer of LORATADINE records shows no discrepancies in our shared database.",
+   "name": "none"
+  },
+  {
+   "text": "To the pharmacy team, [NAME] instructed me that his grandmother's prescription refill should be sent to his cousin's address instead of the old one.",
+   "name": "first name"
+  },
+  {
+   "text": "To the records team, [NAME] has informed me that his grandmother recently passed away and he needs to update his insurance coverage immediately.",
+   "name": "first name"
+  },
+  {
+   "text": "To the scheduling coordinator, [NAME] is unsure whether his grandmother's new medication schedule should be cross-referenced with his current dosage.",
+   "name": "first name"
+  },
+  {
+   "text": "Uncle [NAME] is currently unable to visit because of work commitments.",
+   "name": "first name"
+  },
+  {
+   "text": "Updates regarding OMEPRAZOLE stock levels have been synchronized across both facilities.",
+   "name": "none"
+  },
+  {
+   "text": "Upon review, [NAME] was responsible for drafting the patient care plans for the third floor.",
+   "name": "first name"
+  },
+  {
+   "text": "WE HAVE A MISSING UNIT OF THE MAGNETIC STORM SHIELDING BATTEN FOR THE RECEPTOR.",
+   "name": "none"
+  },
+  {
+   "text": "WITHHELD 10MG PO ZOLPIDEM UNTIL VITAL SIGNS STABILIZE.",
+   "name": "none"
+  },
+  {
+   "text": "We are coordinating the supply chain for METOPROLOL to ensure timely patient care.",
+   "name": "none"
+  },
+  {
+   "text": "We are coordinating with the occupational therapist regarding [NAME]'s discharge planning tomorrow.",
+   "name": "full name"
+  },
+  {
+   "text": "We are finalizing the chart entry for TROPICOSIDE administration protocols.",
+   "name": "none"
+  },
+  {
+   "text": "We are initiating the Halloway protocol for the trauma bay patient.",
+   "name": "none"
+  },
+  {
+   "text": "We are rotating to the Halloway shift lead at 1200 hours.",
+   "name": "none"
+  },
+  {
+   "text": "We are waiting for [NAME] to confirm their availability for the next session with the case manager.",
+   "name": "first name"
+  },
+  {
+   "text": "We are writing to request that [NAME] update the progress notes for all assigned cases by end of day tomorrow.",
+   "name": "first name"
+  },
+  {
+   "text": "We found that [NAME] spent extra hours documenting the progress notes during the evening review.",
+   "name": "first name"
+  },
+  {
+   "text": "We have received the prescription for AMOXICILLIN from our patient registry.",
+   "name": "none"
+  },
+  {
+   "text": "We have updated the patient file with the latest order for FEXOFENADINE.",
+   "name": "none"
+  },
+  {
+   "text": "We must ensure [NAME] receives the necessary support from our assigned case manager before the discharge date.",
+   "name": "first name"
+  },
+  {
+   "text": "We must notify [NAME] immediately if the lab results come back positive.",
+   "name": "full name"
+  },
+  {
+   "text": "We need to schedule [NAME] for an afternoon evaluation with the occupational therapist.",
+   "name": "full name"
+  },
+  {
+   "text": "We received confirmation that [NAME] successfully completed the new software training module last Tuesday.",
+   "name": "first name"
+  },
+  {
+   "text": "When case manager [NAME] enters the room, please ensure the patient's wristband matches their ID.",
+   "name": "full name"
+  },
+  {
+   "text": "YOUR STAFF IS REQUIRED TO CALIBRATE THE PRECISION SCALING OF THE CHROMATIC LIGHT GEL.",
+   "name": "none"
+  },
+  {
+   "text": "YOUR TEAM FAILED TO REPORT THE LEAKAGE OF THE FLUID-BOUND NITROGEN COOLER.",
+   "name": "none"
+  },
+  {
+   "text": "Yesterday's report confirms that [NAME] coordinated the inter-departmental transfer of case files.",
+   "name": "first name"
+  },
+  {
+   "text": "Your intake forms suggest that [NAME] has initiated a follow-up plan for the patients referred from the emergency department.",
+   "name": "first name"
+  },
+  {
+   "text": "Your logs show that [NAME] completed the quarterly safety audit checklist without any noted errors.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] achieves a 4-point standing balance score in the clinic hallway.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] and the occupational therapist discussed the new adaptive equipment during the last visit.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] answered the phone when it rang.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] approved the surgical request.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] asked for clarification on the home exercise program schedule.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] asked the case manager about benefits eligibility.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] asked to discuss the discharge summary with a case manager.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] attended the family gathering today.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] authorized the discharge paperwork.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] brought the medication for the child.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] completed the survey for the case manager.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] completes the home safety survey form with the evaluator.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] completes the upper extremity ROM assessment before discharge.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] confirmed the dosage of the prescription.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] contacted the case manager regarding discharge planning.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] correctly identifies the sequence of steps for dressing independently.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] demonstrated improved balance stability on the stability platform.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] demonstrated improved transfer speed from chair to wheelchair.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] demonstrates a 30% gain in grip strength since last session.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] demonstrates correct wheelchair transfer technique on the first attempt.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] discussed insurance coverage with the case manager.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] discussed the visitation policy with the nurse.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] documented the vital signs in the chart.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] explained the side effects to the family.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] expressed concern regarding the new ergonomic workstation setup.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] expressed interest in learning sign language basics.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] expresses difficulty initiating fine motor tasks with the affected hand.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] filled out the intake form for the case manager.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] filled out the new patient registration.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] finalized the billing statement.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] indicated a preference for individual therapy over group settings.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] indicates a need for a customized keyboard for daily computer use.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is currently being supervised by the occupational therapist in the sensory room.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] is expected to meet with the occupational therapist for a home assessment next week.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] is referred to the occupational therapy department for gait training.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] manages to navigate the curb using a cane with assistance.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] noted better alignment of the affected joint during active movement.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] noted decreased fatigue levels following the adaptive equipment training.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] noted the allergic reaction in the report.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] noted the allergy on the chart.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] observed reduced spasticity during passive range of motion exercises.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] participates in a 20-minute group session focused on adaptive cooking.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] provided emergency services to the patient.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] received a call from the case manager today.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] received the call from the mother.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] received the test results this morning.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] recorded the admission time.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] referred the case to the specialist.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] reported increased confidence navigating community pathways.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] reported significant gains in fine motor skills during the latest session.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] reports no pain in the right shoulder during arm elevation.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] requested a referral to a vocational rehabilitation specialist.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] requested assistance with adjusting the dining table height.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] requires a seated position for all bilateral hand exercises today.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] returned the prescription to the pharmacy.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] reviewed the lab results.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] reviewed the medical history with the nurse.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] scheduled the follow-up appointment.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] seems hesitant to participate in the group session with the occupational therapist today.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] sent a question to the case manager via email.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] shows improvement in proximal strength during resisted shoulder shrug.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] signed the consent form for the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] signed the discharge summary before leaving.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] signed the referral form with the case manager.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] successfully completed the upper limb strengthening protocol.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] tolerates the new orthotic device without verbal complaint.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] verified the insurance coverage status.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] visited the clinic after lunch.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] waited in room 3 for an hour.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] walked out of the waiting room.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to the occupational therapist by the pediatrician this morning.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] will drive the car to the office.",
+   "name": "last name"
+  }
+ ]
+}

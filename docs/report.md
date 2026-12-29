@@ -206,13 +206,15 @@ the small one does everything, and the large one steps in if the small one fails
 | Patient's name in chart notes, or in a message with the patient number | 508 of 508 hidden |
 | Other people and contact details with a cue such as "Dr." | 1,905 of 1,905 hidden |
 | Patient's name in a message without the patient number, 74 new sentences | 296 of 296 hidden, before 92 |
-| Another person's name in a chart note, 86 new sentences | **257 of 344 hidden**, before 16 |
-| The last two with names that are rare in the US | **224 of 296 and 130 of 344 hidden** |
+| Another person's name in a chart note, 86 new sentences | **331 of 344 hidden**, before 16 |
+| The last two with names that are rare in the US | **278 of 296 and 330 of 344 hidden** |
+| Names in 1,128 more notes, by another writer and with names never seen in training | **1,075 hidden (95%)**, by rules alone 344 |
 | Cache: the same question in other words | 225 of 225 found |
 | Cache: a different question taken for the same | 0 of 225 |
 
-The names and sentences are made up, so expect less on real notes. A local model wrote the new sentences,
-and they were not used to write the rules.
+The names and sentences are made up, so expect less on real notes. Local models wrote the new sentences,
+and they were not used to write the rules or to train the name finder. How that small model was trained is in
+[the notebook](../notebooks/name-finder.ipynb).
 
 ## 7. The evaluation gate
 

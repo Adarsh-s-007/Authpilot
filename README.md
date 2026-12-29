@@ -73,12 +73,27 @@ flowchart LR
   is "not found, check with the payer".
 - **Code also checks the model's explanations.** If a number of days or weeks in one does not fit the
   chart, the explanation is left out and the draft says why.
-- **The patient's name, address and ID numbers are removed** before a model sees the chart.
+- **The patient's name, address and ID numbers are removed** before a model sees the chart. Other people's
+  names are found by a small model that was trained for this project, see below.
 - **Every change is tested.** A pull request that makes the answers worse is
   [blocked](https://github.com/Adarsh-s-007/Authpilot/pull/1).
 
 [Architecture](docs/architecture.md) shows the parts. [Decisions and findings](docs/decisions.md) says
 why each one is the way it is.
+
+## The trained name finder
+
+A chart also names relatives, nurses and doctors. To hide them, a small language model was fine-tuned on
+made-up notes with about 26,000 names from many countries. Training it takes half a minute on a laptop, and it
+runs without a graphics card.
+
+| Names hidden in 1,128 unseen notes | Rules and name lists | With the trained model |
+|---|---:|---:|
+| All names | 30% | **95%** |
+| Names that are rare in the US | 4% | **96%** |
+
+[The notebook](notebooks/name-finder.ipynb) shows the data, the training curves, the choice between two models,
+the test and the mistakes.
 
 ## Try it
 
@@ -184,6 +199,15 @@ authpilot bench                                 # small against large model
 
 Tune on the development cases only. A held-out case that led to a change is no longer held out.
 
+To train the name finder again, on a graphics card or without one:
+
+```powershell
+pip install -e ".[train]"
+python training/train.py jhu-clsp/ettin-encoder-17m --seed 1 --save
+python training/export.py ettin-encoder-17m-s1
+python training/evaluate.py
+```
+
 ## License and data
 
 AuthPilot is free to use, change and share under the [MIT license](LICENSE).
@@ -192,7 +216,9 @@ The license covers this repository, not the policies that AuthPilot downloads. T
 contain procedure descriptions that belong to the American Medical Association. They are downloaded to
 `data/`, which Git ignores, and must not be committed. This repository holds only codes, short search
 phrases, and names of procedures in plain words. The lists of people's names in
-`src/authpilot/guardrails/names` come from the 1990 US census and are in the public domain. The fonts in
+`src/authpilot/guardrails/names` come from the 1990 US census and are in the public domain. The name finder is
+based on [Ettin 17M](https://huggingface.co/jhu-clsp/ettin-encoder-17m) (MIT license), and the names from other
+countries come from [Faker](https://github.com/joke2k/faker) (MIT license). The fonts in
 `src/authpilot/web/fonts` are under the SIL Open Font License, and their licenses are next to them. The
 background is made from [Neurones connecting](https://wellcomecollection.org/works/af25gh35) by Stephen
 Magrath (Wellcome Collection, CC0).

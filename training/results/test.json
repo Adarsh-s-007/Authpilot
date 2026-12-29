@@ -1,0 +1,122 @@
+{
+ "spaCy, not trained further": {
+  "milliseconds": 10.81,
+  "all": {
+   "names": 1128,
+   "hidden": 517,
+   "recall": 0.4583333333333333,
+   "precision": 0.9077181208053692,
+   "f1": 0.6091095189355168,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 39
+  },
+  "US names": {
+   "names": 564,
+   "hidden": 265,
+   "recall": 0.4698581560283688,
+   "precision": 0.8549382716049383,
+   "f1": 0.6064323716995472,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 39
+  },
+  "world names": {
+   "names": 564,
+   "hidden": 252,
+   "recall": 0.44680851063829785,
+   "precision": 0.8488745980707395,
+   "f1": 0.5854585775384129,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 39
+  }
+ },
+ "Rules and name lists": {
+  "milliseconds": 12.24,
+  "all": {
+   "names": 1128,
+   "hidden": 344,
+   "recall": 0.3049645390070922,
+   "precision": 1.0,
+   "f1": 0.46739130434782605,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 0
+  },
+  "US names": {
+   "names": 564,
+   "hidden": 323,
+   "recall": 0.5726950354609929,
+   "precision": 1.0,
+   "f1": 0.7282976324689966,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 0
+  },
+  "world names": {
+   "names": 564,
+   "hidden": 21,
+   "recall": 0.03723404255319149,
+   "precision": 1.0,
+   "f1": 0.0717948717948718,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 0
+  }
+ },
+ "Trained model": {
+  "milliseconds": 5.03,
+  "all": {
+   "names": 1128,
+   "hidden": 1071,
+   "recall": 0.949468085106383,
+   "precision": 0.9830357142857142,
+   "f1": 0.9659603645049987,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 17
+  },
+  "US names": {
+   "names": 564,
+   "hidden": 525,
+   "recall": 0.9308510638297872,
+   "precision": 0.9677996422182469,
+   "f1": 0.9489658352252509,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 17
+  },
+  "world names": {
+   "names": 564,
+   "hidden": 546,
+   "recall": 0.9680851063829787,
+   "precision": 0.9688581314878892,
+   "f1": 0.9684714646800585,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 17
+  }
+ },
+ "Rules and trained model": {
+  "milliseconds": 15.78,
+  "all": {
+   "names": 1128,
+   "hidden": 1075,
+   "recall": 0.9530141843971631,
+   "precision": 0.9895384615384616,
+   "f1": 0.9709329544564144,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 15
+  },
+  "US names": {
+   "names": 564,
+   "hidden": 534,
+   "recall": 0.9468085106382979,
+   "precision": 0.9844357976653697,
+   "f1": 0.9652555996141893,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 15
+  },
+  "world names": {
+   "names": 564,
+   "hidden": 541,
+   "recall": 0.9592198581560284,
+   "precision": 0.9738562091503268,
+   "f1": 0.9664826238392412,
+   "notes_without_a_name": 386,
+   "touched_by_mistake": 15
+  }
+ }
+}

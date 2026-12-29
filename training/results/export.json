@@ -1,0 +1,35 @@
+{
+ "run": "ettin-encoder-17m-s1",
+ "versions": {
+  "as trained": {
+   "megabytes": 68.2,
+   "names": 464,
+   "hidden": 460,
+   "recall": 0.9913793103448276,
+   "precision": 0.9874739039665971,
+   "f1": 0.9894227533582531,
+   "notes_without_a_name": 140,
+   "touched_by_mistake": 5
+  },
+  "word pieces in one byte": {
+   "megabytes": 29.5,
+   "names": 464,
+   "hidden": 460,
+   "recall": 0.9913793103448276,
+   "precision": 0.9854166666666667,
+   "f1": 0.9883889958934476,
+   "notes_without_a_name": 140,
+   "touched_by_mistake": 6
+  },
+  "all in one byte": {
+   "megabytes": 17.5,
+   "names": 464,
+   "hidden": 431,
+   "recall": 0.9288793103448276,
+   "precision": 0.9725738396624473,
+   "f1": 0.9502245347897408,
+   "notes_without_a_name": 140,
+   "touched_by_mistake": 4
+  }
+ }
+}

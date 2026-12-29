@@ -1,0 +1,3805 @@
+{
+ "writer": "qwen3-4b",
+ "sentences": [
+  {
+   "text": "A sibling accompanied [NAME] to the clinic for the follow-up visit and signed the necessary forms.",
+   "name": "first name"
+  },
+  {
+   "text": "A sibling is listed as a contact person for [NAME] in case of any emergency during the appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "A sibling was asked to stay with [NAME] during the procedure to ensure their comfort and safety.",
+   "name": "first name"
+  },
+  {
+   "text": "A sibling was asked to wait in the waiting room while [NAME] was being examined by the medical team.",
+   "name": "first name"
+  },
+  {
+   "text": "A sibling was listed as a guardian for [NAME] in the event of an emergency during the appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "A sibling was present during the appointment to help [NAME] feel more at ease in the clinical setting.",
+   "name": "first name"
+  },
+  {
+   "text": "A sibling was present to assist [NAME] during the examination and provide emotional support.",
+   "name": "first name"
+  },
+  {
+   "text": "After the dietitian’s consultation, [NAME] was given a detailed list of foods to avoid for dietary management.",
+   "name": "full name"
+  },
+  {
+   "text": "After the hospital discharge, [NAME] met with the speech therapist to assess the impact of the recent drug on communication skills.",
+   "name": "last name"
+  },
+  {
+   "text": "After the hospital's test, [NAME] was referred to the dietitian for a tailored nutritional plan to support recovery from the drug side effects.",
+   "name": "last name"
+  },
+  {
+   "text": "Anesthesiologist [NAME] will be responsible for the patient’s vital signs during the appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "At the hospital, [NAME] received a new drug, and the dietitian worked with the speech therapist to ensure proper nutrition and communication support.",
+   "name": "last name"
+  },
+  {
+   "text": "At the hospital, [NAME] was prescribed a new drug, and the dietitian monitored the patient's nutritional status during the recovery period.",
+   "name": "last name"
+  },
+  {
+   "text": "Austin patient insured by HealthNet speaks French.",
+   "name": "none"
+  },
+  {
+   "text": "BP 110/55, grade 1.",
+   "name": "none"
+  },
+  {
+   "text": "BP 110/60, grade 1.",
+   "name": "none"
+  },
+  {
+   "text": "BP 110/70, grade 1.",
+   "name": "none"
+  },
+  {
+   "text": "BP 115/65, grade 1.",
+   "name": "none"
+  },
+  {
+   "text": "BP 115/70, grade 1.",
+   "name": "none"
+  },
+  {
+   "text": "BP 115/75, grade 1.",
+   "name": "none"
+  },
+  {
+   "text": "BP 120/55, grade 2.",
+   "name": "none"
+  },
+  {
+   "text": "BP 120/65, grade 2.",
+   "name": "none"
+  },
+  {
+   "text": "BP 120/70, grade 2.",
+   "name": "none"
+  },
+  {
+   "text": "BP 120/80, grade 2.",
+   "name": "none"
+  },
+  {
+   "text": "BP 125/65, grade 2.",
+   "name": "none"
+  },
+  {
+   "text": "BP 125/70, grade 2.",
+   "name": "none"
+  },
+  {
+   "text": "BP 125/75, grade 2.",
+   "name": "none"
+  },
+  {
+   "text": "BP 130/75, grade 3.",
+   "name": "none"
+  },
+  {
+   "text": "BP 130/80, grade 3.",
+   "name": "none"
+  },
+  {
+   "text": "BP 130/85, grade 3.",
+   "name": "none"
+  },
+  {
+   "text": "BP 135/75, grade 3.",
+   "name": "none"
+  },
+  {
+   "text": "BP 135/80, grade 3.",
+   "name": "none"
+  },
+  {
+   "text": "BP 135/85, grade 3.",
+   "name": "none"
+  },
+  {
+   "text": "BP 140/90, grade 3.",
+   "name": "none"
+  },
+  {
+   "text": "Boston patient with UnitedHealthcare speaks German.",
+   "name": "none"
+  },
+  {
+   "text": "Chicago patient insured by UnitedHealthcare speaks German.",
+   "name": "none"
+  },
+  {
+   "text": "Dallas patient under Blue Cross speaks English.",
+   "name": "none"
+  },
+  {
+   "text": "Denver patient under Blue Cross speaks English.",
+   "name": "none"
+  },
+  {
+   "text": "Dietitian adjusts [NAME]’s nutrition plan.",
+   "name": "first name"
+  },
+  {
+   "text": "Dietitian consults with [NAME] on intake.",
+   "name": "first name"
+  },
+  {
+   "text": "Dietitian monitors [NAME]’s weight gain.",
+   "name": "first name"
+  },
+  {
+   "text": "Dietitian provides [NAME] with meal ideas.",
+   "name": "first name"
+  },
+  {
+   "text": "Dietitian reviews [NAME]’s food journal.",
+   "name": "first name"
+  },
+  {
+   "text": "Dietitian suggests [NAME]’s diet changes.",
+   "name": "first name"
+  },
+  {
+   "text": "Dietitian tracks [NAME]’s progress.",
+   "name": "first name"
+  },
+  {
+   "text": "Doctor notes patient's condition.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor orders medication.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor reviewed patient's file.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor reviews notes.",
+   "name": "none"
+  },
+  {
+   "text": "Doctor sees patient.",
+   "name": "none"
+  },
+  {
+   "text": "Drug A started to work after week 2.",
+   "name": "none"
+  },
+  {
+   "text": "Drug B stopped responding to dose.",
+   "name": "none"
+  },
+  {
+   "text": "Drug C tried to control血糖 but failed.",
+   "name": "none"
+  },
+  {
+   "text": "Drug D started to show side effects.",
+   "name": "none"
+  },
+  {
+   "text": "Drug E stopped working after month 1.",
+   "name": "none"
+  },
+  {
+   "text": "Drug F tried to lower cholesterol but failed.",
+   "name": "none"
+  },
+  {
+   "text": "Drug G started to improve after treatment.",
+   "name": "none"
+  },
+  {
+   "text": "Drug H stopped improving after dose.",
+   "name": "none"
+  },
+  {
+   "text": "Drug I tried to reduce inflammation but failed.",
+   "name": "none"
+  },
+  {
+   "text": "Drug J started to show effectiveness.",
+   "name": "none"
+  },
+  {
+   "text": "Drug K stopped working after week 3.",
+   "name": "none"
+  },
+  {
+   "text": "Drug L tried to control血糖 but failed.",
+   "name": "none"
+  },
+  {
+   "text": "Drug M started to improve after dose.",
+   "name": "none"
+  },
+  {
+   "text": "Drug N stopped responding to dose.",
+   "name": "none"
+  },
+  {
+   "text": "Drug O tried to lower BP but failed.",
+   "name": "none"
+  },
+  {
+   "text": "Drug P started to show side effects.",
+   "name": "none"
+  },
+  {
+   "text": "Drug Q stopped working after month 2.",
+   "name": "none"
+  },
+  {
+   "text": "Drug X failed to reduce pain.",
+   "name": "none"
+  },
+  {
+   "text": "Drug Y tried to lower BP but failed.",
+   "name": "none"
+  },
+  {
+   "text": "Drug Z stopped improving symptoms.",
+   "name": "none"
+  },
+  {
+   "text": "During the interview, [NAME] mentioned a recent change in appetite that has affected their daily routine.",
+   "name": "full name"
+  },
+  {
+   "text": "During the session, [NAME] and the speech therapist worked together to improve communication skills through structured practice.",
+   "name": "full name"
+  },
+  {
+   "text": "During the session, [NAME] received guidance from the dietitian on how to track and manage daily food intake.",
+   "name": "full name"
+  },
+  {
+   "text": "During the speech therapy session, [NAME] was referred to a neurologist for further evaluation of the drug-induced speech delay.",
+   "name": "last name"
+  },
+  {
+   "text": "During the visit, [NAME] discussed the results of the MRI and the need for further evaluation at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "During the visit, [NAME] mentioned difficulties with focus during group activities.",
+   "name": "full name"
+  },
+  {
+   "text": "During the visit, [NAME] met with the dietitian to discuss weight management and nutritional requirements.",
+   "name": "full name"
+  },
+  {
+   "text": "Female patient, 25 years old, presents with a severe allergic reaction. No known history of allergies. Insured through Humana. Triage level: 2. No life-threatening condition.",
+   "name": "none"
+  },
+  {
+   "text": "Female patient, 34 years old, presents with a skin rash and fever. History of allergic reactions. Insured through UnitedHealthcare. Triage level: 2. No immediate life threat.",
+   "name": "none"
+  },
+  {
+   "text": "Female patient, 38 years old, presents with right upper quadrant pain. History of gallbladder surgery. Insured through Aetna. Triage level: 3. No urgent care needed.",
+   "name": "none"
+  },
+  {
+   "text": "Female patient, 41 years old, presents with abdominal pain and diarrhea. History of irritable bowel syndrome. Insured through UnitedHealthcare. Triage level: 3. No urgent care required.",
+   "name": "none"
+  },
+  {
+   "text": "Female patient, 45 years old, reports dizziness and syncope. History of atrial fibrillation. Insured through Aetna. Triage level: 3. No urgent medical intervention required.",
+   "name": "none"
+  },
+  {
+   "text": "Following the assessment, [NAME] was referred to a specialist for further evaluation.",
+   "name": "full name"
+  },
+  {
+   "text": "Following the speech therapy session, [NAME] was encouraged to practice new speech patterns at home.",
+   "name": "full name"
+  },
+  {
+   "text": "Hospital A is open Monday to Friday.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital C has a new MRI unit.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital E is under renovation.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital G has a trauma center.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital I is in the suburbs.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital K has a burn unit.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital M is near the airport.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital O is for veterans.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital Q has a pediatric wing.",
+   "name": "none"
+  },
+  {
+   "text": "Hospital S has a transplant center.",
+   "name": "none"
+  },
+  {
+   "text": "I documented that [NAME] had a runny nose and was concerned about their brother's recent injury,",
+   "name": "full name"
+  },
+  {
+   "text": "I need to check if [NAME] has submitted the required paperwork for the appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "I need to ensure that [NAME] has the correct forms from the employer’s website.",
+   "name": "first name"
+  },
+  {
+   "text": "I need to inform [NAME] that the lab results are ready and should be reviewed by them,",
+   "name": "full name"
+  },
+  {
+   "text": "I need to make sure [NAME] is aware of the new policy changes,",
+   "name": "full name"
+  },
+  {
+   "text": "I noted that [NAME] was upset because their brother had a bad fall at the park,",
+   "name": "full name"
+  },
+  {
+   "text": "I recorded that [NAME] had a runny nose and was worried about their brother's upcoming surgery,",
+   "name": "full name"
+  },
+  {
+   "text": "I should contact [NAME] to confirm the details of the upcoming therapy session,",
+   "name": "full name"
+  },
+  {
+   "text": "I should inform [NAME] that the referral has been processed and is on file,",
+   "name": "full name"
+  },
+  {
+   "text": "I should verify that [NAME] has received the consent form from the employer.",
+   "name": "first name"
+  },
+  {
+   "text": "I will call [NAME] to discuss the patient's recent symptoms and concerns,",
+   "name": "full name"
+  },
+  {
+   "text": "I will check with [NAME] to confirm the availability of the equipment,",
+   "name": "full name"
+  },
+  {
+   "text": "I will send the patient to [NAME] for a follow-up consultation this afternoon,",
+   "name": "full name"
+  },
+  {
+   "text": "Interpreter for [NAME] arrived late.",
+   "name": "first name"
+  },
+  {
+   "text": "Interpreter for [NAME] was assigned.",
+   "name": "first name"
+  },
+  {
+   "text": "Interpreter for [NAME] was called.",
+   "name": "first name"
+  },
+  {
+   "text": "Interpreter for [NAME] was unavailable.",
+   "name": "first name"
+  },
+  {
+   "text": "Interpreter with [NAME] arrived early.",
+   "name": "first name"
+  },
+  {
+   "text": "Interpreter with [NAME] was needed.",
+   "name": "first name"
+  },
+  {
+   "text": "It was determined that [NAME] must sign the consent form before any treatment can proceed.",
+   "name": "first name"
+  },
+  {
+   "text": "It was determined that [NAME] needed additional support in organizational skills.",
+   "name": "full name"
+  },
+  {
+   "text": "It was noted that [NAME] did not sign the authorization for the blood test.",
+   "name": "first name"
+  },
+  {
+   "text": "It was noted that [NAME] had a cough and was concerned about their sibling's recent illness,",
+   "name": "full name"
+  },
+  {
+   "text": "It was noted that [NAME] had been avoiding social interactions in the past week.",
+   "name": "full name"
+  },
+  {
+   "text": "It was noted that [NAME] had difficulty following instructions during class.",
+   "name": "full name"
+  },
+  {
+   "text": "It was noted that [NAME] has been avoiding contact with the sibling following a recent argument.",
+   "name": "full name"
+  },
+  {
+   "text": "It was noted that [NAME] has been avoiding social interactions with family members recently.",
+   "name": "full name"
+  },
+  {
+   "text": "It was noted that [NAME] has not yet submitted the necessary forms for the appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "It was observed that [NAME] had a cough and was trying to avoid their sibling who was in the hospital,",
+   "name": "full name"
+  },
+  {
+   "text": "It was observed that [NAME] has been acting out in the presence of the parent, causing concern.",
+   "name": "full name"
+  },
+  {
+   "text": "It was observed that [NAME] has been showing signs of irritability, particularly around the parent.",
+   "name": "full name"
+  },
+  {
+   "text": "It was observed that [NAME] was showing signs of overexertion in physical activities.",
+   "name": "full name"
+  },
+  {
+   "text": "Landlord checks [NAME]’s water bill.",
+   "name": "first name"
+  },
+  {
+   "text": "Landlord fixes [NAME]’s leak.",
+   "name": "first name"
+  },
+  {
+   "text": "Landlord gives [NAME] key.",
+   "name": "first name"
+  },
+  {
+   "text": "Landlord gives [NAME] notice.",
+   "name": "first name"
+  },
+  {
+   "text": "Landlord leaves [NAME] alone.",
+   "name": "first name"
+  },
+  {
+   "text": "Landlord moves [NAME] out.",
+   "name": "first name"
+  },
+  {
+   "text": "Landlord shows [NAME] deposit.",
+   "name": "first name"
+  },
+  {
+   "text": "Los Angeles patient under HealthNet speaks French.",
+   "name": "none"
+  },
+  {
+   "text": "Make sure [NAME] has completed the form for the anesthesiologist’s assessment.",
+   "name": "first name"
+  },
+  {
+   "text": "Male patient, 29 years old, presents with a severe headache and photophobia. No known history of head trauma. Insured through Cigna. Triage level: 2. No life-threatening condition.",
+   "name": "none"
+  },
+  {
+   "text": "Male patient, 42 years old, reports nausea and vomiting. No known history of illness. Insured through Humana. Triage level: 3. No urgent medical intervention required.",
+   "name": "none"
+  },
+  {
+   "text": "Male patient, 48 years old, reports chest pain and shortness of breath. History of coronary artery disease. Insured through Medicaid. Triage level: 1. Immediate medical attention required.",
+   "name": "none"
+  },
+  {
+   "text": "Male patient, 57 years old, presents with a fall and left leg bruising. No trauma reported. Insured through Blue Cross Blue Shield. Triage level: 3. No urgent care required.",
+   "name": "none"
+  },
+  {
+   "text": "Male patient, 58 years old, presents with chest pain and shortness of breath. History of coronary artery disease. Insured through UnitedHealthcare. Triage level: 1. Immediate evaluation required.",
+   "name": "none"
+  },
+  {
+   "text": "Male patient, 63 years old, presents with a fall and right arm swelling. No trauma reported. Insured through Humana. Triage level: 3. No urgent care needed.",
+   "name": "none"
+  },
+  {
+   "text": "Miami patient with Cigna speaks Spanish.",
+   "name": "none"
+  },
+  {
+   "text": "New York patient with Blue Cross uses English.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of abdominal distension noted; tests pending for further assessment; no urgent operation indicated.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of acute bleeding noted; tests pending for confirmation; no immediate operation indicated.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of acute renal failure identified; tests pending for further evaluation; no urgent operation required.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of bleeding identified; tests pending for confirmation; no immediate operation required.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of infection identified; tests pending for confirmation; no urgent operation required.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of neurological compromise identified; tests pending for further evaluation; no urgent operation required.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of sepsis identified; tests pending for confirmation; no urgent operation indicated.",
+   "name": "none"
+  },
+  {
+   "text": "No signs of trauma identified; tests pending for further evaluation; no urgent interventions planned.",
+   "name": "none"
+  },
+  {
+   "text": "Nurse checked patient's blood pressure.",
+   "name": "none"
+  },
+  {
+   "text": "Oklahoma City patient with UnitedHealthcare speaks German.",
+   "name": "none"
+  },
+  {
+   "text": "Order: BP. Result: 120/80.",
+   "name": "none"
+  },
+  {
+   "text": "Order: BP. Result: 130/85.",
+   "name": "none"
+  },
+  {
+   "text": "Order: CBC. Result: Normal.",
+   "name": "none"
+  },
+  {
+   "text": "Order: CBC. Result: WNL.",
+   "name": "none"
+  },
+  {
+   "text": "Order: CRP. Result: 10 mg/L.",
+   "name": "none"
+  },
+  {
+   "text": "Order: EKG. Result: Abnormal.",
+   "name": "none"
+  },
+  {
+   "text": "Order: EKG. Result: Sinus.",
+   "name": "none"
+  },
+  {
+   "text": "Order: ESR. Result: 15 mm/hr.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Glucose. Result: 98 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Hb. Result: 11.2 g/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Hb. Result: 12.5 g/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Labs. Result: Abnormal.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Labs. Result: Within range.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Lipids. Result: High.",
+   "name": "none"
+  },
+  {
+   "text": "Order: UA. Result: Negative.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Urinalysis. Result: Clear.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Urine. Result: Acute.",
+   "name": "none"
+  },
+  {
+   "text": "Order: Vitamin D. Result: Low.",
+   "name": "none"
+  },
+  {
+   "text": "Order: X-ray. Result: Mild.",
+   "name": "none"
+  },
+  {
+   "text": "Order: X-ray. Result: No fracture.",
+   "name": "none"
+  },
+  {
+   "text": "Patient [NAME] described a history of asthma with intermittent exacerbations over the past year,",
+   "name": "full name"
+  },
+  {
+   "text": "Patient [NAME] described a history of migraines that have become more frequent and severe in intensity,",
+   "name": "full name"
+  },
+  {
+   "text": "Patient [NAME] has a sister.",
+   "name": "first name"
+  },
+  {
+   "text": "Patient [NAME] indicated a history of recurrent urinary tract infections since childhood,",
+   "name": "full name"
+  },
+  {
+   "text": "Patient [NAME] indicated a recent change in appetite and unexplained weight loss over the past month,",
+   "name": "full name"
+  },
+  {
+   "text": "Patient [NAME] mentioned a history of hypertension that has not been well-controlled with previous therapy,",
+   "name": "full name"
+  },
+  {
+   "text": "Patient [NAME] provided a list of current medications and allergies during the initial interview,",
+   "name": "full name"
+  },
+  {
+   "text": "Patient [NAME] reported difficulty sleeping and increased irritability over the past week,",
+   "name": "full name"
+  },
+  {
+   "text": "Patient exhibits signs of hypoglycemia; glucose level 58 mg/dL; no immediate tests or operations required.",
+   "name": "none"
+  },
+  {
+   "text": "Patient exhibits signs of hypotension; no immediate tests or operations needed at this time.",
+   "name": "none"
+  },
+  {
+   "text": "Patient exhibits signs of hypothermia; core temperature 34°C; no immediate tests or operations needed.",
+   "name": "none"
+  },
+  {
+   "text": "Patient exhibits signs of hypoxia; oxygen saturation 92% on room air; no immediate tests needed.",
+   "name": "none"
+  },
+  {
+   "text": "Patient exhibits signs of hypoxia; oxygen saturation 94% on room air; no immediate tests or operations required.",
+   "name": "none"
+  },
+  {
+   "text": "Patient has a mother in care.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 28-year-old female with a history of asthma. Reports wheezing and difficulty breathing. Insured through Cigna. Triage level: 2. No life-threatening condition.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 30-year-old male with a history of type 2 diabetes. Reports right lower quadrant pain. Insured through Cigna. Triage level: 2. No immediate life threat.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 32-year-old male with a history of hypertension and diabetes. Triage assessment: mild to moderate pain in the right lower quadrant. No signs of acute distress. Expected to be seen by primary care physician.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 37-year-old male with a history of alcohol use disorder. Reports nausea and vomiting. Insured through Medicaid. Triage level: 2. No immediate life threat.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 46-year-old female with a history of chronic kidney disease. Reports fatigue and decreased urine output. Insured through UnitedHealthcare. Triage level: 1. Immediate evaluation needed.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 51-year-old male with a history of hypertension. Reports fatigue and palpitations. Insured through Medicaid. Triage level: 2. No life-threatening condition.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 55-year-old male with a history of hyperlipidemia. Reports palpitations and shortness of breath. Insured through Aetna. Triage level: 1. Immediate evaluation needed.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a 60-year-old female with a history of chronic obstructive pulmonary disease. Reports increased sputum production and wheezing. Insured through Blue Cross Blue Shield. Triage level: 3. No urgent care needed.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a minor with a minor abrasion on the knee. No signs of infection. Triage level 3. Refer to St. Thomas's Rehabilitation Center for wound care.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a minor with a minor head injury. No signs of neurological deficits. Triage level 3. Refer to St. Michael's Rehabilitation Center for neurology review.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a minor with a minor laceration on the forearm. No signs of infection. Triage level 3. Refer to St. Thomas's Rehabilitation Center for wound care.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is a minor with mild burns on the forearm. No signs of shock. Triage level 3. Refer to St. Michael's Rehabilitation Center for burn care.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is alert and oriented with a history of syncope. No acute symptoms. Triage level 3. Refer to St. Anne's Hospital for cardiology review.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is alert but with altered mental status. No focal neurological deficits. Triage level 3. Refer to St. Joseph's Rehabilitation Center for neurological follow-up.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in active distress with a possible internal bleed. No signs of shock. Triage level 1. Refer to St. Anne's Hospital for urgent imaging and evaluation.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in active distress with a possible overdose. No vital sign instability. Triage level 2. Refer to St. John's Hospital for substance abuse assessment.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in active distress with severe abdominal pain. No obvious trauma. Triage level 2. Refer to St. John's Hospital for radiographic evaluation.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in moderate distress with a suspected ankle sprain. No joint instability. Triage level 2. Refer to St. Mary's Hospital for physical therapy consultation.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in moderate distress with a suspected concussion. No focal neurological deficits. Triage level 2. Refer to St. Joseph's Hospital for neurology follow-up.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in moderate distress with a suspected fracture of the left wrist. No deformity noted. Triage level 2. Refer to St. Elizabeth's Hospital for orthopedic assessment.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in moderate distress with chest pain. No signs of respiratory distress. Triage level 3. Refer to St. Philip's Rehabilitation Center for cardiac assessment.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in severe distress with shortness of breath and tachypnea. No signs of respiratory distress. Triage level 1. Refer to St. Peter's Hospital for immediate pulmonary assessment.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in stable condition with a history of asthma. No acute symptoms. Triage level 3. Refer to St. Elizabeth's Hospital for respiratory monitoring.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in stable condition with a history of hypertension. No acute symptoms. Triage level 3. Refer to St. Peter's Hospital for cardiology monitoring.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is in stable condition with mild dehydration. No acute symptoms. Triage level 3. Refer to St. Augustine's Rehabilitation Center for hydration and monitoring.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 10 mL of normal saline IV for hypovolemia. Results show a BUN of 15 mg/dL and creatinine of 1.0 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 10 mL of normal saline IV for hypovolemia. Results show a BUN of 15 mg/dL and creatinine of 1.3 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 10 mL of normal saline IV for hypovolemia. Results show a BUN of 16 mg/dL and creatinine of 1.0 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 10 mL of normal saline IV for hypovolemia. Results show a BUN of 16 mg/dL and creatinine of 1.2 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 10 mL of normal saline IV for hypovolemia. Results show a BUN of 17 mg/dL and creatinine of 1.0 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 10 mL of normal saline IV for hypovolemia. Results show a BUN of 17 mg/dL and creatinine of 1.1 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 10 mL of normal saline IV for hypovolemia. Results show a BUN of 18 mg/dL and creatinine of 1.2 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 15 mL of normal saline IV for hypovolemia. Results show a BUN of 16 mg/dL and creatinine of 1.0 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 15 mL of normal saline IV for hypovolemia. Results show a BUN of 16 mg/dL and creatinine of 1.3 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 15 mL of normal saline IV for hypovolemia. Results show a BUN of 17 mg/dL and creatinine of 1.1 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 15 mL of normal saline IV for hypovolemia. Results show a BUN of 18 mg/dL and creatinine of 1.1 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 15 mL of normal saline IV for hypovolemia. Results show a BUN of 18 mg/dL and creatinine of 1.2 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 15 mL of normal saline IV for hypovolemia. Results show a BUN of 18 mg/dL and creatinine of 1.3 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 20 mL of normal saline IV for hypovolemia. Results show a BUN of 14 mg/dL and creatinine of 1.1 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 20 mL of normal saline IV for hypovolemia. Results show a BUN of 14 mg/dL and creatinine of 1.2 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 20 mL of normal saline IV for hypovolemia. Results show a BUN of 14 mg/dL and creatinine of 1.3 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 20 mL of normal saline IV for hypovolemia. Results show a BUN of 15 mg/dL and creatinine of 1.2 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 20 mL of normal saline IV for hypovolemia. Results show a BUN of 16 mg/dL and creatinine of 1.2 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is ordered to receive 20 mL of normal saline IV for hypovolemia. Results show a BUN of 17 mg/dL and creatinine of 1.1 mg/dL.",
+   "name": "none"
+  },
+  {
+   "text": "Patient is unstable with hypotension and tachycardia. No signs of shock. Triage level 2. Refer to St. James Hospital for urgent cardiac monitoring.",
+   "name": "none"
+  },
+  {
+   "text": "Patient presents with a high fever and malaise. History of chronic renal disease. Insured through Blue Cross Blue Shield. No immediate life-threatening condition. Triage level: 2.",
+   "name": "none"
+  },
+  {
+   "text": "Patient presents with acute abdominal pain; vital signs stable, no signs of distress; triaged to medium priority.",
+   "name": "none"
+  },
+  {
+   "text": "Patient presents with severe head trauma. Glasgow score 12. Triage level 1. Immediate transport to St. Augustine Hospital for neurosurgical evaluation.",
+   "name": "none"
+  },
+  {
+   "text": "Patient shows signs of hypotension; blood pressure 85/55 mmHg; no immediate tests or operations required.",
+   "name": "none"
+  },
+  {
+   "text": "Patient shows signs of mild anxiety; no tests or operations required at this time.",
+   "name": "none"
+  },
+  {
+   "text": "Patient shows signs of mild dehydration; no tests or operations required at this time.",
+   "name": "none"
+  },
+  {
+   "text": "Patient shows signs of respiratory distress; oxygen saturation 88% on 2L NC; no immediate tests or operations required.",
+   "name": "none"
+  },
+  {
+   "text": "Patient was brought in by ambulance after a fall at home. No immediate life threats identified. Triage level 2. Refer to St. Mary's Hospital for further evaluation.",
+   "name": "none"
+  },
+  {
+   "text": "Patient with suspected appendicitis; signs of peritoneal irritation present; surgery not indicated at this time.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's brother arrives.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's brother calls.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's father calls in.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's father in care.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's father in hospital.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's mother calls.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's mother in room.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's sister in room.",
+   "name": "none"
+  },
+  {
+   "text": "Patient's sister visits.",
+   "name": "none"
+  },
+  {
+   "text": "Phoenix patient with Cigna speaks Spanish.",
+   "name": "none"
+  },
+  {
+   "text": "Please check that [NAME] has given permission for the anesthesiologist’s involvement.",
+   "name": "first name"
+  },
+  {
+   "text": "Please check that [NAME] has signed the form regarding the group therapy session.",
+   "name": "first name"
+  },
+  {
+   "text": "Please complete the consent form for [NAME] before the first appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "Please confirm that [NAME] has completed the necessary forms before the visit.",
+   "name": "first name"
+  },
+  {
+   "text": "Please confirm that [NAME] has signed the consent form for the radiology study.",
+   "name": "first name"
+  },
+  {
+   "text": "Please ensure [NAME] has received the information about the appointment time.",
+   "name": "first name"
+  },
+  {
+   "text": "Please ensure [NAME] has signed the authorization form for the school-related appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "Please let [NAME] know that the insurance authorization has been submitted,",
+   "name": "full name"
+  },
+  {
+   "text": "Portland patient covered by Aetna speaks Chinese.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center B serves 500 patients monthly.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center D offers physical therapy.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center F has 24/7 emergency care.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center H offers speech therapy.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center J has a swimming pool.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center L offers occupational therapy.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center N has a physio department.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center P has a hydrotherapy suite.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center R offers group counseling.",
+   "name": "none"
+  },
+  {
+   "text": "Rehab Center T has a rehab coach.",
+   "name": "none"
+  },
+  {
+   "text": "Salt Lake City patient insured by HealthNet speaks French.",
+   "name": "none"
+  },
+  {
+   "text": "San Diego patient covered by Aetna speaks Chinese.",
+   "name": "none"
+  },
+  {
+   "text": "San Francisco patient covered by Kaiser speaks Chinese.",
+   "name": "none"
+  },
+  {
+   "text": "Seattle patient covered by Aetna speaks Spanish.",
+   "name": "none"
+  },
+  {
+   "text": "Speech therapist assesses [NAME]’s voice.",
+   "name": "first name"
+  },
+  {
+   "text": "Speech therapist evaluates [NAME]’s speech.",
+   "name": "first name"
+  },
+  {
+   "text": "Speech therapist guides [NAME] on speaking.",
+   "name": "first name"
+  },
+  {
+   "text": "Speech therapist helps [NAME] with speech.",
+   "name": "first name"
+  },
+  {
+   "text": "Speech therapist improves [NAME]’s clarity.",
+   "name": "first name"
+  },
+  {
+   "text": "Speech therapist supports [NAME]’s speech.",
+   "name": "first name"
+  },
+  {
+   "text": "Speech therapist works with [NAME] on swallowing.",
+   "name": "first name"
+  },
+  {
+   "text": "Staff moved patient to room 3.",
+   "name": "none"
+  },
+  {
+   "text": "Staff prepares for exam.",
+   "name": "none"
+  },
+  {
+   "text": "Staff updates chart.",
+   "name": "none"
+  },
+  {
+   "text": "The anesthesiologist advised [NAME] to avoid certain medications prior to the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "The anesthesiologist assessed [NAME] for potential complications during the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "The anesthesiologist confirmed [NAME] is stable for the upcoming surgical intervention.",
+   "name": "last name"
+  },
+  {
+   "text": "The anesthesiologist ensured [NAME] was properly prepared for the upcoming anesthesia.",
+   "name": "last name"
+  },
+  {
+   "text": "The anesthesiologist evaluated [NAME]’s vital signs and deemed them within acceptable limits.",
+   "name": "last name"
+  },
+  {
+   "text": "The anesthesiologist provided preoperative instructions for [NAME] based on the latest assessment.",
+   "name": "last name"
+  },
+  {
+   "text": "The anesthesiologist recommended a change in anesthetic protocol for [NAME]’s procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "The appointment for [NAME] was rescheduled due to a conflict in the original time slot.",
+   "name": "first name"
+  },
+  {
+   "text": "The appointment was rescheduled due to a conflict with the parent’s availability for [NAME].",
+   "name": "first name"
+  },
+  {
+   "text": "The chart indicated that [NAME] had been experiencing anxiety during team projects.",
+   "name": "full name"
+  },
+  {
+   "text": "The chart indicates that [NAME] had a rash and was concerned about their sister's recent trip to the beach,",
+   "name": "full name"
+  },
+  {
+   "text": "The chart shows that [NAME] had a rash and was worried about their cousin's reaction to the same medication,",
+   "name": "full name"
+  },
+  {
+   "text": "The chart shows that [NAME] had a sore throat and was worried about their parent's recent anxiety.",
+   "name": "full name"
+  },
+  {
+   "text": "The clinic has requested that [NAME] complete the health history form prior to the visit.",
+   "name": "first name"
+  },
+  {
+   "text": "The clinic provided [NAME] with a referral to the hospital for a more detailed evaluation and diagnostic testing.",
+   "name": "last name"
+  },
+  {
+   "text": "The clinic requested a parent’s approval before [NAME] could be referred to the specialist.",
+   "name": "first name"
+  },
+  {
+   "text": "The clinic requires a parent’s signature on the consent form before [NAME] can proceed with the exam.",
+   "name": "first name"
+  },
+  {
+   "text": "The clinic requires that [NAME] submit the new patient form before the appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "The clinic sent [NAME] to the hospital for a consultation and to receive the prescribed medication for treatment.",
+   "name": "last name"
+  },
+  {
+   "text": "The clinic will send the form to [NAME] for signature before the appointment date.",
+   "name": "first name"
+  },
+  {
+   "text": "The coach [NAME] provided a detailed report on the player's performance to the medical team following the game.",
+   "name": "full name"
+  },
+  {
+   "text": "The coach [NAME] requested to see the patient's chart before the session due to his recent concerns about the athlete's condition.",
+   "name": "full name"
+  },
+  {
+   "text": "The coach [NAME] said the patient was playing alone during practice.",
+   "name": "last name"
+  },
+  {
+   "text": "The coach [NAME] was given a list of medications to distribute to the players before the next practice session.",
+   "name": "full name"
+  },
+  {
+   "text": "The coach [NAME] was given a new set of guidelines to follow regarding the players' recovery from the injury.",
+   "name": "full name"
+  },
+  {
+   "text": "The coach [NAME] was informed of the athlete's dietary restrictions and needed to adjust the training plan accordingly.",
+   "name": "full name"
+  },
+  {
+   "text": "The coach [NAME] was informed that the team's game schedule had been changed due to the unexpected injury of a key player.",
+   "name": "full name"
+  },
+  {
+   "text": "The coach [NAME] was informed that the team's physical therapy sessions would be postponed due to the weather conditions.",
+   "name": "full name"
+  },
+  {
+   "text": "The coach has provided consent for [NAME] to attend the outdoor activity session.",
+   "name": "first name"
+  },
+  {
+   "text": "The coach has requested that [NAME] sign the liability waiver form in advance.",
+   "name": "first name"
+  },
+  {
+   "text": "The coach will be present for [NAME]'s appointment to provide support and guidance.",
+   "name": "first name"
+  },
+  {
+   "text": "The coach will be responsible for overseeing [NAME]'s progress during the session.",
+   "name": "first name"
+  },
+  {
+   "text": "The dietitian advised [NAME] to follow a low-sodium diet to manage blood pressure effectively.",
+   "name": "full name"
+  },
+  {
+   "text": "The dietitian and [NAME] discussed the importance of hydration in maintaining overall health and energy levels.",
+   "name": "full name"
+  },
+  {
+   "text": "The dietitian and the hospital collaborated to create a meal plan for [NAME] following the results of the recent diagnostic test.",
+   "name": "last name"
+  },
+  {
+   "text": "The dietitian collaborated with [NAME] to create a balanced meal plan that meets all nutritional needs.",
+   "name": "full name"
+  },
+  {
+   "text": "The dietitian monitored [NAME]’s progress on the prescribed diet and made necessary modifications.",
+   "name": "full name"
+  },
+  {
+   "text": "The dietitian provided guidance to [NAME] at the hospital regarding the new medication and its potential effects on dietary needs.",
+   "name": "last name"
+  },
+  {
+   "text": "The dietitian recommended a low-sodium diet for [NAME] after the hospital ordered a renal function test.",
+   "name": "last name"
+  },
+  {
+   "text": "The dietitian reviewed [NAME]’s meal plan and recommended adjustments for better nutrient absorption.",
+   "name": "full name"
+  },
+  {
+   "text": "The dietitian worked with [NAME] to adjust the meal plan following the hospital's recommendation for a specific dietary test.",
+   "name": "last name"
+  },
+  {
+   "text": "The doctor asked the patient to call their relative and share the information about the next steps in the treatment plan,",
+   "name": "none"
+  },
+  {
+   "text": "The doctor asked the patient to call their relative and share the information about the upcoming procedure,",
+   "name": "none"
+  },
+  {
+   "text": "The doctor instructed the patient to call their relative and provide them with the details of the upcoming surgery,",
+   "name": "none"
+  },
+  {
+   "text": "The doctor instructed the patient to keep the family members away from the treatment area to prevent any potential contamination,",
+   "name": "none"
+  },
+  {
+   "text": "The doctor requested that the patient's cousin be kept away from the treatment area to prevent any possible cross-contamination",
+   "name": "none"
+  },
+  {
+   "text": "The doctor requested that the patient's relative be notified of the test results as soon as they were available,",
+   "name": "none"
+  },
+  {
+   "text": "The employer provided the contact information for [NAME] to complete the registration.",
+   "name": "first name"
+  },
+  {
+   "text": "The employer’s HR department provided the forms to [NAME] for review.",
+   "name": "first name"
+  },
+  {
+   "text": "The employer’s guidelines require that [NAME] complete the pre-visit form.",
+   "name": "first name"
+  },
+  {
+   "text": "The hospital arranged for an interpreter to assist [NAME] with the chemotherapy information during treatment.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital ordered a specific test for [NAME], and the speech therapist was consulted to assess any speech-related complications from the drug.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital prescribed a drug for [NAME], and the speech therapist evaluated the impact on the patient's ability to communicate effectively.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital prescribed a new medication for [NAME], and the dietitian provided dietary guidance to support the treatment plan.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital recommended that [NAME] be admitted for further treatment and that the drug be administered in the clinic.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital referred [NAME] for a specialist consultation after the initial diagnosis and treatment plan.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital referred [NAME] to the speech therapist after the drug caused temporary swallowing difficulties during the test.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital requested an interpreter to help [NAME] understand the results of the genetic test during the visit.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital requested the interpreter to assist in explaining the results of the MRI scan to [NAME].",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital required an interpreter to translate the consent form for [NAME]'s hospital procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital used an interpreter to explain the risks of the surgery to [NAME] during the visit.",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital used an interpreter to explain the side effects of the prescribed antibiotic to [NAME].",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital used an interpreter to explain the side effects of the prescribed medication to [NAME].",
+   "name": "last name"
+  },
+  {
+   "text": "The hospital’s lab reported that [NAME] needed additional testing to confirm the initial findings and determine the next step.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter assisted [NAME] in understanding the procedure for the diagnostic test at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter assisted in communicating the test results to [NAME] during the follow-up visit.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter assisted in translating the notes from the patient’s past visit to [NAME].",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter clarified that [NAME] is in a high-risk category and has a history of cardiovascular issues.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter clarified that [NAME] is not a resident of this state and has no insurance coverage.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter clarified the instructions for [NAME] regarding their prescribed medication.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter clarified the medication instructions for [NAME] during the outpatient visit.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter confirmed that [NAME] is experiencing severe chest pain and is unable to speak English without assistance.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter confirmed that [NAME] is in a severe state of dehydration and is not aware of the symptoms.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter confirmed that [NAME] is in distress and is unable to provide a full medical history.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter confirmed that [NAME] is not aware of the symptoms and is in a state of denial about their health.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter ensured that [NAME] fully understood the procedure before the test.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter explained the procedure to [NAME] in detail during the pre-operative visit.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter explained the treatment plan to [NAME] during the initial consultation.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter facilitated communication during the hospital admission process for [NAME].",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter facilitated communication during the hospital visit for [NAME]'s new medication instructions.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter facilitated the communication between [NAME] and the physician.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter helped [NAME] understand the procedure involved in the scheduled surgery.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter helped [NAME] understand the referral instructions during the hospital admission.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter helped [NAME] understand the results of the blood test during the hospital visit.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter helped [NAME] understand the results of their latest test.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter helped explain the side effects of the new medication to [NAME].",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter indicated that [NAME] is in pain and is unable to describe the location of the discomfort.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter indicated that [NAME] is not aware of the symptoms and is unsure of the date of the last episode.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter noted that [NAME] is refusing further evaluation and is in denial about the symptoms.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter reported that [NAME] is allergic to penicillin and has a history of asthma.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter reported that [NAME] is in a diabetic crisis and has not been eating for 24 hours.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter reported that [NAME] is not aware of the medications being administered and is confused about the treatment plan.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter stated that [NAME] is in a state of shock and is not responding to questions about their condition.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter stated that [NAME] is in pain and has a temperature of 102.4°F.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter stated that [NAME] is not a patient of this clinic and has no prior medical records.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter translated the consent form for [NAME] during the pre-op interview.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter translated the consent form for [NAME] to ensure understanding.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter translated the diagnosis summary for [NAME] during the specialist consultation.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter translated the discharge instructions for [NAME] during the outpatient visit.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter translated the medical history for [NAME] during the intake process.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter translated the medical record for [NAME] during the transfer to another facility.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter was available to interpret the patient's questions for [NAME] during the appointment.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter was needed to explain the test results to [NAME] during the follow-up call.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter was needed to translate the information about the new drug for [NAME] at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter was needed to translate the instructions for the new prescription during [NAME]'s hospital stay.",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter was present during the hospital visit to explain the new medication to [NAME].",
+   "name": "last name"
+  },
+  {
+   "text": "The interpreter was present when [NAME] signed the release form for the emergency room visit.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter was required to be present for the appointment involving [NAME].",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter was required to interpret the patient's concerns for [NAME] during the appointment.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter was used to communicate with [NAME] during the emergency room visit.",
+   "name": "full name"
+  },
+  {
+   "text": "The interpreter was used to translate the medical records for [NAME] during the transfer process.",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord asked [NAME] to sign the new lease agreement before it expires,",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord called [NAME] at 9 AM to confirm the rent payment was received,",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord gave [NAME] a form to sign as part of the rental agreement process.",
+   "name": "first name"
+  },
+  {
+   "text": "The landlord gave [NAME] a list of the required repairs for the unit,",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord informed [NAME] about the necessary forms before the move-in date.",
+   "name": "first name"
+  },
+  {
+   "text": "The landlord informed [NAME] that the rental unit was going to be rented to someone else.",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord informed [NAME] that the security deposit was due by the end of the month,",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord instructed [NAME] to contact a hospital for a follow-up on a drug that was previously prescribed for a sleep disorder.",
+   "name": "last name"
+  },
+  {
+   "text": "The landlord provided [NAME] with a consent form for the rental agreement.",
+   "name": "first name"
+  },
+  {
+   "text": "The landlord provided [NAME] with a copy of the lease agreement for review,",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord provided [NAME] with a form to confirm the rental deposit amount.",
+   "name": "first name"
+  },
+  {
+   "text": "The landlord provided [NAME] with a list of medications to avoid, citing a recent test showing a potential allergy to a common drug.",
+   "name": "last name"
+  },
+  {
+   "text": "The landlord provided [NAME] with a list of medications to avoid, citing a recent test showing a potential conflict with a prescribed drug.",
+   "name": "last name"
+  },
+  {
+   "text": "The landlord requested [NAME] to complete the tenant form before the first month.",
+   "name": "first name"
+  },
+  {
+   "text": "The landlord requested that [NAME] complete a TB test before moving into the unit due to the presence of a recent occupant with a respiratory condition.",
+   "name": "last name"
+  },
+  {
+   "text": "The landlord requested that [NAME] complete a drug test at a hospital as part of a new lease agreement involving a rental property with a history of substance use.",
+   "name": "last name"
+  },
+  {
+   "text": "The landlord requested that [NAME] undergo a drug screening at a hospital to ensure compliance with the lease terms.",
+   "name": "last name"
+  },
+  {
+   "text": "The landlord sent [NAME] a reminder about the upcoming utility bill payment,",
+   "name": "full name"
+  },
+  {
+   "text": "The landlord told [NAME] that the tenant was going to be moved out by next month,",
+   "name": "full name"
+  },
+  {
+   "text": "The nurse mentioned that [NAME] had a fever and was concerned about their sister's recent illness,",
+   "name": "full name"
+  },
+  {
+   "text": "The nurse noted that [NAME] had a history of hypertension and required ongoing monitoring at the clinic.",
+   "name": "last name"
+  },
+  {
+   "text": "The nurse noted that the patient's aunt was in the room during the appointment and was observed to be in a good condition,",
+   "name": "none"
+  },
+  {
+   "text": "The nurse noted that the patient's cousin was in the room during the visit and was observed to be anxious about the diagnosis,",
+   "name": "none"
+  },
+  {
+   "text": "The nurse noted that the patient's father was present during the appointment and provided some information about the patient's medical history,",
+   "name": "none"
+  },
+  {
+   "text": "The parent indicated that [NAME] has been showing increased anxiety since the onset of the illness.",
+   "name": "full name"
+  },
+  {
+   "text": "The parent mentioned that [NAME] has been showing signs of depression since the diagnosis was made.",
+   "name": "full name"
+  },
+  {
+   "text": "The parent provided consent for [NAME] to receive the vaccine during the scheduled appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "The parent reported that [NAME] has been having difficulty sleeping at night.",
+   "name": "full name"
+  },
+  {
+   "text": "The parent was given instructions on how to prepare [NAME] for the upcoming appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "The parent was informed of the risks associated with the procedure for [NAME] and signed the agreement.",
+   "name": "first name"
+  },
+  {
+   "text": "The parent was required to complete the consent form for [NAME] before the procedure could begin.",
+   "name": "first name"
+  },
+  {
+   "text": "The parent was responsible for confirming [NAME]’s identity and providing the required documentation.",
+   "name": "first name"
+  },
+  {
+   "text": "The patient [NAME] described a sudden onset of right-sided abdominal pain following a heavy meal,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient [NAME] mentioned a recent change in bowel habits without any known cause,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient [NAME] provided a detailed account of symptoms that started after exposure to a new medication,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient [NAME] reported persistent lower back pain that began two weeks ago and has gradually worsened,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient [NAME] signed the consent form for the upcoming procedure.",
+   "name": "first name"
+  },
+  {
+   "text": "The patient [NAME] was admitted for dehydration after a prolonged vomiting episode,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient [NAME] was admitted for suspected sepsis after a recent urinary tract infection,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient [NAME] was seen for a follow-up appointment regarding a previously diagnosed skin condition,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient [NAME] was seen for a routine check-up to monitor chronic kidney disease progression.",
+   "name": "full name"
+  },
+  {
+   "text": "The patient called [NAME] about the missed appointment and asked for a rescheduling,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient described a decrease in energy levels since working with [NAME].",
+   "name": "full name"
+  },
+  {
+   "text": "The patient described a mild abdominal discomfort with a location in the upper quadrant and a severity of 3 on the scale with no associated nausea or vomiting.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a mild dysphagia with a duration of 1 week and a description of difficulty swallowing without associated odynophagia or pain.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a mild fatigue with a duration of 3 days and a description of general weakness without associated anemia or weight loss.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a mild lower extremity swelling with a location in the ankle and a duration of 1 day with no associated redness or warmth.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a mild tingling sensation with a location in the fingers and a duration of 1 day with no associated numbness or weakness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a mild urinary frequency with a frequency of 5 times per day and a description of increased urination without associated pain or burning.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a persistent cough with a frequency of 3 times per hour and a color of clear mucus without associated fever or wheezing.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a persistent cough with clear mucus that has not improved with over-the-counter remedies.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a recent change in appetite, with a noticeable decrease in food intake over the past few days.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a recent conflict with [NAME] regarding group assignments.",
+   "name": "full name"
+  },
+  {
+   "text": "The patient described a recent decrease in energy levels, which has not been attributed to any specific cause during the evaluation.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a recent increase in back pain, which has been localized to the lower region and has not improved with rest or over-the-counter pain relievers.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described a recent increase in dizziness, particularly upon standing, which has not responded to previous interventions.",
+   "name": "none"
+  },
+  {
+   "text": "The patient described that [NAME] had a rash and was trying to stay away from their sibling's activities,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient exhibits a grade 2 lumbar scoliosis with a positive Adams sign, and a mild lower back pain with no signs of spinal cord compression.",
+   "name": "none"
+  },
+  {
+   "text": "The patient exhibits a grade 2 renal calculus with a positive Rovsing sign, and a mild pyuria with no signs of urinary tract infection.",
+   "name": "none"
+  },
+  {
+   "text": "The patient exhibits a grade 3 facial bruising with a positive Hertzel sign, and a mild trauma history with no signs of intracranial bleeding or fracture.",
+   "name": "none"
+  },
+  {
+   "text": "The patient exhibits a grade 3 facial fracture with a positive Bell sign, and a mild cerebrospinal fluid leak with no signs of meningitis.",
+   "name": "none"
+  },
+  {
+   "text": "The patient exhibits a mild bilateral conjunctivitis, with no significant visual acuity changes. No treatment is indicated at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient exhibits a positive Allen test with a grade 1 renal dysplasia and a mild hematuria, with no signs of renal failure or obstruction.",
+   "name": "none"
+  },
+  {
+   "text": "The patient failed to adhere to the prescribed diabetes medication and required additional monitoring.",
+   "name": "none"
+  },
+  {
+   "text": "The patient failed to follow up on the prescribed psychiatric medication and has not been assessed in over a month.",
+   "name": "none"
+  },
+  {
+   "text": "The patient failed to respond to the prescribed antibiotic after three days of treatment.",
+   "name": "none"
+  },
+  {
+   "text": "The patient failed to respond to the prescribed antiviral medication and has been referred for alternative treatment options.",
+   "name": "none"
+  },
+  {
+   "text": "The patient failed to respond to the started antibiotic regimen for a suspected urinary tract infection.",
+   "name": "none"
+  },
+  {
+   "text": "The patient failed to tolerate the prescribed antidiabetic medication and has been switched to an alternative formulation.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 1 cataract with a positive Hess sign, and a mild visual acuity decline with no signs of retinal detachment.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 1 renal cyst with a positive Blumberger sign, and a mild flank pain with no signs of hydronephrosis or infection.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 1 thyroid nodule with a positive Burchard sign, and a mild neck tenderness with no signs of malignancy or compression.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 1 umbilical hernia with a positive Murphy sign, and a mild abdominal tenderness with no signs of acute appendicitis.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 2 carpal tunnel syndrome with a positive Tinel sign, and a mild lower extremity paresthesia with no signs of nerve damage.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 2 intercostal neuralgia with a positive Romberg sign, and a mild dyspnea with no signs of pleuritic pain.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 2 uterine fibroid with a positive Hegar sign, and a mild pelvic pressure with no signs of endometrial thickening or bleeding.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 3 lumbar spondylolisthesis with a positive Brudzinski sign, and a mild myalgia with no signs of spinal instability.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 3 rectal prolapse with a positive Prolapsed sign, and a mild rectal bleeding with no signs of infection or malignancy.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade 3 tibial fracture with a positive Hertzel sign, and a minor skin laceration on the forearm with no signs of infection.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a grade II breast lump, with no palpable lymphadenopathy. Further imaging is recommended for evaluation.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a history of hypertension and is currently managed by the Blue Cross insurance plan. Recent blood pressure readings show a slight increase, prompting further monitoring.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild grade I knee effusion, with no significant locking or instability. No treatment is indicated at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild grade I scoliosis, with no associated neurological symptoms. No intervention is indicated at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild grade II cervical spondylosis, with no significant neurological symptoms. No treatment is indicated at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild grade II lower back pain, with no significant radiating symptoms. No immediate intervention is indicated.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild to moderate grade I elbow dislocation, with no significant nerve involvement. No immediate intervention is needed.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild to moderate grade II carpal tunnel syndrome, with tingling in the median nerve distribution. Conservative management is advised.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild to moderate grade II tibial fracture, with minimal displacement. A cast is applied for immobilization.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a mild to moderate grade II wrist sprain, with mild swelling and pain. A splint is applied for immobilization.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has a moderate grade III ankle sprain, with mild swelling and pain. A splint is applied for immobilization.",
+   "name": "none"
+  },
+  {
+   "text": "The patient has been assigned to [NAME] for ongoing management of their condition.",
+   "name": "full name"
+  },
+  {
+   "text": "The patient has been referred to [NAME] for a specialist consultation,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient indicated that they have been experiencing mild abdominal bloating, which has been persistent for the past few days.",
+   "name": "none"
+  },
+  {
+   "text": "The patient indicated that they have been experiencing mild anxiety symptoms, including occasional palpitations and difficulty concentrating.",
+   "name": "none"
+  },
+  {
+   "text": "The patient indicated that they have not been feeling well since the onset of a mild upper respiratory infection two weeks ago.",
+   "name": "none"
+  },
+  {
+   "text": "The patient indicated that they have not been sleeping well, with frequent awakenings during the night due to restlessness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a 29-year-old female with no known family history of autoimmune diseases.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a 32-year-old male with no known relatives with a history of heart disease.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a 45-year-old female with no known relatives with a history of chronic respiratory conditions.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a 58-year-old male with no known family history of gastrointestinal disorders.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a 63-year-old male with no known relatives with a history of diabetes mellitus.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a resident of Miami and has been experiencing intermittent joint pain. The pain is not severe, but the patient is concerned about its progression.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a resident of New York City and has been experiencing fatigue for the past two weeks. No specific cause has been identified, and a complete workup is recommended.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a resident of San Francisco and has a history of asthma. They are currently using a rescue inhaler and are concerned about increased symptoms during the cold season.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a resident of Seattle and has been experiencing occasional headaches. The headaches are not severe, but the patient is concerned about their frequency.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is a single adult with no known family history of mental health disorders.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is accompanied by a relative who is concerned about the patient's recent confusion and memory loss.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is accompanied by a relative who is concerned about the patient's recent fatigue and mild confusion.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is accompanied by a relative who is concerned about the patient's recent weight loss and fatigue.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is accompanied by a relative who is concerned about the patient's sudden onset of nausea and vomiting.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is covered by a private insurance carrier and has a history of chronic urticaria. They are concerned about recent flare-ups and are seeking further clarification.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is covered by a regional insurance plan and has a history of chronic back pain. They are seeking a non-pharmacological approach for pain management.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is covered by a regional insurance plan and has a history of chronic sinusitis. They are concerned about persistent nasal congestion and are seeking further treatment options.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is covered by a state-funded insurance plan and has a history of chronic back pain. They are seeking a non-pharmacological approach for pain management.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is from Atlanta, Georgia, and is currently under the care of a provider in Boston, Massachusetts, with an insurance plan from Cigna, and their primary language is Chinese.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is from Boston and has been experiencing occasional nausea. No specific cause has been identified, and further evaluation is needed.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is from Chicago and has been experiencing intermittent abdominal pain. The pain is not severe, but the patient is concerned about its recurrence.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is from Chicago, Illinois, and is currently under the care of a provider in Philadelphia, Pennsylvania, with an insurance plan from Kaiser Permanente, and their primary language is Spanish.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is from Los Angeles and has been experiencing intermittent abdominal pain. The pain is not severe, but the patient is concerned about its recurrence.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is from New York City and is currently living in Boston, Massachusetts, with an insurance plan from Blue Cross, and their primary language is Korean.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is from New York City and is currently under the care of a provider in Boston, Massachusetts, with an insurance plan from Aetna, and their primary language is Mandarin.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is insured through a local provider and has a history of anxiety. They are seeking help with stress management and are open to cognitive behavioral therapy.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is insured through a local provider and has a history of chronic sinusitis. They are concerned about persistent nasal congestion and are seeking further treatment options.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is insured through a private carrier and has a history of diabetes. They are concerned about recent changes in energy levels and are seeking further clarification.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is insured through a state-managed plan and has a history of chronic obstructive pulmonary disease. They are seeking a review of current medication and treatment plans.",
+   "name": "none"
+  },
+  {
+   "text": "The patient is scheduled to see [NAME] tomorrow for a check-up,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient mentioned a history of chronic hypertension, which has been well-controlled with previous medication.",
+   "name": "none"
+  },
+  {
+   "text": "The patient mentioned a recent change in bowel habits, including frequent loose stools without any obvious cause.",
+   "name": "none"
+  },
+  {
+   "text": "The patient mentioned that [NAME] had a fever and was trying to avoid their parent's recent work stress,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient mentioned that [NAME] had been feeling overwhelmed with responsibilities.",
+   "name": "full name"
+  },
+  {
+   "text": "The patient mentioned that [NAME] was the one who recommended this treatment,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient mentioned that [NAME] was unavailable during the previous visit,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient mentioned that they have been experiencing mild headaches that have been worsening in intensity over the past week.",
+   "name": "none"
+  },
+  {
+   "text": "The patient mentioned that they have been experiencing mild skin rashes, which have not been accompanied by any known allergic reaction or medication use.",
+   "name": "none"
+  },
+  {
+   "text": "The patient mentioned that they have not been feeling well since the onset of a mild viral illness two weeks ago, which has not resolved completely.",
+   "name": "none"
+  },
+  {
+   "text": "The patient met with [NAME] to discuss the results of the blood test and the need for continued care at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient met with [NAME] to discuss the side effects of the medication and the importance of follow-up at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient noted a decrease in energy level with a description of fatigue and a duration of 3 days without any known cause or associated symptoms.",
+   "name": "none"
+  },
+  {
+   "text": "The patient noted a mild dizziness with a duration of 1 hour and a description of lightheadedness without associated syncope or hypotension.",
+   "name": "none"
+  },
+  {
+   "text": "The patient noted a slight decrease in appetite with a duration of 2 days and a description of reduced food intake without associated nausea or vomiting.",
+   "name": "none"
+  },
+  {
+   "text": "The patient noted a slight decrease in bowel movement frequency with a description of 1 movement per day and a duration of 2 weeks without associated cramping or pain.",
+   "name": "none"
+  },
+  {
+   "text": "The patient noted a slight decrease in urine output with a description of 500 ml per day and a duration of 2 days without associated dehydration or pain.",
+   "name": "none"
+  },
+  {
+   "text": "The patient noted a slight increase in sleep duration with a description of 8 hours per night and a duration of 1 week without associated insomnia or restlessness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient noted that their symptoms have worsened since the last visit, with increased fatigue and occasional nausea.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a grade 1 cervical spondylosis and a positive Hoffman sign, with no signs of radiculopathy or myelopathy.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a grade 1 inguinal hernia and a positive McBurney sign, with no signs of incarceration or bowel obstruction.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a grade 2 femoral neck fracture with a positive Neer sign, and a mild hip dislocation with no signs of avascular necrosis.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a grade 2 patellar subluxation and a positive Lachman sign, with no signs of meniscal tear or ligament instability.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a mild conjunctivitis and a grade 2 scrotal varicocele, with no signs of infection or abnormality in the external exam.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a mild fever and a nonproductive cough. No specific treatment is recommended at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a mild grade I facial asymmetry, with no functional impact. No treatment is recommended at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a mild grade I thoracic scoliosis, with no associated pain or functional limitation. No intervention is recommended.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a mild grade II shoulder subluxation, with no associated pain or functional limitation. Observation is recommended.",
+   "name": "none"
+  },
+  {
+   "text": "The patient presents with a mild to moderate grade I hip dysplasia, with no significant pain or functional limitation. Observation is recommended.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild discomfort in the right upper quadrant, with no specific location identified. The chief concern is likely related to gastrointestinal function, though further evaluation is needed.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild headache and dizziness, but no known family history of neurological conditions.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild headache with a location in the frontal region and a severity of 3 on the scale with no associated nausea or dizziness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild joint pain with a location in the knee and a severity of 4 on the scale with no associated swelling or redness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild lower back pain with a location in the lumbar region and a severity of 2 on the scale with no associated radiation or numbness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild neck stiffness with a location in the cervical region and a severity of 3 on the scale with no associated headache or radiating pain.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild pruritus with a location on the forearm and a severity of 2 on the scale with no associated rash or itching episodes.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a mild skin rash with a location on the torso and a severity of 1 on the scale with no associated itching or fever.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported a sudden onset of right-sided abdominal pain with a severity of 8 on the scale and a duration of 2 hours.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported experiencing mild discomfort in the upper abdomen, which has persisted for the past two days.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported feeling fatigued after a recent workout with [NAME].",
+   "name": "full name"
+  },
+  {
+   "text": "The patient reported that [NAME] had a mild sore throat and was feeling unwell today,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient reported that [NAME] has been experiencing persistent fatigue for the past two weeks.",
+   "name": "full name"
+  },
+  {
+   "text": "The patient reported that [NAME] was feeling unwell after working late hours.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient reported that their mother called yesterday and mentioned that she is feeling better after the recent visit with the doctor,",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported that their symptoms have been worsening over the past week, and they are currently living in Seattle, Washington, and are covered by the Blue Cross insurance plan, with their primary language being English.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported that they have been experiencing intermittent pain in the right side of the abdomen, which has not been fully resolved.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported that they have been experiencing low-grade fever and generalized malaise for the past three days.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported that they have been experiencing mild joint pain, particularly in the knees, without any known trigger or history of injury.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reported that they have been experiencing mild tingling in the fingers, which has not been accompanied by any other neurological symptoms.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reports a history of a small, non-tender skin lesion on the forearm. No biopsy is indicated at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reports a history of a small, nonpainful nodule on the back. No further evaluation is needed at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reports a history of a small, nonpainful nodule on the neck. No further evaluation is needed at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient reports a history of a small, nonpainful nodule on the upper arm. No further evaluation is needed at this time.",
+   "name": "none"
+  },
+  {
+   "text": "The patient requested that [NAME] be included in the care plan,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient started a new anticoagulant therapy after a positive response to the previous regimen.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started a new antidepressant regimen after previous medications were ineffective.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started a new antifungal therapy after a positive response to the previous regimen and is being monitored for compliance.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started a new cardiovascular medication following a recent cardiac event and is being monitored for adverse reactions.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started a new immunosuppressant regimen after a recent organ transplant and is being closely monitored for side effects.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started the new antipsychotic medication but failed to tolerate the side effects.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started the new antiviral medication but failed to complete the full course due to side effects.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started the prescribed anticoagulant but failed to adhere to the daily dosing schedule.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started the prescribed anticoagulant but failed to maintain the required INR level.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started the prescribed anticonvulsant but failed to show any improvement in seizure activity.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started the prescribed antifungal treatment but failed to improve symptoms within 72 hours.",
+   "name": "none"
+  },
+  {
+   "text": "The patient started the prescribed antiviral medication but failed to complete the full course.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stated that [NAME] had a stomachache and was trying to stay away from their sibling's food,",
+   "name": "full name"
+  },
+  {
+   "text": "The patient stopped the antihypertensive medication after experiencing frequent dizziness and has been referred for further evaluation.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the cholesterol medication after developing a rash and has since been monitored closely.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the prescribed antibiotic after developing a secondary infection and is now under a different treatment plan.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the prescribed antibiotic after developing a secondary infection.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the prescribed antipsychotic medication after developing severe nausea and has since been referred to a specialist.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the prescribed antipsychotic medication after experiencing severe side effects and is now under a new treatment plan.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the started antidepressant after developing a severe gastrointestinal upset.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the started antidepressant after experiencing severe gastrointestinal side effects.",
+   "name": "none"
+  },
+  {
+   "text": "The patient stopped the started antidiabetic medication after experiencing hypoglycemic episodes.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new anti-inflammatory drug but reported no improvement in symptoms.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new anticoagulant but stopped after experiencing excessive bruising and bleeding.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new anticonvulsant medication but experienced increased seizure frequency and was referred for further assessment.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new antifungal medication but showed no signs of improvement after two weeks.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new antihistamine but stopped after developing a severe allergic reaction.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new antihistamine medication but reported persistent allergic reactions and has since been discontinued.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new antipsychotic medication but stopped due to anxiety and insomnia.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the new blood pressure medication but experienced significant side effects.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the prescribed antihistamine but stopped after developing a rash and itching.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the prescribed antipsychotic but failed to show improvement in symptoms within 48 hours.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the started anticonvulsant but stopped after experiencing frequent headaches and dizziness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the started antihypertensive drug but stopped due to persistent fatigue and weakness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried the started antihypertensive medication but stopped due to persistent dizziness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient tried to start the medication but failed to take it,",
+   "name": "none"
+  },
+  {
+   "text": "The patient was accompanied by [NAME] who provided a history of the symptoms.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was accompanied by [NAME] who stated they were concerned about the patient's behavior.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was accompanied by [NAME] who stated they were concerned about the symptoms.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was brought in by [NAME] after a fall at the school.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was brought in by [NAME] after a fall during a sports event.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was brought in by [NAME] after a minor injury during a game.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was referred by [NAME] from the community center.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was referred by [NAME] from the local park.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was referred by [NAME] from the school counselor.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was referred to St. Michael's Hospital for further evaluation following the recent motor vehicle accident,",
+   "name": "none"
+  },
+  {
+   "text": "The patient was referred to St. Michael’s Hospital for further evaluation following a recent fall at home.",
+   "name": "none"
+  },
+  {
+   "text": "The patient was seen by [NAME] during a check-up before coming to the ED.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was seen by [NAME] during a follow-up visit last week.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was seen by [NAME] during a previous visit for similar symptoms.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was seen by [NAME] during a routine check-up before the current visit.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient was seen by [NAME] for a follow-up on the prescribed medication and requested a blood test for confirmation.",
+   "name": "last name"
+  },
+  {
+   "text": "The patient's aunt was present during the examination and asked the doctor about the patient's recent symptoms,",
+   "name": "none"
+  },
+  {
+   "text": "The patient's father was informed by the doctor that the treatment plan has been adjusted based on the new findings,",
+   "name": "none"
+  },
+  {
+   "text": "The patient's insurance is with UnitedHealth, and they have a history of chronic kidney disease. Lab results are pending for further review.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative described a recent episode of chills and a non-productive cough.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative described a recent episode of syncope and a history of hypertension.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative described a recent fall at home and a possible head injury.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative is present and reports that the patient has been experiencing chest pain and shortness of breath.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative is present and reports that the patient has been experiencing difficulty breathing and a non-productive cough.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative is present and reports that the patient has been experiencing severe headaches and vision changes.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative mentioned that they have been experiencing back pain and lower extremity weakness.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative mentioned that they have been experiencing fatigue and intermittent fever for several days.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative mentioned that they have been experiencing joint pain and stiffness for over a week.",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative was asked to leave the room during the procedure to ensure the patient's privacy,",
+   "name": "none"
+  },
+  {
+   "text": "The patient's relative was informed by the staff that the appointment was moved to a different time due to a scheduling conflict,",
+   "name": "none"
+  },
+  {
+   "text": "The patient's uncle was informed by the staff that the appointment was rescheduled due to the doctor's availability,",
+   "name": "none"
+  },
+  {
+   "text": "The physician ordered that [NAME] receive the prescribed drug and schedule a follow-up at the clinic and hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "The physician recommended that [NAME] undergo a CT scan to assess the condition and determine the next steps.",
+   "name": "last name"
+  },
+  {
+   "text": "The provider advised [NAME] to seek additional resources for stress management.",
+   "name": "full name"
+  },
+  {
+   "text": "The provider indicated that [NAME] had a headache and was concerned about their parent's recent stress,",
+   "name": "full name"
+  },
+  {
+   "text": "The provider noted that the patient has a history of diabetes and is currently residing in Philadelphia, Pennsylvania, with an insurance plan from UnitedHealthcare, and their primary language is Arabic.",
+   "name": "none"
+  },
+  {
+   "text": "The provider noted that the patient has been experiencing persistent fatigue and is currently residing in Seattle, Washington, with an insurance plan from UnitedHealthcare, and their primary language is Mandarin.",
+   "name": "none"
+  },
+  {
+   "text": "The provider noted that the patient has been experiencing persistent headaches and is currently living in Las Vegas, Nevada, with an insurance plan from Blue Shield, and their primary language is Vietnamese.",
+   "name": "none"
+  },
+  {
+   "text": "The provider noted that the patient has been experiencing persistent headaches and is currently living in Minneapolis, Minnesota, with an insurance plan from AARP, and their primary language is Vietnamese.",
+   "name": "none"
+  },
+  {
+   "text": "The provider observed that [NAME] had a headache and was worried about their parent's recent job change,",
+   "name": "full name"
+  },
+  {
+   "text": "The provider observed that [NAME] was struggling with time management in the classroom setting.",
+   "name": "full name"
+  },
+  {
+   "text": "The provider observed that the patient has been experiencing chronic back pain and is currently residing in Minneapolis, Minnesota, with an insurance plan from AARP, and their primary language is Russian.",
+   "name": "none"
+  },
+  {
+   "text": "The provider observed that the patient has been experiencing chronic knee pain and is currently living in Washington, D.C., with an insurance plan from Kaiser Permanente, and their primary language is French.",
+   "name": "none"
+  },
+  {
+   "text": "The provider observed that the patient has been experiencing persistent fatigue and is currently living in Chicago, Illinois, with an insurance plan from Cigna, and their primary language is Portuguese.",
+   "name": "none"
+  },
+  {
+   "text": "The provider recommended that [NAME] be monitored for changes in behavior.",
+   "name": "full name"
+  },
+  {
+   "text": "The provider requested that [NAME] fill out the health history form before the visit.",
+   "name": "first name"
+  },
+  {
+   "text": "The provider suggested that [NAME] be referred to a mental health professional.",
+   "name": "full name"
+  },
+  {
+   "text": "The provider was advised that [NAME] has been receiving support from the sibling during medical appointments.",
+   "name": "full name"
+  },
+  {
+   "text": "The provider was informed that [NAME] has been receiving care from the sibling in a recent emergency situation.",
+   "name": "full name"
+  },
+  {
+   "text": "The provider was informed that [NAME] has been receiving care from the sibling in the past month.",
+   "name": "full name"
+  },
+  {
+   "text": "The provider will see [NAME] during the scheduled appointment time.",
+   "name": "first name"
+  },
+  {
+   "text": "The radiologist concluded that [NAME]’s scan is consistent with the presenting symptoms.",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist emphasized the importance of monitoring [NAME] for any changes in condition.",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist instructed [NAME] to avoid physical exertion following the imaging study.",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist noted that [NAME]’s imaging does not support the current clinical suspicion.",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist recommended a follow-up with [NAME] for further imaging if symptoms persist.",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist requested a second opinion on [NAME]’s case due to unclear findings.",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist reviewed the CT scan and noted no acute abnormalities in [NAME].",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist suggested that [NAME] be referred to a specialist for further evaluation.",
+   "name": "last name"
+  },
+  {
+   "text": "The radiologist will review the imaging studies for [NAME] before the procedure.",
+   "name": "first name"
+  },
+  {
+   "text": "The sibling described that [NAME] has been acting out in public settings without apparent cause.",
+   "name": "full name"
+  },
+  {
+   "text": "The sibling described that [NAME] has been withdrawing from family activities without explanation.",
+   "name": "full name"
+  },
+  {
+   "text": "The sibling reported that [NAME] has been experiencing frequent headaches without a known trigger.",
+   "name": "full name"
+  },
+  {
+   "text": "The speech therapist advised the hospital to monitor [NAME] for speech changes related to the medication administered during the test.",
+   "name": "last name"
+  },
+  {
+   "text": "The speech therapist assisted [NAME] in learning proper breathing techniques to improve vocal projection.",
+   "name": "full name"
+  },
+  {
+   "text": "The speech therapist evaluated [NAME]’s articulation and developed a personalized therapy plan.",
+   "name": "full name"
+  },
+  {
+   "text": "The speech therapist focused on [NAME]’s fluency and provided strategies to reduce stuttering in daily conversations.",
+   "name": "full name"
+  },
+  {
+   "text": "The speech therapist noted that [NAME]'s language development was affected by the medication prescribed at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "The speech therapist provided [NAME] with exercises to enhance clarity and reduce speech impediments.",
+   "name": "full name"
+  },
+  {
+   "text": "The speech therapist worked with [NAME] to improve pronunciation and correct speech irregularities.",
+   "name": "full name"
+  },
+  {
+   "text": "The staff confirmed that the patient's brother was in the waiting room and was waiting for the results of the latest diagnostic test,",
+   "name": "none"
+  },
+  {
+   "text": "The staff confirmed that the patient's sister was informed of the test results and was waiting in the lobby,",
+   "name": "none"
+  },
+  {
+   "text": "The staff observed that the patient's sister arrived late and was in a hurry to get the results of the blood test,",
+   "name": "none"
+  },
+  {
+   "text": "The staff reported that the patient's brother was present during the appointment and was given a detailed explanation of the procedure,",
+   "name": "none"
+  },
+  {
+   "text": "The staff reported that the patient's grandmother was present and was waiting for the doctor to complete the consultation,",
+   "name": "none"
+  },
+  {
+   "text": "The teacher [NAME] arrived late to the clinic and was immediately reprimanded for his disorganization.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher [NAME] reported that the patient was acting strangely before the incident.",
+   "name": "last name"
+  },
+  {
+   "text": "The teacher [NAME] was advised to avoid the classroom for the next two days to prevent further exposure.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher [NAME] was asked to leave the classroom immediately after the last class to ensure the students' safety.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher [NAME] was asked to provide a detailed account of the student's attendance and behavior during the last month.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher [NAME] was asked to sign the consent form for the student's treatment after the initial assessment.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher [NAME] was required to attend a seminar on classroom management to improve the learning environment for the students.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher [NAME] was required to submit a report on the student's progress to the school board by the end of the week.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher [NAME] was scheduled to meet with the administrator to discuss the student's behavioral issues.",
+   "name": "full name"
+  },
+  {
+   "text": "The teacher has agreed to participate in the follow-up session for [NAME].",
+   "name": "first name"
+  },
+  {
+   "text": "The teacher has consented to the use of [NAME]'s information for the study group.",
+   "name": "first name"
+  },
+  {
+   "text": "The test results for [NAME] were reviewed by the hospital and determined that further diagnostic testing was necessary.",
+   "name": "last name"
+  },
+  {
+   "text": "The test results for [NAME] were reviewed, and the hospital advised further treatment with the prescribed drug.",
+   "name": "last name"
+  },
+  {
+   "text": "The test results for [NAME] were sent to the hospital for review and further analysis by the specialist team.",
+   "name": "last name"
+  },
+  {
+   "text": "Treated for mild dehydration; signs of fluid volume deficit noted; no tests required at this time.",
+   "name": "none"
+  },
+  {
+   "text": "We are preparing to see [NAME] based on the scheduled appointment time.",
+   "name": "first name"
+  },
+  {
+   "text": "We are scheduling [NAME] for a follow-up appointment next week.",
+   "name": "first name"
+  },
+  {
+   "text": "We must obtain [NAME]'s consent for the physical examination during the visit.",
+   "name": "first name"
+  },
+  {
+   "text": "We need to confirm [NAME]'s consent for the upcoming therapy session with the teacher.",
+   "name": "first name"
+  },
+  {
+   "text": "We need to confirm that [NAME] has completed the pre-appointment paperwork.",
+   "name": "first name"
+  },
+  {
+   "text": "We need to see [NAME]’s medical records to confirm the anesthesiologist’s notes.",
+   "name": "first name"
+  },
+  {
+   "text": "We need to verify [NAME]'s consent for the mental health evaluation with the teacher.",
+   "name": "first name"
+  },
+  {
+   "text": "We need to verify that [NAME] has reviewed the information provided in the brochure.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] advised the surgery.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] and the landlord agreed on the new lease terms during the meeting,",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] asked about the results of the CBC test today, but the hospital’s lab reported no abnormalities.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] asked the hospital to schedule a colonoscopy, but the employer offered to pay for the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] asks landlord for repairs.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] called interpreter before appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] called the hospital to check on the status of the blood pressure test, but the employer provided the necessary paperwork.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] called the hospital to schedule a blood sugar test, but the employer covered the cost of the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] called the hospital.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] called the landlord to confirm the move-in date for the new tenant,",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] called the landlord to discuss the noise complaint from the neighbor,",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] calls landlord about noise.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] checked the chart.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] checks email.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] coaches team.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] confirmed the diagnosis.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] described a conflict with the landlord over the condition of the unit.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] described a headache that started after a long shift at work.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] described a mild discomfort that started after a meeting with the employer.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] described a new onset of joint pain in both hands.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] described a recent onset of lower back pain radiating to the leg.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] described a recent rash that appeared on the arms and legs.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] described a situation where the landlord and the roommate ignored the maintenance request.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] discussed the landlord's request to move out due to the roommate's behavior.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] discussed the results of the blood test with the hospital’s staff, but the employer covered the cost of the test.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] discussed the results of the urinalysis with the hospital’s nurse, but the employer covered the cost of the test.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] discussed the side effects of the new medication with the hospital’s pharmacist, but the employer provided the prescription.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] explained the findings.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] finds landlord’s name.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] forgot the meeting.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] had interpreter translate notes.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a BMI of 28.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a chronic condition.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a dog.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a fever of 103°F and is showing signs of possible influenza.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] has a headache.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a history of diabetes and is presenting with confusion and elevated glucose levels.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] has a history of hypertension.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a new prescription.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a parent in the room.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a parent who works.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a rash on the arm.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a recent fall.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] has a recent infection.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] helps kids.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] indicated a history of asthma with intermittent exacerbations.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] indicated that they had been feeling overwhelmed since starting work with the employer.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] indicated that they had been working long hours without proper rest since being hired by the employer.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] indicated that they had been working with a coworker on a project that caused them fatigue.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] indicated that they have been experiencing mild headaches for the past week.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] indicated that they have been feeling weak and unenergetic for several days.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] is 45 years old.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is a 10-year-old female who is accompanied by a sibling for an evaluation of possible food allergies after a recent meal at a restaurant.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 10-year-old female with a history of asthma who is accompanied by her mother for a follow-up visit.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 11-year-old female who is accompanied by her parent for an evaluation of possible allergic reactions to a new insect bite.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 12-year-old female who is accompanied by a sibling for a routine check-up and has no known medical history.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 12-year-old female who is accompanied by her sibling for a check-up and has a known history of eczema and allergies.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 13-year-old female who is accompanied by her parent for a routine physical exam and has no known allergies.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 14-year-old male who is accompanied by his parent for a follow-up on a recent injury sustained during a sports activity.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 14-year-old male with a suspected fracture of the left wrist following a fall at home.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 15-year-old male who is accompanied by a sibling for a follow-up appointment regarding a recent surgical procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 16-year-old male who was brought in by a parent for evaluation of a possible head injury after a bicycle collision.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 17-year-old male who is accompanied by his parent for evaluation of a possible drug overdose following a recent change in medication.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 18-year-old male who is accompanied by a sibling for a mental health assessment following a recent incident of anxiety and sleep disturbance.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 34-year-old male with a history of hypertension and is currently hypotensive.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 7-year-old male who is accompanied by a parent for an evaluation of possible ear infections after a recent cold and cough.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a 9-year-old male with a history of seizures who is accompanied by a sibling for a neurological evaluation.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a known asthmatic and is having difficulty breathing and wheezing.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a parent of the patient and was consulted about the hospital's care plan for the child.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a parent of the patient and was present during the hospital visit to assist with the child's needs.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a relative of the patient and was informed of the hospital's decision regarding the drug dosage.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a relative of the patient and was informed of the hospital's recommendation for the drug regimen.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a sibling of the patient and was asked to provide information about the patient's medical history at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a sibling of the patient and was asked to sign the consent form at the hospital.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is a sibling of the patient and was present during the hospital visit for emotional support.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is absent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is allergic to penicillin.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is alone.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is being assessed for anxiety related to the landlord's recent actions.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is being evaluated for stress related to the landlord's poor communication.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is being seen for symptoms related to the landlord's inconsistent payment of rent.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is busy.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is complaining of right arm weakness and is undergoing further neurological evaluation.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is complaining of right lower quadrant pain and is in distress.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is concerned about the landlord's failure to repair the leaking roof.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is concerned about the landlord's refusal to allow the roommate to remain in the unit.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is expected to submit the forms to the employer’s office by tomorrow.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is experiencing severe headache and is unresponsive to verbal stimuli.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is in pain.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is in the break room.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is in the early stages of a seizure and is currently stable.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is late again.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is missing.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is not here.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is on blood pressure medication.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is on call.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is presenting with abdominal pain and is in pain relief.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is quiet.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is related to a sibling.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is responsible for submitting the forms to the employer’s office.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is scheduled for a scan.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is scheduled to meet with the team to discuss the follow-up care plan.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is seeking help to resolve the issue with the landlord and the roommate.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is showing signs of dehydration and is being monitored for electrolyte imbalances.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] is sick.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the brother of a parent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the brother of a patient.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the child of a parent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the child of a sibling.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the daughter of a parent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the only child of a parent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the parent of a patient.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the parent of a sibling.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the sister of a parent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is the son of a parent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is tired.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is under follow-up.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] is under stress from the landlord's threats to terminate the lease without notice.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] left a note for the landlord about the broken heater in the unit,",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] left early today.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] likes coffee.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] lives here.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] meets landlord at lease.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] meets landlord’s sister.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] meets with dietitian for meal plan.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] mentioned a conflict with the landlord and the roommate over the maintenance schedule.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] mentioned a history of chronic bronchitis with occasional wheezing.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] mentioned a history of hypertension managed with medication.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] mentioned a recent change in weight without any known cause.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] mentioned a recent conversation with the landlord about the rent increase.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] mentioned increased fatigue and difficulty sleeping at night.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] mentioned that they had been experiencing stress related to their role at the employer’s organization.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] mentioned that they were stressed due to a recent conflict with the employer.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] mentioned that they were worried about their job performance and the employer’s expectations.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] mentioned the need for a follow-up with the employer regarding the new health insurance plan.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] met interpreter in lobby.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] met with the landlord to discuss the forms and rental conditions.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] met with the landlord to discuss the late payment issue,",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] monitored the vitals.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] moves to new landlord.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] needed interpreter for exam.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] needs a break.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] needs interpreter for visit.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] needs to discuss the appointment details with the employer’s representative.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] noted the abnormality.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] ordered the MRI.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] plays piano.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] prepared the patient.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] provided information about the landlord's eviction notice and roommate's response.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] received a form from the landlord regarding the property maintenance requirements.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] received a message from the landlord about the upcoming eviction notice,",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] reported a dispute with the landlord and the roommate over shared expenses.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] reported a recent sore throat with associated fever.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] reported a rental dispute with the landlord regarding utility bills.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] reported no recent changes in medication or diet.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] reported no recent travel or exposure to ill individuals.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] reported that they were feeling anxious about their position at the employer’s company.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] requested a consultation at the hospital for a diabetes test, but the employer covered the cost of the screening.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] requested a referral to the hospital for a liver function test, but the employer covered the cost of the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] requested interpreter for chart.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] reviewed the X-ray.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] reviewed the film.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] reviewed the notes.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] runs clinic.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] runs track.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] said they had been avoiding work because of a recent argument with the employer.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] said they were concerned about their relationship with the employer and their coworker.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] said they were concerned about their workload and the employer’s response to their concerns.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] said they were worried about their performance at work and their relationship with the employer.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] scheduled the scan.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] shares a room with a sibling.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] shares room with new landlord.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] signed the consent form for the upcoming appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] signed the consent form with the landlord after reviewing all the details.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] signed the form confirming the rental terms with the landlord.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] signed the lease with the landlord in the presence of a notary.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] signed the report.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] sleeps late.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] spoke through interpreter.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] stated that they had not been sleeping well since starting work with the employer.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] stated that they have been experiencing mild abdominal discomfort for three days.",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] studies math.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] talks to landlord about rent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] teaches class.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] updated the record.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] used interpreter for consent.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] used interpreter for medication.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] visited the landlord to talk about the maintenance issue in the apartment,",
+   "name": "full name"
+  },
+  {
+   "text": "[NAME] walks dogs.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was admitted last week.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was admitted to the hospital after a fall and was prescribed medication for a suspected fracture.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was admitted to the hospital for a severe allergic reaction and was given epinephrine and an antihistamine.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was admitted to the hospital for a suspected infection and was given an antibiotic for treatment.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was admitted to the hospital for chronic kidney disease and started on ramipril and losartan for blood pressure control.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was admitted with multiple lacerations and is in stable condition.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was advised by the hospital to take the prescribed antibiotic, but the employer provided the drug as part of the plan.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was advised by the hospital to take the prescribed medication, but the employer provided the drug as part of the health plan.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was advised to consult a hospital for a drug interaction evaluation after receiving a prescription from the landlord's pharmacy.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was advised to consult a hospital for a follow-up on a drug that the landlord had previously prescribed for a chronic condition.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was advised to seek treatment at a hospital for a drug that the landlord had mentioned was harmful in high doses.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was asked to bring the insurance card during the appointment with the employer.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was asked to sign the agreement with the landlord during the check-in process.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was brought in by ambulance with suspected chest pain and shortness of breath.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was directed by the landlord to fill out the application form properly.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was directed to a hospital for a urine test after the landlord reported a suspicious smell from the unit.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was examined in the primary care office and ordered a glucose tolerance test to screen for diabetes mellitus.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was found in the garden and is now alert and oriented with no immediate threat.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was found in the parking lot unconscious and is now alert and oriented.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was given a copy of the lease by the landlord for review.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was given a test by the landlord to check for a specific drug, as part of a housing-related health evaluation.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was given a test by the landlord to determine if they had a predisposition to a certain condition, as part of a new lease agreement.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was in a motor vehicle collision and is now in the ED with a suspected spinal injury.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was informed about the procedures during the pre-appointment call.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was informed by the hospital that the cholesterol test was complete, but the employer covered the cost of the test.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was instructed by the landlord to review the forms before signing.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was instructed to contact the employer for any questions about the appointment.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was prescribed amoxicillin for a suspected bacterial infection and will undergo a throat culture tomorrow.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was prescribed metformin for type 2 diabetes and will have a HbA1c test next week to monitor blood sugar levels.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to a hospital for a blood test after the landlord reported a possible exposure to a harmful substance.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to a hospital for a blood test following a dispute with the landlord over utility payments.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to the hospital for a chest X-ray, but the employer paid for the diagnostic test.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to the hospital for a follow-up on the results of the cholesterol test.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to the hospital for a psychiatric evaluation and was prescribed an antidepressant.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to the neurology department for a seizure disorder and was prescribed valproate and a sleep study.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to the oncology department for a biopsy of the lymph nodes and will receive pembrolizumab if positive.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was referred to the radiology department for an MRI to evaluate for a brain tumor and will receive a contrast agent.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was required to submit the forms to the landlord before the move-in date.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was scheduled for a CT angiogram to evaluate for pulmonary embolism and was given a contrast agent prior to the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was scheduled for a CT scan at the hospital and was given a sedative before the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was scheduled for a colonoscopy to screen for colorectal cancer and will receive a laxative prior to the procedure.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was scheduled for a mammogram at the hospital, but the employer covered the cost of the test.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was scheduled for a physical exam at the hospital and was given a blood test to check for diabetes.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was seen at the hospital for a routine check-up and received a blood test to check for anemia.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was seen at the hospital for a vaccination and received a flu shot as part of the immunization program.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was seen in the cardiology department for chest pain and was administered nitroglycerin and a beta-blocker.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was seen in the emergency department for a non-ST elevation myocardial infarction and received clopidogrel and aspirin.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was seen in the infectious disease department for a possible HIV infection and will undergo a ELISA test tomorrow.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was seen yesterday.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] was treated in the dermatology clinic for a skin rash and was prescribed a topical corticosteroid and antihistamines.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] was treated in the outpatient clinic for hypertension and was given lisinopril and a dietary consult.",
+   "name": "last name"
+  },
+  {
+   "text": "[NAME] wears glasses.",
+   "name": "first name"
+  },
+  {
+   "text": "[NAME] works hard.",
+   "name": "first name"
+  }
+ ]
+}
