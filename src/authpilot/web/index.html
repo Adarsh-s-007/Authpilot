@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-  <h1>AuthPilot</h1>
+  <h1><span class="mark" aria-hidden="true"><span class="d0">A</span><span class="d3">P</span></span>AuthPilot</h1>
   <p>Find out if an insurer must approve a procedure, and get a draft of the request.</p>
 </header>
 <main>
@@ -20,14 +20,15 @@
       <label><input type="radio" name="mode" value="form"><span>Fill in a form</span></label>
     </fieldset>
 
+    <div class="folder">
     <div data-mode="text">
       <label for="text">What do you need?</label>
       <textarea id="text" rows="4" maxlength="2000" aria-describedby="needs"
         placeholder="Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"></textarea>
       <ul id="needs" class="needs">
-        <li data-need="code">Code of the procedure</li>
-        <li data-need="payer">Insurer</li>
-        <li data-need="patient">Patient number</li>
+        <li data-need="code"><span>Procedure code</span> <b></b></li>
+        <li data-need="payer"><span>Insurer</span> <b></b></li>
+        <li data-need="patient"><span>Patient number</span> <b></b></li>
       </ul>
       <p class="hint">Please leave out the patient's name.</p>
     </div>
@@ -71,13 +72,18 @@
       <h2>Examples with made-up patients</h2>
       <div id="examples"></div>
     </section>
+    </div>
   </form>
 
   <section id="answer" aria-label="Answer">
     <ol class="steps">
-      <li><strong>Is approval needed?</strong> AuthPilot looks up the code in the insurer's list.</li>
-      <li><strong>Does the chart show enough?</strong> It compares the chart with each thing the policy asks for.</li>
-      <li><strong>You get a draft.</strong> You check it, complete it and send it yourself.</li>
+      <li><h2>Is approval needed?</h2><p>AuthPilot looks up the procedure code in the insurer's list.</p></li>
+      <li>
+        <h2>Does the chart show enough?</h2>
+        <p>It compares the patient's chart with each thing the policy asks for.</p>
+        <ul class="tally"><li class="met">Met</li><li class="missing_evidence">Missing evidence</li><li class="not_met">Not met</li></ul>
+      </li>
+      <li><h2>You get a draft</h2><p>You check it, complete it and send it yourself.</p></li>
     </ol>
   </section>
   <p id="status" class="hidden" role="status"></p>

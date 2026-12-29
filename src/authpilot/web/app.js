@@ -4,10 +4,10 @@
 // answers are not to be trusted.
 
 const STATUS = {
-  required: ["!", "Prior authorization is required", "The insurer must approve this before it is done."],
-  not_required: ["✓", "No prior authorization needed", "According to the insurer's list, you do not have to send a request."],
-  conditional: ["?", "It depends", "The insurer's rule needs something that the request leaves out. See the points to check."],
-  not_found: ["?", "Not settled", "The insurer's documents do not answer this. Ask the insurer."],
+  required: ["Prior authorization is required", "The insurer must approve this before it is done."],
+  not_required: ["No prior authorization needed", "According to the insurer's list, you do not have to send a request."],
+  conditional: ["It depends", "The insurer's rule needs something that the request leaves out. See the points to check."],
+  not_found: ["Not settled", "The insurer's documents do not answer this. Ask the insurer."],
 };
 // What needs work comes first.
 const VERDICT = {
@@ -16,9 +16,9 @@ const VERDICT = {
   met: ["✓", "Met"],
 };
 const EXAMPLES = [
-  ["A document is missing", "Lumbar MRI, patient #1043", "Lumbar spine MRI (CPT 72148) for patient #1043, payer: UnitedHealthcare commercial"],
-  ["Everything is met", "Lumbar MRI, patient #1042", "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"],
-  ["Something is not met", "Gastric bypass, patient #1303", "Laparoscopic gastric bypass (CPT 43644) for patient #1303, payer: UnitedHealthcare commercial"],
+  ["A document is missing", "Lumbar MRI", "Lumbar spine MRI (CPT 72148) for patient #1043, payer: UnitedHealthcare commercial"],
+  ["Everything is met", "Lumbar MRI", "Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"],
+  ["Something is not met", "Gastric bypass", "Laparoscopic gastric bypass (CPT 43644) for patient #1303, payer: UnitedHealthcare commercial"],
   ["No patient, only the insurer's rule", "Lumbar MRI, Cigna", "Lumbar spine MRI (CPT 72148), payer: Cigna"],
 ];
 
@@ -42,6 +42,15 @@ function list(items) {
 function part(title, ...nodes) {
   const node = el("section");
   node.append(el("h3", title), ...nodes);
+  return node;
+}
+
+// Clinics file paper charts with one colored label per digit, so that a wrong folder stands out.
+function digits(number) {
+  const node = el("span", "", "digits");
+  const labels = [...number].map((digit) => el("span", digit, /\d/.test(digit) ? `d${digit}` : ""));
+  for (const label of labels) label.setAttribute("aria-hidden", "true");
+  node.append(el("span", `#${number}`, "hidden"), ...labels);
   return node;
 }
 
@@ -84,7 +93,7 @@ function chartEntries(draft) {
 
 function badge(verdict) {
   const [sign, words] = VERDICT[verdict];
-  const node = el("span", "", `badge ${verdict}`);
+  const node = el("span", "", "badge");
   const icon = el("span", sign, "sign");
   icon.setAttribute("aria-hidden", "true");
   node.append(icon, words);
@@ -92,7 +101,7 @@ function badge(verdict) {
 }
 
 function criterion(item, entries) {
-  const node = el("li");
+  const node = el("li", "", item.verdict);
   const policy = el("div");
   policy.append(el("h4", "The policy asks for"), el("blockquote", item.criterion), sources(item.citations));
   const chart = el("div");
@@ -177,7 +186,9 @@ function draftPart(draft, request) {
   text.append(el("summary", "Read the draft"), el("pre", draft.packet));
   const note = el("p", "Nothing has been sent. ", "meta");
   note.append(el("span", "", "seen"), ".");
-  return part("Your draft", note, actions, text);
+  const node = part("Your draft", note, actions, text);
+  node.className = "draft";
+  return node;
 }
 
 function nextSteps({ criteria, warnings }, draft) {
@@ -189,9 +200,11 @@ function nextSteps({ criteria, warnings }, draft) {
   if (warnings.length) steps.push("Read the points to check.");
   if (criteria.length) steps.push("Compare each thing the policy asks for with the chart.");
   steps.push("Complete the open items.", "Copy the draft and send it to the insurer yourself.");
-  const node = el("ol", "", "next");
+  const node = el("ol");
   node.append(...steps.map((step) => el("li", step)));
-  return part("What to do next", node);
+  const next = part("What to do next", node);
+  next.className = "next";
+  return next;
 }
 
 // Without a patient there is no chart to compare, which is easy to overlook.
@@ -213,23 +226,22 @@ function patientPart(request) {
   return node;
 }
 
-function banner(kind, sign, title, words) {
+function banner(kind, title, words) {
   const node = el("div", "", `banner ${kind}`);
-  const icon = el("span", sign, "sign");
-  icon.setAttribute("aria-hidden", "true");
   const heading = el("h2", title);
   heading.tabIndex = -1;
-  const text = el("div");
-  text.append(heading, el("p", words));
-  node.append(icon, text);
+  node.append(heading, el("p", words));
   return node;
 }
 
 function tally(criteria) {
-  const node = el("p", "", "tally");
+  const node = el("ul", "", "tally");
   for (const verdict of Object.keys(VERDICT)) {
     const number = criteria.filter((item) => item.verdict === verdict).length;
-    if (number) node.append(el("span", `${number} ${VERDICT[verdict][1].toLowerCase()}`, verdict));
+    if (!number) continue;
+    const share = el("li", `${number} ${VERDICT[verdict][1].toLowerCase()}`, verdict);
+    share.style.flexGrow = number;
+    node.append(share);
   }
   return node;
 }
@@ -237,29 +249,36 @@ function tally(criteria) {
 function about(request) {
   const node = el("dl", "", "about");
   const facts = {
+    Patient: request.patient_id && digits(request.patient_id),
     Procedure: request.procedure,
     Code: request.code,
-    Patient: request.patient_id && `#${request.patient_id}`,
     Date: request.date_of_service,
   };
   for (const [name, value] of Object.entries(facts)) {
     if (!value) continue;
     const pair = el("div");
-    pair.append(el("dt", name), el("dd", value));
+    const shown = el("dd");
+    shown.append(value);
+    pair.append(el("dt", name), shown);
     node.append(pair);
   }
   return node;
 }
 
 function show({ question, check, draft }) {
-  if (question) return present(banner("conditional", "?", "One question first", question), el("p", "Add it to your request and press Check again."));
+  if (question) return present(banner("conditional", "One question first", question), el("p", "Add it to your request and press Check again."));
   const { request, requirement, criteria, warnings } = check;
-  const nodes = [banner(requirement.status, ...STATUS[requirement.status]), about(request)];
-  if (draft) nodes.push(nextSteps(check, draft));
-  nodes.push(part("Why", el("p", requirement.rationale), sources(requirement.citations)));
-  if (warnings.length) nodes.push(part("Points to check", list(warnings)));
+  const overview = el("div", "", "overview");
+  if (draft) overview.append(nextSteps(check, draft));
+  overview.append(part("Why", el("p", requirement.rationale), sources(requirement.citations)));
+  if (warnings.length) overview.append(part("Points to check", list(warnings)));
+  const nodes = [banner(requirement.status, ...STATUS[requirement.status]), about(request), overview];
   if (!request.patient_id && requirement.status !== "not_required") nodes.push(patientPart(request));
-  if (draft?.missing_documents.length) nodes.push(part("Missing documents", list(draft.missing_documents)));
+  if (draft?.missing_documents.length) {
+    const missing = part("Missing documents", list(draft.missing_documents));
+    missing.className = "note";
+    nodes.push(missing);
+  }
   if (criteria.length) {
     const entries = chartEntries(draft);
     const order = Object.keys(VERDICT);
@@ -313,7 +332,7 @@ function complain(status, detail) {
   const [title, help] = HELP[status] ?? ["Something went wrong", "Try again."];
   // FastAPI describes a wrong field as a list.
   const words = Array.isArray(detail) ? detail.map((item) => `${item.loc.at(-1)}: ${item.msg}`).join("; ") : detail;
-  present(banner("problem", "!", title, help), ...(words ? [el("p", words, "meta")] : []));
+  present(banner("problem", title, help), ...(words ? [el("p", words, "meta")] : []));
 }
 
 function wait(patient) {
@@ -365,16 +384,18 @@ function ask(event) {
 
 // Only a help while typing. The server reads the request itself.
 let insurers = [];
-const PATIENT = /(?:#|\b(?:patient|pt)\b[^\d,.;]{0,12})\s*\d+/i;
+const PATIENT = /(?:#|\b(?:patient|pt)\b[^\d,.;]{0,12})\s*(\d+)/i;
 const NEEDS = {
-  code: (text) => /\b(?:\d{4}[0-9A-Z]|[A-V]\d{4})\b/i.test(text.replace(PATIENT, "")),
-  payer: (text) => insurers.some((name) => text.toLowerCase().replace(/[^a-z]/g, "").includes(name)),
-  patient: (text) => PATIENT.test(text),
+  code: (text) => text.replace(PATIENT, "").match(/\b(?:\d{4}[0-9A-Z]|[A-V]\d{4})\b/i)?.[0].toUpperCase(),
+  payer: (text) => insurers.find(({ word }) => text.toLowerCase().replace(/[^a-z]/g, "").includes(word))?.name,
+  patient: (text) => text.match(PATIENT)?.[1],
 };
 
 function showNeeds() {
   for (const node of document.querySelectorAll("[data-need]")) {
-    node.classList.toggle("found", NEEDS[node.dataset.need]($("text").value));
+    const found = NEEDS[node.dataset.need]($("text").value);
+    node.classList.toggle("found", Boolean(found));
+    node.querySelector("b").replaceChildren(node.dataset.need === "patient" && found ? digits(found) : found ?? "");
   }
 }
 
@@ -385,7 +406,9 @@ function showExamples() {
       showNeeds();
       $("go").focus();
     }, "example");
-    node.append(el("strong", title), el("span", short));
+    const patient = NEEDS.patient(text);
+    node.append(el("strong", title), el("small", short));
+    if (patient) node.append(digits(patient));
     return node;
   }));
 }
@@ -396,7 +419,7 @@ async function start() {
   showExamples();
   const plans = await (await fetch("/v1/payers")).json();
   $("plan").append(...plans.map((plan) => Object.assign(el("option", plan.name), { value: `${plan.payer}/${plan.lob}` })));
-  insurers = plans.flatMap((plan) => [plan.payer, plan.name.split(" ")[0].toLowerCase()]);
+  insurers = plans.flatMap(({ payer, name }) => [payer, name.split(" ")[0].toLowerCase()].map((word) => ({ word, name })));
   showNeeds();
 }
 

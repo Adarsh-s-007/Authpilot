@@ -952,6 +952,11 @@ number, got "required", and could not tell that there is also a chart check and 
 insurer and the patient number while somebody types, offers examples, and asks for a missing patient
 number under the answer. A full answer starts with what to do next, and what needs work comes first.
 
+The look comes from a clinic's paper files. The question is a manila folder with two tabs, and what the
+chart shows has the same manila tint. Conditions carry the green, yellow or pink of a form copy. The
+patient number has one colored label per digit, as on paper charts, so a mistyped number is easier to
+notice. Every color also has words next to it.
+
 It is three files of plain HTML, CSS and JavaScript without a framework, so nothing has to be built or
 downloaded. The page may load only its own files and may talk only to AuthPilot. The access key stays in
 the open tab and is gone when the tab is closed.
