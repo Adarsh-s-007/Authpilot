@@ -937,8 +937,8 @@ criterion that the patient does not meet for one that does not apply**, although
 F1 fell from 0.93 to 0.89, so the question was taken out again, and the held-out cases were not used.
 
 A dropped criterion is also worse than an extra one: staff can see and skip an extra line, but not a
-missing one. So the staff page has a choice for each criterion, "It does not apply to this patient", and
-the draft says that a person decided it.
+missing one. So the staff page has a button for each criterion, "Does not apply", and the draft
+says that a person decided it.
 
 ## A page for staff
 
@@ -946,6 +946,11 @@ the draft says that a person decided it.
 The answer shows each criterion as the policy words it, with the chart entries and a link to the policy
 page. The model's explanation is folded away, because the quotes are what counts. Staff mark each
 criterion, and then copy or save the draft. There is no button to send it.
+
+In the first version, an answer without a patient looked complete. Its first user left out the patient
+number, got "required", and could not tell that there is also a chart check and a draft. Now the page ticks off the code, the
+insurer and the patient number while somebody types, offers examples, and asks for a missing patient
+number under the answer. A full answer starts with what to do next, and what needs work comes first.
 
 It is three files of plain HTML, CSS and JavaScript without a framework, so nothing has to be built or
 downloaded. The page may load only its own files and may talk only to AuthPilot. The access key stays in

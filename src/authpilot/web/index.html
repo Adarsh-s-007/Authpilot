@@ -10,45 +10,54 @@
 <body>
 <header>
   <h1>AuthPilot</h1>
-  <p>Checks whether a procedure needs prior authorization and drafts the request. You review it and send it yourself.</p>
+  <p>Find out if an insurer must approve a procedure, and get a draft of the request.</p>
 </header>
 <main>
   <form id="ask">
     <fieldset class="tabs">
       <legend class="hidden">How do you want to ask?</legend>
-      <label><input type="radio" name="mode" value="text" checked> Write it</label>
-      <label><input type="radio" name="mode" value="form"> Fill in a form</label>
+      <label><input type="radio" name="mode" value="text" checked><span>Write it</span></label>
+      <label><input type="radio" name="mode" value="form"><span>Fill in a form</span></label>
     </fieldset>
 
     <div data-mode="text">
       <label for="text">What do you need?</label>
-      <textarea id="text" rows="4" maxlength="2000"
+      <textarea id="text" rows="4" maxlength="2000" aria-describedby="needs"
         placeholder="Lumbar spine MRI (CPT 72148) for patient #1042, payer: UnitedHealthcare commercial"></textarea>
-      <p class="hint">Name the procedure or its code, the patient number and the payer. Leave out the patient's name.</p>
+      <ul id="needs" class="needs">
+        <li data-need="code">Code of the procedure</li>
+        <li data-need="payer">Insurer</li>
+        <li data-need="patient">Patient number</li>
+      </ul>
+      <p class="hint">Please leave out the patient's name.</p>
     </div>
 
     <div data-mode="form" hidden>
-      <label for="plan">Payer</label>
+      <label for="plan">Insurer</label>
       <select id="plan"></select>
       <div class="pair">
-        <div><label for="procedure">Procedure</label><input id="procedure" autocomplete="off"></div>
+        <div><label for="procedure">Procedure</label><input id="procedure" autocomplete="off" placeholder="Lumbar spine MRI"></div>
         <div><label for="code">Code</label><input id="code" autocomplete="off" maxlength="5" placeholder="72148"></div>
       </div>
-      <div class="pair">
-        <div><label for="patient">Patient number <small>optional</small></label><input id="patient" autocomplete="off"></div>
-        <div><label for="day">Date of service</label><input id="day" type="date"></div>
-      </div>
-      <div class="pair">
-        <div>
-          <label for="site">Site <small>optional</small></label>
-          <select id="site">
-            <option value="">Not known</option>
-            <option>office</option><option>outpatient hospital</option>
-            <option>ambulatory surgery center</option><option>home</option><option>inpatient</option>
-          </select>
-        </div>
-        <div><label for="state">State <small>optional</small></label><input id="state" autocomplete="off" placeholder="Ohio"></div>
-      </div>
+      <label for="patient">Patient number</label>
+      <input id="patient" autocomplete="off" placeholder="1042" aria-describedby="patient-hint">
+      <p id="patient-hint" class="hint">Without it you only learn if approval is needed.</p>
+      <details>
+        <summary>Date, place and state</summary>
+        <label for="day">Date of service</label>
+        <input id="day" type="date">
+        <label for="site">Where is it done?</label>
+        <select id="site">
+          <option value="">Not known</option>
+          <option value="office">Office</option>
+          <option value="outpatient hospital">Outpatient hospital</option>
+          <option value="ambulatory surgery center">Ambulatory surgery center</option>
+          <option value="home">Home</option>
+          <option value="inpatient">Inpatient</option>
+        </select>
+        <label for="state">State</label>
+        <input id="state" autocomplete="off" placeholder="Ohio">
+      </details>
     </div>
 
     <div id="access" hidden>
@@ -57,11 +66,21 @@
       <p class="hint">Your administrator gives you one. It is forgotten when you close this tab.</p>
     </div>
     <button id="go">Check</button>
+
+    <section class="examples" data-mode="text">
+      <h2>Examples with made-up patients</h2>
+      <div id="examples"></div>
+    </section>
   </form>
 
-  <section id="answer" aria-live="polite">
-    <p class="empty">The answer appears here.</p>
+  <section id="answer" aria-label="Answer">
+    <ol class="steps">
+      <li><strong>Is approval needed?</strong> AuthPilot looks up the code in the insurer's list.</li>
+      <li><strong>Does the chart show enough?</strong> It compares the chart with each thing the policy asks for.</li>
+      <li><strong>You get a draft.</strong> You check it, complete it and send it yourself.</li>
+    </ol>
   </section>
+  <p id="status" class="hidden" role="status"></p>
 </main>
 </body>
 </html>

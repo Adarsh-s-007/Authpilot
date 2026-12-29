@@ -1,16 +1,19 @@
 import re
+from pathlib import Path
 
 import pytest
 from conftest import FakeModel, ScriptedModel
 from fastapi.testclient import TestClient
 from test_agent import SENTENCE, scripted
 
+from authpilot.agent.intake import codes_in, patient_numbers
 from authpilot.api import create_app
 from authpilot.config import Settings, get_settings
 from authpilot.fhir.record import BundleRecordSource
 from authpilot.ops.access import AccessKeys, Budgets
 from authpilot.ops.audit import AuditError, AuditLog
 from authpilot.ops.database import metadata, open_database
+from authpilot.payers import Payer, PayerDirectory
 from authpilot.rag.llm import LLMOutputError, LLMUnavailableError
 from authpilot.services import build_model
 
@@ -82,6 +85,19 @@ def test_the_page_for_staff_loads_only_our_own_files(client):
     assert "script-src 'self'" in page.headers["Content-Security-Policy"]
     # Text from policies, charts and models must never be read as HTML.
     assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(", script)
+
+
+def test_the_page_finds_its_fields_and_its_examples_are_complete(client):
+    with client() as http:
+        page, script = http.get("/").text, http.get("/app.js").text
+    assert set(re.findall(r'\$\("([\w-]+)"\)', script)) <= set(re.findall(r'id="([\w-]+)"', page))
+
+    examples = re.findall(r'^  \[".+", "(.+)"\],$', script, re.MULTILINE)
+    payers = PayerDirectory.load(Path("configs/payers.yaml"))
+    assert len(examples) == 4
+    assert all(len(codes_in(text)) == 1 for text in examples)
+    assert all(isinstance(payers.find(text), Payer) for text in examples)
+    assert [len(patient_numbers(text)) for text in examples] == [1, 1, 1, 0]
 
 
 def test_unknown_patient_is_404(client):
